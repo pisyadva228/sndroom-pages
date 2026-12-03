@@ -9,61 +9,14 @@
     <title>SNDRoom — найди звук, который твой</title>
     <link rel="preload" href="assets/space-grotesk-500.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="styles.css?v=2" />
+    <link rel="stylesheet" href="styles.css?v=3" />
+    <script src="site-nav.js" defer></script>
     <script src="menu.js" defer></script>
-    <script src="directions.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">К содержанию</a>
 
-    <header class="site-header">
-      <div class="container header-inner">
-        <button class="menu-trigger" id="menuTrigger" type="button" aria-haspopup="dialog" aria-controls="siteDrawer" aria-expanded="false" aria-label="Открыть меню">
-          <span class="menu-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-          <span class="menu-trigger-text">Меню</span>
-        </button>
-        <a class="brand" href="#top" aria-label="SNDRoom — наверх">
-          <img src="assets/sndroom-logo-dark.svg" alt="SNDRoom" width="145" height="31" />
-        </a>
-        <span class="header-context">Музыкальный маркетплейс</span>
-      </div>
-    </header>
-
-    <dialog class="site-drawer" id="siteDrawer" aria-labelledby="drawerTitle">
-      <div class="drawer-shell">
-        <div class="drawer-top">
-          <div>
-            <p class="drawer-overline">Твоё пространство для музыки</p>
-            <h2 id="drawerTitle">Куда<br /><span>дальше?</span></h2>
-          </div>
-          <button class="drawer-close" id="drawerClose" type="button" aria-label="Закрыть меню"><span aria-hidden="true">×</span></button>
-        </div>
-        <div class="drawer-scroll">
-          <nav aria-label="Меню SNDRoom">
-            <div class="drawer-group">
-              <p class="drawer-group-title">Навигация</p>
-              <a class="drawer-link is-current" href="/" aria-current="page">Главная</a>
-              <a class="drawer-link" href="/coming-soon.html#beats">Биты</a>
-              <a class="drawer-link" href="/coming-soon.html#sound-kits">Саунд-киты</a>
-              <a class="drawer-link" href="/coming-soon.html#services">Услуги</a>
-              <a class="drawer-link" href="/coming-soon.html#jobs">Биржа заказов</a>
-              <a class="drawer-link" href="/coming-soon.html#artists">Исполнители</a>
-            </div>
-            <div class="drawer-group">
-              <p class="drawer-group-title">Личное</p>
-              <a class="drawer-link" href="/coming-soon.html#profile">Мой профиль</a>
-              <a class="drawer-link" href="/coming-soon.html#favorites">Избранное</a>
-              <a class="drawer-link" href="/coming-soon.html#messages">Сообщения</a>
-              <a class="drawer-link" href="/coming-soon.html#purchases">Мои покупки</a>
-              <a class="drawer-link" href="/coming-soon.html#sales">Мои продажи</a>
-            </div>
-          </nav>
-          <a class="drawer-create" href="/coming-soon.html#create">Создать объявление <span aria-hidden="true">+</span></a>
-          <p class="drawer-hint">Разделы откроются по мере развития площадки.</p>
-        </div>
-        <div class="drawer-bottom"><a href="/coming-soon.html#settings">Настройки</a><a href="/coming-soon.html#support">Поддержка</a></div>
-      </div>
-    </dialog>
+    <div id="siteNavMount"></div>
 
     <main id="main">
       <section class="hero" id="top" aria-labelledby="hero-title">
@@ -74,7 +27,7 @@
             <h1 id="hero-title">Найди звук,<br /><span>который твой.</span></h1>
             <p class="hero-lead">Биты, вокал, сведение, мастеринг и другие музыкальные услуги — в одном пространстве для тех, кто создаёт музыку.</p>
             <div class="hero-actions">
-              <a class="button button-primary" href="#directions">Смотреть направления</a>
+              <button class="button button-primary" type="button" data-open-menu>Смотреть категории</button>
               <a class="button button-quiet" href="#creators">Я создаю музыку</a>
             </div>
             <p class="hero-note">Артисты · Продюсеры · Звукорежиссёры</p>
@@ -95,45 +48,6 @@
         <div class="container hero-foot"><span>Твоё пространство для музыки</span><span>Листай, чтобы узнать больше</span></div>
       </section>
 
-      <section class="directions section-light" id="directions" aria-labelledby="directions-title">
-        <div class="container">
-          <div class="section-intro">
-            <p class="section-label">Всё для твоего звучания</p>
-            <h2 id="directions-title">Одна площадка.<br /><span>Много способов звучать.</span></h2>
-            <p>От первого бита до обложки релиза — выбери то, что нужно твоему проекту сейчас.</p>
-          </div>
-          <div class="direction-grid">
-            <article class="direction-card" role="button" tabindex="0" aria-expanded="false" aria-label="Биты — показать описание">
-              <div class="direction-card-top"><span class="category-tag">Основа трека</span><span class="card-word" aria-hidden="true">BEATS</span></div>
-              <div class="direction-card-content"><h3 class="direction-card-default">Биты</h3><p class="direction-card-reveal">Ищи готовый инструментал под свой стиль: от атмосферного лоу-фая до плотного трэпа. Прослушай, сравни и найди основу для нового трека.</p></div>
-            </article>
-            <article class="direction-card" role="button" tabindex="0" aria-expanded="false" aria-label="Саунд-киты — показать описание">
-              <div class="direction-card-top"><span class="category-tag">Для продюсеров</span><span class="card-word" aria-hidden="true">KITS</span></div>
-              <div class="direction-card-content"><h3 class="direction-card-default">Саунд-киты</h3><p class="direction-card-reveal">Драм-киты, лупы, сэмплы и пресеты для свежих идей. Собирай собственную палитру звуков и ускоряй работу над музыкой.</p></div>
-            </article>
-            <article class="direction-card" role="button" tabindex="0" aria-expanded="false" aria-label="Сведение и мастеринг — показать описание">
-              <div class="direction-card-top"><span class="category-tag">Финальный звук</span><span class="card-word" aria-hidden="true">MIX</span></div>
-              <div class="direction-card-content"><h3 class="direction-card-default">Сведение и мастеринг</h3><p class="direction-card-reveal">Сведение расставит элементы по местам, а мастеринг подготовит итоговый звук к публикации. Подбери специалиста под свой проект.</p></div>
-            </article>
-            <article class="direction-card" role="button" tabindex="0" aria-expanded="false" aria-label="Биты на заказ — показать описание">
-              <div class="direction-card-top"><span class="category-tag">Под твою идею</span><span class="card-word" aria-hidden="true">CUSTOM</span></div>
-              <div class="direction-card-content"><h3 class="direction-card-default">Биты на заказ</h3><p class="direction-card-reveal">Нужен звук с конкретным настроением и темпом? Опиши идею, покажи референсы и работай с продюсером над инструменталом специально для тебя.</p></div>
-            </article>
-            <article class="direction-card" role="button" tabindex="0" aria-expanded="false" aria-label="Обложки — показать описание">
-              <div class="direction-card-top"><span class="category-tag">Визуальный стиль</span><span class="card-word" aria-hidden="true">COVER</span></div>
-              <div class="direction-card-content"><h3 class="direction-card-default">Обложки</h3><p class="direction-card-reveal">Сделай релиз узнаваемым с первого взгляда. Найди художника или дизайнера, который переведёт настроение музыки в визуальный образ.</p></div>
-            </article>
-            <article class="direction-card" role="button" tabindex="0" aria-expanded="false" aria-label="Визуалайзеры и сниппеты — показать описание">
-              <div class="direction-card-top"><span class="category-tag">Видео для релиза</span><span class="card-word" aria-hidden="true">VISUAL</span></div>
-              <div class="direction-card-content"><h3 class="direction-card-default">Визуалайзеры и сниппеты</h3><p class="direction-card-reveal">Подготовь короткие видео, анимированные фрагменты и материалы для анонса. Дай треку визуальное продолжение для соцсетей и площадок.</p></div>
-            </article>
-            <article class="direction-card direction-card-wide" role="button" tabindex="0" aria-expanded="false" aria-label="Вокал и фиты — показать описание">
-              <div class="direction-card-top"><span class="category-tag">Совместная работа</span><span class="card-word" aria-hidden="true">VOCAL</span></div>
-              <div class="direction-card-content"><h3 class="direction-card-default">Вокал и фиты</h3><p class="direction-card-reveal">Найди голос для припева, автора для совместного куплета или исполнителя для фита. Соедини разные стили в одном треке.</p></div>
-            </article>
-          </div>
-        </div>
-      </section>
 
       <section class="statement" aria-label="Идея SNDRoom">
         <div class="container statement-inner">
@@ -163,7 +77,7 @@
             <p class="section-label">Для тех, кто делает звук</p>
             <h2 id="creators-title">Твоё звучание<br />должны услышать.</h2>
             <p>Создаёшь биты, работаешь с вокалом или доводишь треки до финального мастера? SNDRoom задуман как место, где твоя работа встречает новые проекты.</p>
-            <a class="button button-light" href="#directions">Посмотреть направления</a>
+            <button class="button button-light" type="button" data-open-menu>Открыть категории</button>
           </div>
           <div class="creator-type" aria-hidden="true"><span>MAKE</span><span>IT</span><span>LOUD.</span></div>
         </div>
