@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title" style="color:#b9a8ff"><title id="title">SNDRoom</title><rect x="0" y="0" width="256" height="256" rx="54" fill="#15121e"/><g transform="translate(20 18) scale(.85)" fill="currentColor">
+  <path d="M120 119C96 78 59 51 22 48C29 95 58 126 109 145L122 130Z"/>
+  <path d="M136 119C160 78 197 51 234 48C227 95 198 126 147 145L134 130Z"/>
+  <path d="M111 151C82 159 60 180 56 211C87 207 113 190 123 162Z"/>
+  <path d="M145 151C174 159 196 180 200 211C169 207 143 190 133 162Z"/>
+  <path d="M128 95C139 114 142 139 139 164C137 183 133 199 128 211C123 199 119 183 117 164C114 139 117 114 128 95Z"/>
+</g></svg>

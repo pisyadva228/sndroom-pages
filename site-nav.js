@@ -8,7 +8,7 @@ if (navMount) {
           <span class="menu-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
           <span class="menu-trigger-text">Меню</span>
         </button>
-        <a class="brand" href="/" aria-label="SNDRoom — на главную"><img src="/assets/sndroom-logo-dark.svg" alt="SNDRoom" width="145" height="31" /></a>
+        <a class="brand" href="/" aria-label="SNDRoom — на главную"><img src="/assets/sndroom-logo-dark.svg" alt="SNDRoom" width="172" height="42" /></a>
         <span class="header-context">Музыкальный маркетплейс</span>
       </div>
     </header>

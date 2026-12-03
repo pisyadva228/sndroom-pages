@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title" style="color:#7651e8"><title id="title">SNDRoom — мотылёк</title><g fill="currentColor">
+  <path d="M120 112C93 65 58 42 21 41C27 91 51 123 108 143L122 126Z"/>
+  <path d="M136 112C163 65 198 42 235 41C229 91 205 123 148 143L134 126Z"/>
+  <path d="M111 148C79 157 57 178 53 214C87 210 115 189 124 157Z"/>
+  <path d="M145 148C177 157 199 178 203 214C169 210 141 189 132 157Z"/>
+  <path d="M128 93C136 110 139 133 137 154C135 174 132 193 128 205C124 193 121 174 119 154C117 133 120 110 128 93Z"/>
+  <path d="M124 101C120 79 110 65 96 58M132 101C136 79 146 65 160 58" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>
+</g></svg>

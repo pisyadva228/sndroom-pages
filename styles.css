@@ -143,3 +143,9 @@ h1 span{color:#a98eff}
 
 #directions{scroll-margin-top:78px}
 @media(max-width:760px){#directions{scroll-margin-top:68px}}
+
+/* Selected Fold mark: keep the symbol legible in the shared header and footer. */
+.site-header .brand img{width:172px}
+.site-footer .brand img{width:158px}
+@media(max-width:760px){.site-header .brand img{width:154px}}
+@media(max-width:390px){.site-header .brand img{width:138px}}
