@@ -155,8 +155,11 @@ h1 span{color:#a98eff}
 .category-art--flight:before{inset:auto;left:15%;top:23%;width:70%;height:62%;aspect-ratio:auto;border:0;border-radius:50%;background:#7452ce;filter:blur(75px);opacity:.2;transform:none;pointer-events:none}
 .category-art--flight:after{display:none}
 .category-art--flight .category-art-number,.category-art--flight .category-art-caption{z-index:3}
+.category-art--flight .category-art-word{position:absolute;left:6%;bottom:18%;z-index:4;font-size:clamp(4rem,8vw,8rem);line-height:.84;letter-spacing:-.11em;color:#e0ceff;transform:rotate(-9deg);text-shadow:0 12px 35px rgba(34,20,61,.7),0 0 34px rgba(177,134,255,.2);pointer-events:none}
+.category-art--flight .category-art-word.is-long{font-size:clamp(3.15rem,6.4vw,6.7rem)}
+.category-art--flight .flight-stage{inset:auto -3% auto auto;top:7%;width:72%;aspect-ratio:1}
 .flight-stage{position:absolute;inset:0;z-index:1;perspective:700px;pointer-events:none}
-.flight-moth{position:absolute;left:50%;top:50%;width:76%;aspect-ratio:1;transform-style:preserve-3d;filter:drop-shadow(0 10px 24px rgba(161,112,255,.38));animation:moth-drift 2.4s ease-in-out infinite}
+.flight-moth{position:absolute;left:50%;top:50%;width:84%;aspect-ratio:1;transform-style:preserve-3d;filter:drop-shadow(0 10px 24px rgba(161,112,255,.38));animation:moth-drift 2.4s ease-in-out infinite}
 .flight-wing,.flight-body{position:absolute;top:0;height:100%;overflow:visible}
 .flight-wing{width:50%;backface-visibility:visible;will-change:transform;animation-duration:1.2s;animation-timing-function:ease-in-out;animation-iteration-count:infinite}
 .flight-wing-left{left:0;transform-origin:right center;transform:rotateY(-12deg);animation-name:moth-wing-left}
