@@ -6,10 +6,58 @@
     <meta name="theme-color" content="#101018" />
     <title>Раздел готовится — SNDRoom</title>
     <link rel="stylesheet" href="styles.css" />
+    <script src="menu.js" defer></script>
   </head>
   <body class="soon-page">
+    <header class="site-header">
+      <div class="container header-inner">
+        <button class="menu-trigger" id="menuTrigger" type="button" aria-haspopup="dialog" aria-controls="siteDrawer" aria-expanded="false" aria-label="Открыть меню">
+          <span class="menu-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="menu-trigger-text">Меню</span>
+        </button>
+        <a class="brand" href="/" aria-label="SNDRoom — на главную">
+          <img src="assets/sndroom-logo-dark.svg" alt="SNDRoom" width="145" height="31" />
+        </a>
+        <span class="header-context">Музыкальный маркетплейс</span>
+      </div>
+    </header>
+
+    <dialog class="site-drawer" id="siteDrawer" aria-labelledby="drawerTitle">
+      <div class="drawer-shell">
+        <div class="drawer-top">
+          <div>
+            <p class="drawer-overline">Твоё пространство для музыки</p>
+            <h2 id="drawerTitle">Куда<br /><span>дальше?</span></h2>
+          </div>
+          <button class="drawer-close" id="drawerClose" type="button" aria-label="Закрыть меню"><span aria-hidden="true">×</span></button>
+        </div>
+        <div class="drawer-scroll">
+          <nav aria-label="Меню SNDRoom">
+            <div class="drawer-group">
+              <p class="drawer-group-title">Навигация</p>
+              <a class="drawer-link is-current" href="/" aria-current="page">Главная</a>
+              <a class="drawer-link" href="/coming-soon.html#beats">Биты</a>
+              <a class="drawer-link" href="/coming-soon.html#sound-kits">Саунд-киты</a>
+              <a class="drawer-link" href="/coming-soon.html#services">Услуги</a>
+              <a class="drawer-link" href="/coming-soon.html#jobs">Биржа заказов</a>
+              <a class="drawer-link" href="/coming-soon.html#artists">Исполнители</a>
+            </div>
+            <div class="drawer-group">
+              <p class="drawer-group-title">Личное</p>
+              <a class="drawer-link" href="/coming-soon.html#profile">Мой профиль</a>
+              <a class="drawer-link" href="/coming-soon.html#favorites">Избранное</a>
+              <a class="drawer-link" href="/coming-soon.html#messages">Сообщения</a>
+              <a class="drawer-link" href="/coming-soon.html#purchases">Мои покупки</a>
+              <a class="drawer-link" href="/coming-soon.html#sales">Мои продажи</a>
+            </div>
+          </nav>
+          <a class="drawer-create" href="/coming-soon.html#create">Создать объявление <span aria-hidden="true">+</span></a>
+          <p class="drawer-hint">Разделы откроются по мере развития площадки.</p>
+        </div>
+        <div class="drawer-bottom"><a href="/coming-soon.html#settings">Настройки</a><a href="/coming-soon.html#support">Поддержка</a></div>
+      </div>
+    </dialog>
     <main class="soon-main">
-      <a class="soon-brand" href="/"><img src="assets/sndroom-logo-dark.svg" alt="SNDRoom" width="170" height="37" /></a>
       <div class="soon-content">
         <p class="eyebrow"><span class="eyebrow-line"></span> Скоро на SNDRoom</p>
         <h1 id="soonTitle">Новый раздел<br /><span>готовится.</span></h1>
@@ -24,7 +72,7 @@
         profile:'Мой профиль', favorites:'Избранное', messages:'Сообщения', purchases:'Мои покупки', sales:'Мои продажи',
         create:'Создать объявление', settings:'Настройки', support:'Поддержка'
       };
-      const name = names[new URLSearchParams(location.search).get('section')];
+      const name = names[location.hash.slice(1)];
       if (name) {
         document.getElementById('soonTitle').innerHTML = `${name}<br><span>скоро здесь.</span>`;
         document.title = `${name} — SNDRoom`;

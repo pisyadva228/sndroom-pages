@@ -4,6 +4,17 @@ const closeButton = document.getElementById('drawerClose');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let closingTimer;
 
+const section = location.pathname.includes('coming-soon') ? location.hash.slice(1) : null;
+const currentHref = section ? `/coming-soon.html#${encodeURIComponent(section)}` : '/';
+for (const link of drawer.querySelectorAll('a[href]')) {
+  link.classList.remove('is-current');
+  link.removeAttribute('aria-current');
+  if (link.getAttribute('href') === currentHref) {
+    link.classList.add('is-current');
+    link.setAttribute('aria-current', 'page');
+  }
+}
+
 function openMenu() {
   if (drawer.open) return;
   clearTimeout(closingTimer);
