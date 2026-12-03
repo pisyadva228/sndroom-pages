@@ -9,7 +9,7 @@
     <title>SNDRoom — найди звук, который твой</title>
     <link rel="preload" href="assets/space-grotesk-500.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="styles.css?v=3" />
+    <link rel="stylesheet" href="styles.css?v=4" />
     <script src="site-nav.js" defer></script>
     <script src="menu.js" defer></script>
   </head>
@@ -27,7 +27,7 @@
             <h1 id="hero-title">Найди звук,<br /><span>который твой.</span></h1>
             <p class="hero-lead">Биты, вокал, сведение, мастеринг и другие музыкальные услуги — в одном пространстве для тех, кто создаёт музыку.</p>
             <div class="hero-actions">
-              <button class="button button-primary" type="button" data-open-menu>Смотреть категории</button>
+              <a class="button button-primary" href="#directions">Смотреть категории</a>
               <a class="button button-quiet" href="#creators">Я создаю музыку</a>
             </div>
             <p class="hero-note">Артисты · Продюсеры · Звукорежиссёры</p>
@@ -48,6 +48,46 @@
         <div class="container hero-foot"><span>Твоё пространство для музыки</span><span>Листай, чтобы узнать больше</span></div>
       </section>
 
+
+      <section class="directions section-light" id="directions" aria-labelledby="directions-title">
+        <div class="container">
+          <div class="section-intro">
+            <p class="section-label">Всё для твоего звучания</p>
+            <h2 id="directions-title">Одна площадка.<br /><span>Много способов звучать.</span></h2>
+            <p>От первого бита до обложки релиза — выбери то, что нужно твоему проекту сейчас.</p>
+          </div>
+          <div class="direction-grid">
+            <a class="direction-card" href="/beats.html" aria-label="Биты — открыть категорию">
+              <div class="direction-card-top"><span class="category-tag">Основа трека</span><span class="card-word" aria-hidden="true">BEATS</span></div>
+              <div class="direction-card-content"><h3 class="direction-card-default">Биты</h3><p class="direction-card-reveal">Ищи готовый инструментал под свой стиль: от атмосферного лоу-фая до плотного трэпа. Найди основу для нового трека.</p></div>
+            </a>
+            <a class="direction-card" href="/sound-kits.html" aria-label="Саунд-киты — открыть категорию">
+              <div class="direction-card-top"><span class="category-tag">Для продюсеров</span><span class="card-word" aria-hidden="true">KITS</span></div>
+              <div class="direction-card-content"><h3 class="direction-card-default">Саунд-киты</h3><p class="direction-card-reveal">Драм-киты, лупы и сэмплы для свежих идей. Собирай собственную палитру звуков и ускоряй работу над музыкой.</p></div>
+            </a>
+            <a class="direction-card" href="/mix-master.html" aria-label="Сведение и мастеринг — открыть категорию">
+              <div class="direction-card-top"><span class="category-tag">Финальный звук</span><span class="card-word" aria-hidden="true">MIX</span></div>
+              <div class="direction-card-content"><h3 class="direction-card-default">Сведение и мастеринг</h3><p class="direction-card-reveal">Сведение расставит элементы по местам, а мастеринг подготовит итоговый звук к публикации. Подбери специалиста под свой проект.</p></div>
+            </a>
+            <a class="direction-card" href="/custom-beats.html" aria-label="Биты на заказ — открыть категорию">
+              <div class="direction-card-top"><span class="category-tag">Под твою идею</span><span class="card-word" aria-hidden="true">CUSTOM</span></div>
+              <div class="direction-card-content"><h3 class="direction-card-default">Биты на заказ</h3><p class="direction-card-reveal">Нужен звук с конкретным настроением и темпом? Покажи референсы и работай с продюсером над инструменталом специально для тебя.</p></div>
+            </a>
+            <a class="direction-card" href="/covers.html" aria-label="Обложки — открыть категорию">
+              <div class="direction-card-top"><span class="category-tag">Визуальный стиль</span><span class="card-word" aria-hidden="true">COVER</span></div>
+              <div class="direction-card-content"><h3 class="direction-card-default">Обложки</h3><p class="direction-card-reveal">Сделай релиз узнаваемым с первого взгляда. Найди дизайнера, который переведёт настроение музыки в визуальный образ.</p></div>
+            </a>
+            <a class="direction-card" href="/visualizers.html" aria-label="Визуалайзеры и сниппеты — открыть категорию">
+              <div class="direction-card-top"><span class="category-tag">Видео для релиза</span><span class="card-word" aria-hidden="true">VISUAL</span></div>
+              <div class="direction-card-content"><h3 class="direction-card-default">Визуалайзеры и сниппеты</h3><p class="direction-card-reveal">Подготовь короткие видео, анимированные фрагменты и материалы для анонса. Дай треку визуальное продолжение.</p></div>
+            </a>
+            <a class="direction-card direction-card-wide" href="/vocals-features.html" aria-label="Вокал и фиты — открыть категорию">
+              <div class="direction-card-top"><span class="category-tag">Совместная работа</span><span class="card-word" aria-hidden="true">VOCAL</span></div>
+              <div class="direction-card-content"><h3 class="direction-card-default">Вокал и фиты</h3><p class="direction-card-reveal">Найди голос для припева или исполнителя для фита. Соедини разные стили в одном треке.</p></div>
+            </a>
+          </div>
+        </div>
+      </section>
 
       <section class="statement" aria-label="Идея SNDRoom">
         <div class="container statement-inner">
@@ -77,7 +117,7 @@
             <p class="section-label">Для тех, кто делает звук</p>
             <h2 id="creators-title">Твоё звучание<br />должны услышать.</h2>
             <p>Создаёшь биты, работаешь с вокалом или доводишь треки до финального мастера? SNDRoom задуман как место, где твоя работа встречает новые проекты.</p>
-            <button class="button button-light" type="button" data-open-menu>Открыть категории</button>
+            <a class="button button-light" href="#directions">Посмотреть категории</a>
           </div>
           <div class="creator-type" aria-hidden="true"><span>MAKE</span><span>IT</span><span>LOUD.</span></div>
         </div>
