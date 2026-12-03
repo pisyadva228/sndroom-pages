@@ -172,3 +172,19 @@ h1 span{color:#a98eff}
 @keyframes moth-wing-right{0%,100%{transform:rotateY(12deg)}50%{transform:rotateY(74deg)}}
 @keyframes moth-spark{0%{opacity:0;transform:translate(0,0) scale(.4)}25%{opacity:.68}75%{opacity:.28}100%{opacity:0;transform:translate(-13px,34px) scale(.7)}}
 @media(prefers-reduced-motion:reduce){.flight-moth,.flight-wing,.flight-spark{animation:none!important}.flight-spark{display:none}}
+
+/* Moonlit creator scene. The SVG artwork preserves its colors in dark-mode extensions. */
+.creator-panel{isolation:isolate;background:radial-gradient(circle at 78% 28%,#4b28ac 0%,#351885 44%,#25134f 100%)}
+.creator-panel:before{display:none}
+.creator-copy{z-index:2}
+#creators{scroll-margin-top:96px}
+.creator-scene{position:relative;isolation:isolate;min-width:0;height:420px;pointer-events:none}
+.creator-scene:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 25% 27%,rgba(226,205,255,.16),transparent 40%),radial-gradient(circle at 77% 63%,rgba(158,105,255,.18),transparent 43%);filter:blur(16px)}
+.creator-scene:after{content:"";position:absolute;left:15%;top:18%;width:68%;aspect-ratio:1;border:1px solid rgba(233,214,255,.14);border-left-color:transparent;border-bottom-color:transparent;border-radius:50%;transform:rotate(-25deg)}
+.creator-night-sky{position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;object-fit:contain;object-position:center top}
+.creator-moth-flight{position:absolute;right:1%;top:31%;z-index:3;display:block;width:clamp(205px,23vw,300px);height:auto;filter:drop-shadow(0 14px 22px rgba(27,10,66,.5)) drop-shadow(0 0 22px rgba(222,198,255,.23));animation:creator-moth-travel 7s ease-in-out infinite}
+@keyframes creator-moth-travel{0%,100%{transform:translate(5%,8%) rotate(8deg)}50%{transform:translate(-9%,-10%) rotate(-5deg)}}
+@media(max-width:900px){.creator-moth-flight{width:215px;right:-5%}}
+@media(max-width:760px){#creators{scroll-margin-top:76px}.creator-panel{gap:4px}.creator-scene{height:285px;margin:-4px -10px -14px}.creator-moth-flight{top:18%;right:4%;width:205px}}
+@media(max-width:540px){.creator-scene{height:225px;margin:0 -7px -17px}.creator-moth-flight{top:17%;right:0;width:165px}}
+@media(prefers-reduced-motion:reduce){.creator-moth-flight{animation:none!important}}
