@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101018" />
+    <title>Раздел готовится — SNDRoom</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="soon-page">
+    <main class="soon-main">
+      <a class="soon-brand" href="/"><img src="assets/sndroom-logo-dark.svg" alt="SNDRoom" width="170" height="37" /></a>
+      <div class="soon-content">
+        <p class="eyebrow"><span class="eyebrow-line"></span> Скоро на SNDRoom</p>
+        <h1 id="soonTitle">Новый раздел<br /><span>готовится.</span></h1>
+        <p>Площадка растёт. Этот раздел появится здесь позже, а пока можно вернуться на главную и посмотреть концепцию SNDRoom.</p>
+        <a class="button button-primary" href="/">Вернуться на главную</a>
+      </div>
+      <span class="soon-footer">Звук начинается здесь.</span>
+    </main>
+    <script>
+      const names = {
+        beats:'Биты', 'sound-kits':'Саунд-киты', services:'Услуги', jobs:'Биржа заказов', artists:'Исполнители',
+        profile:'Мой профиль', favorites:'Избранное', messages:'Сообщения', purchases:'Мои покупки', sales:'Мои продажи',
+        create:'Создать объявление', settings:'Настройки', support:'Поддержка'
+      };
+      const name = names[new URLSearchParams(location.search).get('section')];
+      if (name) {
+        document.getElementById('soonTitle').innerHTML = `${name}<br><span>скоро здесь.</span>`;
+        document.title = `${name} — SNDRoom`;
+      }
+    </script>
+  </body>
+</html>

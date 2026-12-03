@@ -9,31 +9,59 @@
     <link rel="preload" href="assets/space-grotesk-500.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="styles.css" />
+    <script src="menu.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">К содержанию</a>
 
     <header class="site-header">
       <div class="container header-inner">
+        <button class="menu-trigger" id="menuTrigger" type="button" aria-haspopup="dialog" aria-controls="siteDrawer" aria-expanded="false" aria-label="Открыть меню">
+          <span class="menu-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="menu-trigger-text">Меню</span>
+        </button>
         <a class="brand" href="#top" aria-label="SNDRoom — наверх">
           <img src="assets/sndroom-logo-dark.svg" alt="SNDRoom" width="145" height="31" />
         </a>
-        <nav class="desktop-nav" aria-label="Основная навигация">
-          <a href="#directions">Направления</a>
-          <a href="#process">Как это работает</a>
-          <a href="#creators">Для авторов</a>
-        </nav>
-        <a class="header-cta" href="#directions">Исследовать площадку</a>
-        <details class="mobile-nav">
-          <summary>Меню</summary>
-          <nav aria-label="Мобильная навигация">
-            <a href="#directions">Направления</a>
-            <a href="#process">Как это работает</a>
-            <a href="#creators">Для авторов</a>
-          </nav>
-        </details>
+        <span class="header-context">Музыкальный маркетплейс</span>
       </div>
     </header>
+
+    <dialog class="site-drawer" id="siteDrawer" aria-labelledby="drawerTitle">
+      <div class="drawer-shell">
+        <div class="drawer-top">
+          <div>
+            <p class="drawer-overline">Твоё пространство для музыки</p>
+            <h2 id="drawerTitle">Куда<br /><span>дальше?</span></h2>
+          </div>
+          <button class="drawer-close" id="drawerClose" type="button" aria-label="Закрыть меню"><span aria-hidden="true">×</span></button>
+        </div>
+        <div class="drawer-scroll">
+          <nav aria-label="Меню SNDRoom">
+            <div class="drawer-group">
+              <p class="drawer-group-title">Навигация</p>
+              <a class="drawer-link is-current" href="/" aria-current="page">Главная</a>
+              <a class="drawer-link" href="/coming-soon.html?section=beats">Биты</a>
+              <a class="drawer-link" href="/coming-soon.html?section=sound-kits">Саунд-киты</a>
+              <a class="drawer-link" href="/coming-soon.html?section=services">Услуги</a>
+              <a class="drawer-link" href="/coming-soon.html?section=jobs">Биржа заказов</a>
+              <a class="drawer-link" href="/coming-soon.html?section=artists">Исполнители</a>
+            </div>
+            <div class="drawer-group">
+              <p class="drawer-group-title">Личное</p>
+              <a class="drawer-link" href="/coming-soon.html?section=profile">Мой профиль</a>
+              <a class="drawer-link" href="/coming-soon.html?section=favorites">Избранное</a>
+              <a class="drawer-link" href="/coming-soon.html?section=messages">Сообщения</a>
+              <a class="drawer-link" href="/coming-soon.html?section=purchases">Мои покупки</a>
+              <a class="drawer-link" href="/coming-soon.html?section=sales">Мои продажи</a>
+            </div>
+          </nav>
+          <a class="drawer-create" href="/coming-soon.html?section=create">Создать объявление <span aria-hidden="true">+</span></a>
+          <p class="drawer-hint">Разделы откроются по мере развития площадки.</p>
+        </div>
+        <div class="drawer-bottom"><a href="/coming-soon.html?section=settings">Настройки</a><a href="/coming-soon.html?section=support">Поддержка</a></div>
+      </div>
+    </dialog>
 
     <main id="main">
       <section class="hero" id="top" aria-labelledby="hero-title">
