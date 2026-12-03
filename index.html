@@ -10,6 +10,7 @@
     <link rel="preload" href="assets/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="styles.css" />
     <script src="menu.js" defer></script>
+    <script src="directions.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">К содержанию</a>
@@ -101,21 +102,21 @@
             <p>SNDRoom объединяет разные стороны музыкального процесса. Начни с того, что нужно тебе сейчас.</p>
           </div>
           <div class="direction-grid">
-            <article class="direction-card direction-card-featured">
+            <article class="direction-card direction-card-featured" role="button" tabindex="0" aria-expanded="false" aria-label="Биты и инструменталы — показать описание">
               <div class="direction-card-top"><span class="category-tag">Основа трека</span><span class="card-word" aria-hidden="true">BEATS</span></div>
-              <div><h3>Биты и инструменталы</h3><p>Найди ритм, настроение и пространство для своей идеи.</p></div>
+              <div class="direction-card-content"><h3 class="direction-card-default">Биты и инструменталы</h3><p class="direction-card-reveal">Выбирай инструменталы под настроение и жанр: от первого демо до релизного трека. Здесь найдётся основа для твоей идеи.</p></div>
             </article>
-            <article class="direction-card">
+            <article class="direction-card" role="button" tabindex="0" aria-expanded="false" aria-label="Вокал и запись — показать описание">
               <div class="direction-card-top"><span class="category-tag">Голос</span><span class="card-word" aria-hidden="true">VOICE</span></div>
-              <div><h3>Вокал и запись</h3><p>Открой новые голоса, топлайны и возможности для совместной работы.</p></div>
+              <div class="direction-card-content"><h3 class="direction-card-default">Вокал и запись</h3><p class="direction-card-reveal">Найди вокалистов, топлайнеров и специалистов по записи. Добавь треку голос и характер, которых ему не хватало.</p></div>
             </article>
-            <article class="direction-card">
+            <article class="direction-card" role="button" tabindex="0" aria-expanded="false" aria-label="Сведение и мастеринг — показать описание">
               <div class="direction-card-top"><span class="category-tag">Финальный звук</span><span class="card-word" aria-hidden="true">MIX</span></div>
-              <div><h3>Сведение и мастеринг</h3><p>Доведи материал до цельного звучания, готового к релизу.</p></div>
+              <div class="direction-card-content"><h3 class="direction-card-default">Сведение и мастеринг</h3><p class="direction-card-reveal">Сведение расставит элементы по местам, а мастеринг подготовит итоговый звук к публикации. Подбери специалиста под свой проект.</p></div>
             </article>
-            <article class="direction-card">
+            <article class="direction-card" role="button" tabindex="0" aria-expanded="false" aria-label="Звук для проектов — показать описание">
               <div class="direction-card-top"><span class="category-tag">Новые форматы</span><span class="card-word" aria-hidden="true">SYNC</span></div>
-              <div><h3>Звук для проектов</h3><p>Музыка и аудио для видео, игр, подкастов и цифрового контента.</p></div>
+              <div class="direction-card-content"><h3 class="direction-card-default">Звук для проектов</h3><p class="direction-card-reveal">Подбирай музыку и аудио для видео, игр, подкастов и цифрового контента. Создавай настроение, которое работает вместе с проектом.</p></div>
             </article>
           </div>
         </div>
@@ -155,13 +156,6 @@
         </div>
       </section>
 
-      <section class="closing" aria-labelledby="closing-title">
-        <div class="container closing-inner">
-          <p class="section-label">SNDRoom</p>
-          <h2 id="closing-title">Твой следующий звук<br />начинается здесь.</h2>
-          <a class="button button-primary" href="#directions">Открыть направления</a>
-        </div>
-      </section>
     </main>
 
     <footer class="site-footer">

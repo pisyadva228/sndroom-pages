@@ -99,3 +99,19 @@ h1 span{color:#a98eff}
 @media(max-width:760px){.header-inner{gap:16px}.header-context{display:none}.menu-trigger{margin-left:0}.site-header .brand{margin-left:auto}.site-header .brand img{width:132px}.drawer-top{padding:27px 25px 20px}.drawer-scroll{padding-left:25px;padding-right:25px}.drawer-bottom{padding-left:25px;padding-right:25px}}
 @media(max-width:390px){.menu-trigger{padding-right:10px;gap:8px}.menu-trigger-text{font-size:.63rem}.site-header .brand img{width:118px}}
 @media(prefers-reduced-motion:reduce){.site-drawer[open],.site-drawer.is-closing,.site-drawer::backdrop,.site-drawer.is-closing::backdrop{animation:none!important}}
+
+/* Service cards: title and description trade places on interaction. */
+.direction-card{position:relative;isolation:isolate;cursor:pointer;transition:transform .4s cubic-bezier(.2,.8,.2,1),background-color .42s ease,border-color .42s ease,box-shadow .42s ease}
+.direction-card-top{position:relative;z-index:1}.category-tag,.card-word{transition:color .35s ease,border-color .35s ease,opacity .35s ease,transform .45s ease}
+.direction-card-content{position:relative;z-index:1;min-height:125px;display:grid;align-items:end}
+.direction-card-default,.direction-card-reveal{grid-area:1/1;transition:opacity .28s ease,transform .44s cubic-bezier(.2,.8,.2,1),color .35s ease}
+.direction-card-default{transform:translateY(0)}
+.direction-card .direction-card-reveal{opacity:0;transform:translateY(24px);max-width:530px;font-size:1.13rem;line-height:1.5;font-weight:500;pointer-events:none;color:#f8f4ff}
+.direction-card.is-active,.direction-card:focus-visible{background:#7951e8;border-color:#7951e8;transform:translateY(-5px);box-shadow:0 20px 46px rgba(104,62,220,.25)}
+.direction-card.is-active .direction-card-default,.direction-card:focus-visible .direction-card-default{opacity:0;transform:translateY(-24px)}
+.direction-card.is-active .direction-card-reveal,.direction-card:focus-visible .direction-card-reveal{opacity:1;transform:translateY(0)}
+.direction-card.is-active .category-tag,.direction-card:focus-visible .category-tag{color:#f9f4ff;border-color:rgba(255,255,255,.55)}
+.direction-card.is-active .card-word,.direction-card:focus-visible .card-word{color:rgba(255,255,255,.25);transform:translateX(-5px)}
+@media(hover:hover){.direction-card:hover{background:#7951e8;border-color:#7951e8;transform:translateY(-5px);box-shadow:0 20px 46px rgba(104,62,220,.25)}.direction-card:hover .direction-card-default{opacity:0;transform:translateY(-24px)}.direction-card:hover .direction-card-reveal{opacity:1;transform:translateY(0)}.direction-card:hover .category-tag{color:#f9f4ff;border-color:rgba(255,255,255,.55)}.direction-card:hover .card-word{color:rgba(255,255,255,.25);transform:translateX(-5px)}}
+@media(max-width:540px){.direction-card-content{min-height:112px}.direction-card .direction-card-reveal{font-size:1rem;line-height:1.45}}
+@media(prefers-reduced-motion:reduce){.direction-card,.direction-card-default,.direction-card-reveal,.category-tag,.card-word{transition:none!important}}
