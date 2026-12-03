@@ -4,14 +4,14 @@ const closeButton = document.getElementById('drawerClose');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let closingTimer;
 
-const section = location.pathname.includes('coming-soon') ? location.hash.slice(1) : null;
-const currentPath = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+const currentPage = location.pathname.split('/').pop() || 'index.html';
+const section = currentPage === 'coming-soon.html' ? location.hash.slice(1) : null;
 for (const link of drawer.querySelectorAll('a[href]')) {
   link.classList.remove('is-current');
   link.removeAttribute('aria-current');
   const linkUrl = new URL(link.href);
-  const linkPath = linkUrl.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
-  if (linkPath === currentPath && (currentPath !== '/coming-soon' || (section && linkUrl.hash === `#${section}`))) {
+  const linkPage = linkUrl.pathname.split('/').pop() || 'index.html';
+  if (linkPage === currentPage && (currentPage !== 'coming-soon.html' || (section && linkUrl.hash === `#${section}`))) {
     link.classList.add('is-current');
     link.setAttribute('aria-current', 'page');
   }
