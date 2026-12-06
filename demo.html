@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#101018" />
+  <meta name="color-scheme" content="only light" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <title>Тест маркетплейса — SNDRoom</title>
+  <link rel="stylesheet" href="./styles.css?v=8" />
+  <link rel="stylesheet" href="./demo.css?v=1" />
+  <script src="./site-nav.js" defer></script>
+  <script src="./menu.js" defer></script>
+  <script src="./demo.js?v=1" defer></script>
+</head>
+<body class="demo-page">
+  <a class="skip-link" href="#demoMain">К содержанию</a>
+  <div id="siteNavMount"></div>
+  <main id="demoMain" class="demo-main container">
+    <div class="demo-heading">
+      <div><p class="eyebrow"><span class="eyebrow-line"></span> SNDRoom / тестовый режим</p><h1>Проверь, как работает <span>покупка бита.</span></h1><p>Два пробных профиля, объявления и покупки сохраняются только в этом браузере. Деньги не списываются.</p></div>
+      <div class="demo-role-switch" role="group" aria-label="Тестовый профиль"><button type="button" data-role="seller">Я продавец</button><button type="button" data-role="buyer">Я покупатель</button></div>
+    </div>
+    <nav class="demo-tabs" aria-label="Тестовые разделы">
+      <a href="#catalog" data-tab="catalog">Каталог</a>
+      <a href="#create" data-tab="create">Создать объявление</a>
+      <a href="#purchases" data-tab="purchases">Мои покупки</a>
+      <a href="#sales" data-tab="sales">Мои продажи</a>
+    </nav>
+    <p id="demoNotice" class="demo-notice" role="status" aria-live="polite"></p>
+    <section id="demoCatalog" class="demo-panel" aria-labelledby="catalogTitle">
+      <div class="demo-section-heading"><div><p class="section-label">Тестовый каталог</p><h2 id="catalogTitle">Биты</h2></div><p>Послушай превью и проверь покупку.</p></div>
+      <div id="demoListings" class="demo-grid"></div>
+    </section>
+    <section id="demoCreate" class="demo-panel" aria-labelledby="createTitle" hidden>
+      <div class="demo-section-heading"><div><p class="section-label">Профиль продавца</p><h2 id="createTitle">Новое объявление</h2></div><p>Для теста выбери небольшие файлы. Они останутся в этом браузере.</p></div>
+      <form id="listingForm" class="demo-form">
+        <label>Название бита<input name="title" required maxlength="70" placeholder="Например, Ночной город" /></label>
+        <label>Цена, ₽<input name="price" type="number" required min="1" max="1000000" step="1" placeholder="1500" /></label>
+        <label>Жанр<select name="genre" required><option value="">Выбери жанр</option><option>Хип-хоп</option><option>Трэп</option><option>R&amp;B</option><option>Поп</option><option>Электроника</option><option>Другое</option></select></label>
+        <label>Описание<textarea name="description" rows="4" maxlength="500" placeholder="Расскажи о настроении и звучании"></textarea></label>
+        <label>Аудиопревью<input name="preview" type="file" accept="audio/*" required /><small>Аудио до 20 МБ</small></label>
+        <label>Файл для покупателя<input name="delivery" type="file" accept="audio/*,.zip,.wav,.mp3" required /><small>Аудио или ZIP до 80 МБ</small></label>
+        <button class="button button-primary" type="submit">Опубликовать для теста</button>
+      </form>
+    </section>
+    <section id="demoPurchases" class="demo-panel" aria-labelledby="purchasesTitle" hidden><div class="demo-section-heading"><div><p class="section-label">Профиль покупателя</p><h2 id="purchasesTitle">Мои покупки</h2></div><p>Здесь появятся оплаченные в тесте биты и файлы.</p></div><div id="demoOrders" class="demo-grid"></div></section>
+    <section id="demoSales" class="demo-panel" aria-labelledby="salesTitle" hidden><div class="demo-section-heading"><div><p class="section-label">Профиль продавца</p><h2 id="salesTitle">Мои продажи</h2></div><p>Здесь продавец увидит тестовые заказы.</p></div><div id="demoSellerOrders" class="demo-grid"></div></section>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><a class="brand" href="./" aria-label="SNDRoom — на главную"><img src="./assets/sndroom-logo-dark.svg" alt="SNDRoom" width="158" height="38" /></a><p>Тестовый режим SNDRoom</p><a href="./">На главную</a></div></footer>
+</body>
+</html>

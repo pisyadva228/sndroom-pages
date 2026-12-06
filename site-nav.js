@@ -23,6 +23,7 @@ if (navMount) {
             <div class="drawer-group">
               <p class="drawer-group-title">Навигация</p>
               <a class="drawer-link" href="./">Главная</a>
+              <a class="drawer-link" href="./demo.html#catalog">Тестовый маркетплейс</a>
               <a class="drawer-link" href="./coming-soon.html#jobs">Биржа заказов</a>
               <a class="drawer-link" href="./coming-soon.html#artists">Исполнители</a>
             </div>
@@ -41,12 +42,12 @@ if (navMount) {
               <a class="drawer-link" href="./coming-soon.html#profile">Мой профиль</a>
               <a class="drawer-link" href="./coming-soon.html#favorites">Избранное</a>
               <a class="drawer-link" href="./coming-soon.html#messages">Сообщения</a>
-              <a class="drawer-link" href="./coming-soon.html#purchases">Мои покупки</a>
-              <a class="drawer-link" href="./coming-soon.html#sales">Мои продажи</a>
+              <a class="drawer-link" href="./demo.html#purchases">Мои покупки</a>
+              <a class="drawer-link" href="./demo.html#sales">Мои продажи</a>
             </div>
           </nav>
-          <a class="drawer-create" href="./coming-soon.html#create">Создать объявление <span aria-hidden="true">+</span></a>
-          <p class="drawer-hint">Категории открыты для знакомства; каталог и размещение объявлений появятся позже.</p>
+          <a class="drawer-create" href="./demo.html#create">Создать объявление <span aria-hidden="true">+</span></a>
+          <p class="drawer-hint">Каталог и объявления доступны в тесте. Данные сохраняются только в твоём браузере.</p>
         </div>
         <div class="drawer-bottom"><a href="./coming-soon.html#settings">Настройки</a><a href="./coming-soon.html#support">Поддержка</a></div>
       </div>

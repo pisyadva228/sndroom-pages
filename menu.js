@@ -5,13 +5,13 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let closingTimer;
 
 const currentPage = location.pathname.split('/').pop() || 'index.html';
-const section = currentPage === 'coming-soon.html' ? location.hash.slice(1) : null;
+const section = ['coming-soon.html', 'demo.html'].includes(currentPage) ? location.hash.slice(1) : null;
 for (const link of drawer.querySelectorAll('a[href]')) {
   link.classList.remove('is-current');
   link.removeAttribute('aria-current');
   const linkUrl = new URL(link.href);
   const linkPage = linkUrl.pathname.split('/').pop() || 'index.html';
-  if (linkPage === currentPage && (currentPage !== 'coming-soon.html' || (section && linkUrl.hash === `#${section}`))) {
+  if (linkPage === currentPage && (!['coming-soon.html', 'demo.html'].includes(currentPage) || (section && linkUrl.hash === `#${section}`))) {
     link.classList.add('is-current');
     link.setAttribute('aria-current', 'page');
   }
