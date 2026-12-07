@@ -44,6 +44,7 @@ if (navMount) {
               <a class="drawer-link" href="./coming-soon.html#messages">Сообщения</a>
               <a class="drawer-link" href="./demo.html#purchases">Мои покупки</a>
               <a class="drawer-link" href="./demo.html#sales">Мои продажи</a>
+              <a class="drawer-link drawer-subscription" href="./subscription.html"><span class="drawer-subscription-mark" aria-hidden="true">✦</span><span>Подписка</span><span class="drawer-subscription-arrow" aria-hidden="true">↗</span></a>
             </div>
           </nav>
           <a class="drawer-create" href="./demo.html#create">Создать объявление <span aria-hidden="true">+</span></a>

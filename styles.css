@@ -98,6 +98,11 @@ h1 span{color:#a98eff}
 @media(max-width:760px){.soon-main{min-height:calc(100dvh - 68px)}}
 @media(max-width:760px){.header-inner{gap:16px}.header-context{display:none}.menu-trigger{margin-left:0}.site-header .brand{margin-left:auto}.site-header .brand img{width:132px}.drawer-top{padding:27px 25px 20px}.drawer-scroll{padding-left:25px;padding-right:25px}.drawer-bottom{padding-left:25px;padding-right:25px}}
 @media(max-width:390px){.menu-trigger{padding-right:10px;gap:8px}.menu-trigger-text{font-size:.63rem}.site-header .brand img{width:118px}}
+.drawer-subscription{gap:10px;margin-top:12px;min-height:52px;border:1px solid #835cbd;background:linear-gradient(100deg,#4a2a77,#2d2046);color:#f5eaff;font-weight:700}
+.drawer-subscription:hover{background:linear-gradient(100deg,#68409e,#3b285d);color:#fff;border-color:#b38aff}
+.drawer-subscription.is-current{background:linear-gradient(100deg,#7650bd,#50327f);color:#fff}
+.drawer-subscription-mark{display:grid;place-items:center;width:27px;height:27px;border-radius:8px;background:#a77bff;color:#241139;font-size:1.2rem;line-height:1;flex:none}
+.drawer-subscription-arrow{margin-left:auto;color:#d9c2ff;font-size:1.2rem}
 @media(prefers-reduced-motion:reduce){.site-drawer[open],.site-drawer.is-closing,.site-drawer::backdrop,.site-drawer.is-closing::backdrop{animation:none!important}}
 
 /* Service cards: title and description trade places on interaction. */
