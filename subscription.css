@@ -17,12 +17,15 @@
 .subscription-max{background:linear-gradient(145deg,#9468f6,#5e3cae 72%,#40285f);color:#fff;border-color:#ad86ff}
 .subscription-free{--sky-glow:rgba(156,126,207,.2);--star-color:#f1e9ff;--star-halo:rgba(220,204,255,.68)}
 .subscription-pro{--sky-glow:rgba(190,148,255,.3);--star-color:#fff1ff;--star-halo:rgba(234,204,255,.8)}
-.subscription-max{--sky-glow:rgba(223,196,255,.3);--star-color:#fffaf0;--star-halo:rgba(255,244,216,.9)}
+.subscription-max{--sky-glow:rgba(223,196,255,.15);--star-color:#eee3ff;--star-halo:rgba(232,214,255,.48)}
 .subscription-stars{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transform:scale(1.04);transition:opacity .55s ease,transform .75s cubic-bezier(.2,.8,.2,1)}
 .subscription-card:hover .subscription-stars{opacity:1;transform:scale(1)}
+.subscription-max:hover .subscription-stars{opacity:.78}
 .subscription-star{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);border-radius:50%;background:var(--star-color);box-shadow:0 0 5px 1px var(--star-halo),0 0 16px 3px var(--star-halo);opacity:var(--shine);animation:subscription-twinkle 2.2s ease-in-out var(--delay) infinite alternate}
 .subscription-free .subscription-star{box-shadow:0 0 5px 1px var(--star-halo),0 0 12px 2px var(--star-halo)}
 .subscription-pro .subscription-star:nth-child(9n),.subscription-max .subscription-star:nth-child(7n){box-shadow:0 0 5px 2px var(--star-halo),0 0 21px 5px var(--star-halo)}
+.subscription-max .subscription-star{box-shadow:0 0 4px var(--star-halo),0 0 10px 2px var(--star-halo)}
+.subscription-max .subscription-star:nth-child(7n){box-shadow:0 0 5px 1px var(--star-halo),0 0 15px 3px var(--star-halo)}
 .subscription-card-top,.subscription-card-main,.subscription-card-bottom{position:relative;z-index:2}
 @keyframes subscription-twinkle{from{opacity:calc(var(--shine) * .34);transform:scale(.65)}to{opacity:var(--shine);transform:scale(1.2)}}
 .subscription-card-top,.subscription-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:15px;font-size:.75rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase}
