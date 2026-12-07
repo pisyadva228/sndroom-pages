@@ -1,7 +1,7 @@
 const starPlans = [
-  { selector: '.subscription-free', count: 12, seed: 11, min: 1, range: 1.4 },
-  { selector: '.subscription-pro', count: 32, seed: 29, min: 1.2, range: 2.2 },
-  { selector: '.subscription-max', count: 72, seed: 47, min: 1.3, range: 2.8 }
+  { selector: '.subscription-free', count: 18, seed: 11, min: 1.5, range: 1.5, minShine: 0.68 },
+  { selector: '.subscription-pro', count: 42, seed: 29, min: 1.6, range: 2.1, minShine: 0.72 },
+  { selector: '.subscription-max', count: 72, seed: 47, min: 1.3, range: 2.8, minShine: 0.45 }
 ];
 
 function randomFrom(seed) {
@@ -26,7 +26,7 @@ for (const plan of starPlans) {
     star.style.setProperty('--x', `${4 + random() * 92}%`);
     star.style.setProperty('--y', `${5 + random() * 90}%`);
     star.style.setProperty('--size', `${(plan.min + random() * plan.range).toFixed(1)}px`);
-    star.style.setProperty('--shine', (0.45 + random() * 0.55).toFixed(2));
+    star.style.setProperty('--shine', (plan.minShine + random() * (1 - plan.minShine)).toFixed(2));
     star.style.setProperty('--delay', `${(-random() * 4).toFixed(2)}s`);
     stars.append(star);
   }
