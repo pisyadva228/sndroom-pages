@@ -12,7 +12,7 @@
   <link rel="preload" href="assets/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css?v=13">
   <script defer src="menu.js?v=13"></script>
-  <link rel="stylesheet" href="account.css?v=2"><script defer src="vendor/supabase-2.120.1.js"></script><script defer src="auth-config.js?v=1"></script><script defer src="account.js?v=2"></script>
+  <link rel="stylesheet" href="account.css?v=3"><script defer src="vendor/supabase-2.120.1.js"></script><script defer src="auth-config.js?v=1"></script><script defer src="account.js?v=3"></script>
 </head>
 <body class="account">
   <a class="skip-link" href="#main">К содержанию</a>
@@ -51,7 +51,9 @@
     <p class="kicker">SNDRoom</p>
     <h1 id="accountTitle">Твой аккаунт</h1>
     <p class="lead" id="accountLead">Войди, чтобы настроить профиль и начать работать с площадкой.</p>
-    <img src="assets/account-moth.svg" width="256" height="256" alt="">
+    <div class="account-art">
+      <img src="assets/moth.webp" width="1536" height="1024" fetchpriority="high" alt="">
+    </div>
   </div>
   <div class="account-card">
     <p class="account-status" id="accountStatus" role="status" aria-live="polite">Подключение…</p>
@@ -72,17 +74,25 @@
         <label>Никнейм<input name="display_name" autocomplete="nickname" minlength="2" maxlength="40" required placeholder="Твой псевдоним"></label>
         <label>Электронная почта<input name="email" type="email" autocomplete="email" required spellcheck="false" placeholder="name@example.ru"></label>
         <label>Пароль<input name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required><small>Минимум 10 символов</small></label>
-        <fieldset class="account-roles"><legend>Кто ты?</legend>
-          <label><input type="radio" name="kind" value="artist" required> Артист</label>
-          <label><input type="radio" name="kind" value="beatmaker" required> Битмейкер</label>
-          <label><input type="radio" name="kind" value="producer" required> Продюсер</label>
-          <label><input type="radio" name="kind" value="vocalist" required> Вокалист</label>
-          <label><input type="radio" name="kind" value="engineer" required> Звукорежиссёр</label>
-          <label><input type="radio" name="kind" value="sound_designer" required> Саунд-дизайнер</label>
-          <label><input type="radio" name="kind" value="cover_designer" required> Дизайнер обложек</label>
-          <label><input type="radio" name="kind" value="motion_designer" required> Моушн-дизайнер</label>
-          <label><input type="radio" name="kind" value="video_editor" required> Видеомонтажёр</label>
-          <label><input type="radio" name="kind" value="both" required> Артист и продюсер</label>
+        <fieldset class="account-roles">
+          <legend>Кто ты?</legend>
+          <div class="role-tools">
+            <output>Выбрано 0 из 10</output>
+            <button type="button" class="role-toggle">Выбрать все</button>
+          </div>
+          <div class="role-options">
+            <label><input type="checkbox" name="roles" value="artist"><span>Артист</span></label>
+            <label><input type="checkbox" name="roles" value="beatmaker"><span>Битмейкер</span></label>
+            <label><input type="checkbox" name="roles" value="producer"><span>Продюсер</span></label>
+            <label><input type="checkbox" name="roles" value="vocalist"><span>Вокалист</span></label>
+            <label><input type="checkbox" name="roles" value="engineer"><span>Звукорежиссёр</span></label>
+            <label><input type="checkbox" name="roles" value="sound_designer"><span>Саунд-дизайнер</span></label>
+            <label><input type="checkbox" name="roles" value="cover_designer"><span>Дизайнер обложек</span></label>
+            <label><input type="checkbox" name="roles" value="motion_designer"><span>Моушн-дизайнер</span></label>
+            <label><input type="checkbox" name="roles" value="video_editor"><span>Видеомонтажёр</span></label>
+            <label><input type="checkbox" name="roles" value="samplemaker"><span>Сэмплмейкер</span></label>
+          </div>
+          <p class="role-error" role="alert" hidden>Выбери хотя бы одну роль.</p>
         </fieldset>
         <button type="submit" class="btn primary">Создать аккаунт</button>
       </form>
@@ -122,7 +132,26 @@
       <div class="profile-heading"><div class="profile-avatar"><img id="avatarImage" width="84" height="84" alt="Аватар" hidden><span id="avatarInitial" aria-hidden="true"></span></div><div><h2 id="profileHeading">Мой профиль</h2><p id="profileEmail"></p></div></div>
       <form class="account-form" id="profileForm">
         <label>Никнейм<input name="display_name" minlength="2" maxlength="40" autocomplete="nickname" required></label>
-        <label>Тип профиля<select name="kind"><option value="artist">Артист</option><option value="beatmaker">Битмейкер</option><option value="producer">Продюсер</option><option value="vocalist">Вокалист</option><option value="engineer">Звукорежиссёр</option><option value="sound_designer">Саунд-дизайнер</option><option value="cover_designer">Дизайнер обложек</option><option value="motion_designer">Моушн-дизайнер</option><option value="video_editor">Видеомонтажёр</option><option value="both">Артист и продюсер</option></select></label>
+        <fieldset class="account-roles">
+          <legend>Кто ты?</legend>
+          <div class="role-tools">
+            <output>Выбрано 0 из 10</output>
+            <button type="button" class="role-toggle">Выбрать все</button>
+          </div>
+          <div class="role-options">
+            <label><input type="checkbox" name="roles" value="artist"><span>Артист</span></label>
+            <label><input type="checkbox" name="roles" value="beatmaker"><span>Битмейкер</span></label>
+            <label><input type="checkbox" name="roles" value="producer"><span>Продюсер</span></label>
+            <label><input type="checkbox" name="roles" value="vocalist"><span>Вокалист</span></label>
+            <label><input type="checkbox" name="roles" value="engineer"><span>Звукорежиссёр</span></label>
+            <label><input type="checkbox" name="roles" value="sound_designer"><span>Саунд-дизайнер</span></label>
+            <label><input type="checkbox" name="roles" value="cover_designer"><span>Дизайнер обложек</span></label>
+            <label><input type="checkbox" name="roles" value="motion_designer"><span>Моушн-дизайнер</span></label>
+            <label><input type="checkbox" name="roles" value="video_editor"><span>Видеомонтажёр</span></label>
+            <label><input type="checkbox" name="roles" value="samplemaker"><span>Сэмплмейкер</span></label>
+          </div>
+          <p class="role-error" role="alert" hidden>Выбери хотя бы одну роль.</p>
+        </fieldset>
         <label>О себе<textarea name="bio" maxlength="500" rows="4" placeholder="Расскажи о себе и своём звучании…"></textarea></label>
         <label>Аватар<input name="avatar" type="file" accept="image/png,image/jpeg,image/webp"><small>JPG, PNG или WebP, до 2 МБ</small></label>
         <button class="btn primary" type="submit">Сохранить изменения</button>

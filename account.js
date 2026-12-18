@@ -39,6 +39,42 @@
   let revision = 0;
   let busy = false;
 
+  function setupRoles(form) {
+    const picker = form.querySelector('.account-roles');
+    const boxes = Array.from(picker.querySelectorAll('input[name="roles"]'));
+    const toggle = picker.querySelector('.role-toggle');
+    const count = picker.querySelector('output');
+    const error = picker.querySelector('.role-error');
+
+    function refresh() {
+      const selected = boxes.filter(box => box.checked).length;
+      count.value = `Выбрано ${selected} из ${boxes.length}`;
+      toggle.textContent = selected === boxes.length ? 'Снять все' : 'Выбрать все';
+      error.hidden = true;
+    }
+
+    picker.addEventListener('change', refresh);
+    toggle.addEventListener('click', () => {
+      const selectAll = boxes.some(box => !box.checked);
+      for (const box of boxes) box.checked = selectAll;
+      refresh();
+    });
+    form.addEventListener('submit', event => {
+      if (boxes.some(box => box.checked)) return;
+      event.preventDefault();
+      error.hidden = false;
+      boxes[0].focus();
+    });
+    refresh();
+    return roles => {
+      for (const box of boxes) box.checked = roles.includes(box.value);
+      refresh();
+    };
+  }
+
+  const setSignupRoles = setupRoles(forms.signup);
+  const setProfileRoles = setupRoles(forms.profile);
+
   function errorMessage(error) {
     const code = error?.code;
     const message = String(error?.message || '');
@@ -65,7 +101,7 @@
     const mode = ['signup', 'confirm', 'forgot', 'recoveryCode'].includes(requested) ? requested : 'login';
     title.textContent = mode === 'signup' ? 'Регистрация' : 'Твой аккаунт';
     lead.textContent = mode === 'signup'
-      ? 'Выбери основную роль. Её можно поменять в профиле.'
+      ? 'Можно выбрать сразу несколько ролей.'
       : 'Войди, чтобы настроить профиль и начать работать с площадкой.';
     for (const key of ['login', 'signup', 'confirm', 'forgot', 'recoveryCode']) forms[key].hidden = key !== mode;
     guest.querySelectorAll('[data-mode]').forEach(link => {
@@ -103,14 +139,14 @@
 
   async function loadProfile(user, ticket) {
     const { data, error } = await client.from('profiles')
-      .select('display_name, kind, bio, avatar_path').eq('id', user.id).single();
+      .select('display_name, roles, bio, avatar_path').eq('id', user.id).single();
     if (ticket !== revision) return false;
     if (error || !data) {
       showMessage('Не получилось загрузить профиль. Попробуй обновить страницу.', true);
       return false;
     }
     forms.profile.elements.display_name.value = data.display_name;
-    forms.profile.elements.kind.value = data.kind;
+    setProfileRoles(data.roles);
     forms.profile.elements.bio.value = data.bio;
     forms.profile.elements.avatar.value = '';
     setAvatar(null, data.display_name);
@@ -125,6 +161,7 @@
   }
 
   async function renderSession(session) {
+    if (session && !recovery && activeUser?.id === session.user.id && !profile.hidden) return;
     const ticket = ++revision;
     initialized = true;
     if (!session) {
@@ -146,14 +183,13 @@
       return;
     }
 
-    if (activeUser?.id === session.user.id && !profile.hidden) return;
     history.replaceState(null, '', authSite.href);
     activeUser = session.user;
     guest.hidden = true;
     forms.reset.hidden = true;
     profile.hidden = true;
     title.textContent = 'Твой профиль';
-    lead.textContent = 'Управляй своим именем, аватаром и ролью.';
+    lead.textContent = 'Управляй своим именем, аватаром и ролями.';
     document.getElementById('profileEmail').textContent = session.user.email || '';
     showMessage('Загрузка профиля…');
     await loadProfile(session.user, ticket);
@@ -169,6 +205,7 @@
 
   function bind(form, handler) {
     form.addEventListener('submit', async event => {
+      if (event.defaultPrevented) return;
       event.preventDefault();
       if (busy) return;
       busy = true;
@@ -214,10 +251,11 @@
     const { data: result, error } = await client.auth.signUp({
       email,
       password: data.get('password'),
-      options: { data: { display_name: displayName, kind: data.get('kind') } }
+      options: { data: { display_name: displayName, roles: data.getAll('roles') } }
     });
     if (error) throw error;
     forms.signup.reset();
+    setSignupRoles([]);
     if (!result.session) showCodeForm('confirm', email, 'Проверь почту и введи код для завершения регистрации.');
   });
 
@@ -286,7 +324,7 @@
       forms.profile.elements.display_name.focus();
       return;
     }
-    const updates = { display_name: displayName, kind: data.get('kind'), bio: data.get('bio').trim() };
+    const updates = { display_name: displayName, roles: data.getAll('roles'), bio: data.get('bio').trim() };
     const file = data.get('avatar');
     if (file?.size) {
       if (file.size > 2 * 1024 * 1024 || !['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
