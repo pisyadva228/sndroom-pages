@@ -60,31 +60,6 @@
       toggle.firstChild.textContent = expanded ? 'Все возможности ' : 'Свернуть возможности ';
     });
   }
-  const brief=document.querySelector('#briefForm');
-  if(brief){
-    const fields=[...brief.querySelectorAll('label textarea')];
-    const status=brief.querySelector('p');
-    const copy=brief.querySelector('[readonly]');
-    brief.oninput=()=>{status.textContent='';copy.hidden=true};
-    brief.onsubmit=async e=>{
-      e.preventDefault();
-      const lines=fields.filter(t=>t.value.trim()).map(t=>t.parentNode.textContent+' — '+t.value.trim());
-      if(!lines.length){
-        status.textContent='Заполни хотя бы одно поле.';
-        fields[0].focus();
-        return;
-      }
-      copy.value=[document.querySelector('h1').textContent,...lines].join('\n');
-      try{
-        await navigator.clipboard.writeText(copy.value);
-        status.textContent='Задание скопировано.';
-      } catch {
-        copy.hidden=false;
-        copy.select();
-        status.textContent='Скопируй выделенный текст вручную.';
-      }
-    };
-  }
   function mark(){
     for(const a of drawer.querySelectorAll('a')){
       if(a.href===location.href) a.setAttribute('aria-current','page');
@@ -99,11 +74,11 @@
     soon.textContent=section?.textContent||'Новый раздел';
     document.title=soon.textContent+' — SNDRoom';
     const messages={
-      jobs:'Здесь можно будет разместить задачу для автора. Уже сейчас в категориях есть шаблоны заданий.',
-      artists:'Здесь появятся портфолио исполнителей. Пока можно подготовить задание в нужной категории.',
+      jobs:'Здесь можно будет размещать заказы и находить исполнителей.',
+      artists:'Здесь появятся профили и портфолио исполнителей.',
       profile:'Профили авторов появятся позже. Сейчас ты можешь попробовать роль продавца в каталоге.',
       support:'Служба поддержки ещё не запущена. В тестовом каталоге деньги не списываются, а файлы хранятся в твоём браузере.',
-      messages:'Личные сообщения появятся позже. Задание для автора можно скопировать на странице услуги.',
+      messages:'Личные сообщения появятся позже.',
       settings:'Настройки аккаунта появятся вместе с профилями. Пока избранное и покупки доступны в этом браузере.'
     };
     if(Object.hasOwn(messages,hash))document.querySelector('#soonCopy').textContent=messages[hash];
