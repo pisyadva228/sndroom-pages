@@ -63,8 +63,10 @@
     forms.reset.hidden = true;
     const requested = new URLSearchParams(location.search).get('mode');
     const mode = ['signup', 'confirm', 'forgot', 'recoveryCode'].includes(requested) ? requested : 'login';
-    title.textContent = 'Твой аккаунт';
-    lead.textContent = 'Войди, чтобы настроить профиль и начать работать с площадкой.';
+    title.textContent = mode === 'signup' ? 'Регистрация' : 'Твой аккаунт';
+    lead.textContent = mode === 'signup'
+      ? 'Выбери основную роль. Её можно поменять в профиле.'
+      : 'Войди, чтобы настроить профиль и начать работать с площадкой.';
     for (const key of ['login', 'signup', 'confirm', 'forgot', 'recoveryCode']) forms[key].hidden = key !== mode;
     guest.querySelectorAll('[data-mode]').forEach(link => {
       if (link.dataset.mode === mode || (mode === 'confirm' && link.dataset.mode === 'signup')) link.setAttribute('aria-current', 'page');
