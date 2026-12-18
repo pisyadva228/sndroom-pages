@@ -1,0 +1,322 @@
+(() => {
+  'use strict';
+  const clientConfig = window.SNDROOM_AUTH;
+  const status = document.getElementById('accountStatus');
+  const guest = document.getElementById('accountGuest');
+  const profile = document.getElementById('accountProfile');
+  const title = document.getElementById('accountTitle');
+  const lead = document.getElementById('accountLead');
+  const forms = {
+    login: document.getElementById('loginForm'),
+    signup: document.getElementById('signupForm'),
+    confirm: document.getElementById('confirmForm'),
+    forgot: document.getElementById('forgotForm'),
+    recoveryCode: document.getElementById('recoveryCodeForm'),
+    reset: document.getElementById('resetForm'),
+    profile: document.getElementById('profileForm')
+  };
+
+  function showMessage(message, isError = false) {
+    status.textContent = message;
+    status.classList.toggle('is-error', isError);
+  }
+
+  if (!clientConfig?.url || !clientConfig?.key || !window.supabase) {
+    showMessage('Подключение аккаунтов пока недоступно. Попробуй позже.', true);
+    return;
+  }
+
+  const authSite = new URL('account.html', location.href);
+  authSite.search = '';
+  authSite.hash = '';
+  const client = window.supabase.createClient(clientConfig.url, clientConfig.key, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+  });
+  let activeUser = null;
+  let recovery = false;
+  let signedOutMessage = '';
+  let initialized = false;
+  let revision = 0;
+  let busy = false;
+
+  function errorMessage(error) {
+    const code = error?.code;
+    const message = String(error?.message || '');
+    if (code === 'invalid_credentials') return 'Проверь почту и пароль.';
+    if (code === 'email_not_confirmed') return 'Подтверди почту по письму, затем войди.';
+    if (code === 'weak_password') return 'Выбери более надёжный пароль.';
+    if (code === 'email_address_not_authorized' || /authorized|allowlist|verified recipient|error sending confirmation email/i.test(message))
+      return 'Этот адрес пока не приглашён в закрытое тестирование.';
+    if (code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit' || error?.status === 429)
+      return 'Слишком много попыток. Повтори позже.';
+    if (code === 'user_already_exists' || code === 'email_exists')
+      return 'Попробуй войти или восстановить пароль.';
+    if (code === 'signup_disabled') return 'Регистрация сейчас закрыта. Попробуй позже.';
+    if (code === 'otp_expired' || code === 'invalid_otp') return 'Код неверный или устарел. Проверь его или запроси новый.';
+    return 'Не удалось выполнить действие. Проверь подключение и повтори.';
+  }
+
+  function showGuest() {
+    activeUser = null;
+    guest.hidden = false;
+    profile.hidden = true;
+    forms.reset.hidden = true;
+    const requested = new URLSearchParams(location.search).get('mode');
+    const mode = ['signup', 'confirm', 'forgot', 'recoveryCode'].includes(requested) ? requested : 'login';
+    title.textContent = 'Твой аккаунт';
+    lead.textContent = 'Войди, чтобы настроить профиль и начать работать с площадкой.';
+    for (const key of ['login', 'signup', 'confirm', 'forgot', 'recoveryCode']) forms[key].hidden = key !== mode;
+    guest.querySelectorAll('[data-mode]').forEach(link => {
+      if (link.dataset.mode === mode || (mode === 'confirm' && link.dataset.mode === 'signup')) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
+  function showCodeForm(mode, email, message) {
+    const url = new URL(authSite);
+    url.searchParams.set('mode', mode);
+    history.replaceState(null, '', url.href);
+    showGuest();
+    forms[mode].elements.email.value = email;
+    forms[mode].elements.token.value = '';
+    forms[mode].elements.token.focus();
+    showMessage(message);
+  }
+
+  function setAvatar(url, displayName) {
+    const image = document.getElementById('avatarImage');
+    const initial = document.getElementById('avatarInitial');
+    initial.textContent = (displayName || 'С').trim().slice(0, 1).toUpperCase();
+    image.hidden = true;
+    initial.hidden = false;
+    if (url) {
+      image.onload = () => {image.hidden = false; initial.hidden = true;};
+      image.onerror = () => {image.hidden = true; initial.hidden = false;};
+      image.src = url;
+    } else {
+      image.onload = null;
+      image.removeAttribute('src');
+    }
+  }
+
+  async function loadProfile(user, ticket) {
+    const { data, error } = await client.from('profiles')
+      .select('display_name, kind, bio, avatar_path').eq('id', user.id).single();
+    if (ticket !== revision) return false;
+    if (error || !data) {
+      showMessage('Не получилось загрузить профиль. Попробуй обновить страницу.', true);
+      return false;
+    }
+    forms.profile.elements.display_name.value = data.display_name;
+    forms.profile.elements.kind.value = data.kind;
+    forms.profile.elements.bio.value = data.bio;
+    forms.profile.elements.avatar.value = '';
+    setAvatar(null, data.display_name);
+    if (data.avatar_path) {
+      const result = await client.storage.from('profile-avatars').createSignedUrl(data.avatar_path, 600);
+      if (ticket !== revision) return false;
+      if (!result.error) setAvatar(result.data.signedUrl, data.display_name);
+    }
+    showMessage('');
+    profile.hidden = false;
+    return true;
+  }
+
+  async function renderSession(session) {
+    const ticket = ++revision;
+    initialized = true;
+    if (!session) {
+      showGuest();
+      showMessage(signedOutMessage);
+      signedOutMessage = '';
+      recovery = false;
+      return;
+    }
+
+    if (recovery) {
+      activeUser = session.user;
+      guest.hidden = true;
+      profile.hidden = true;
+      title.textContent = 'Восстановление пароля';
+      lead.textContent = 'Придумай новый пароль для своего аккаунта.';
+      forms.reset.hidden = false;
+      showMessage('');
+      return;
+    }
+
+    if (activeUser?.id === session.user.id && !profile.hidden) return;
+    history.replaceState(null, '', authSite.href);
+    activeUser = session.user;
+    guest.hidden = true;
+    forms.reset.hidden = true;
+    profile.hidden = true;
+    title.textContent = 'Твой профиль';
+    lead.textContent = 'Управляй своим именем, аватаром и ролью.';
+    document.getElementById('profileEmail').textContent = session.user.email || '';
+    showMessage('Загрузка профиля…');
+    await loadProfile(session.user, ticket);
+  }
+
+  client.auth.onAuthStateChange((event, session) => {
+    if (event === 'PASSWORD_RECOVERY') recovery = true;
+    if (event === 'TOKEN_REFRESHED' && initialized) return;
+    setTimeout(() => {
+      renderSession(session).catch(() => showMessage('Не удалось подключиться. Попробуй обновить страницу.', true));
+    }, 0);
+  });
+
+  function bind(form, handler) {
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (busy) return;
+      busy = true;
+      const button = event.submitter || form.querySelector('button[type="submit"]');
+      const originalLabel = button.textContent;
+      button.disabled = true;
+      button.textContent = 'Подожди…';
+      showMessage('');
+      try {
+        await handler(new FormData(form), button.value);
+      } catch (error) {
+        showMessage(errorMessage(error), true);
+      } finally {
+        button.disabled = false;
+        button.textContent = originalLabel;
+        busy = false;
+      }
+    });
+  }
+
+  bind(forms.login, async data => {
+    const email = data.get('email').trim();
+    const { error } = await client.auth.signInWithPassword({
+      email,
+      password: data.get('password')
+    });
+    if (error?.code === 'email_not_confirmed') {
+      showCodeForm('confirm', email, 'Подтверди почту по письму, затем войди.');
+      return;
+    }
+    if (error) throw error;
+    forms.login.reset();
+  });
+
+  bind(forms.signup, async data => {
+    const displayName = data.get('display_name').trim();
+    if (displayName.length < 2) {
+      showMessage('Введи никнейм длиной от 2 символов.', true);
+      forms.signup.elements.display_name.focus();
+      return;
+    }
+    const email = data.get('email').trim();
+    const { data: result, error } = await client.auth.signUp({
+      email,
+      password: data.get('password'),
+      options: { data: { display_name: displayName, kind: data.get('kind') } }
+    });
+    if (error) throw error;
+    forms.signup.reset();
+    if (!result.session) showCodeForm('confirm', email, 'Проверь почту и введи код для завершения регистрации.');
+  });
+
+  bind(forms.forgot, async data => {
+    const email = data.get('email').trim();
+    const { error } = await client.auth.resetPasswordForEmail(email);
+    if (error) throw error;
+    forms.forgot.reset();
+    showCodeForm('recoveryCode', email, 'Если аккаунт существует, код придёт на почту.');
+  });
+
+  bind(forms.confirm, async (data, action) => {
+    if (!forms.confirm.elements.email.reportValidity()) return;
+    const email = data.get('email').trim();
+    if (action === 'resend') {
+      const { error } = await client.auth.resend({ type: 'signup', email });
+      if (error) throw error;
+      showMessage('Проверь почту: мы отправили новый код, если аккаунт ожидает подтверждения.');
+      return;
+    }
+    const { error } = await client.auth.verifyOtp({ email, token: data.get('token').trim(), type: 'email' });
+    if (error) throw error;
+    forms.confirm.reset();
+  });
+
+  bind(forms.recoveryCode, async (data, action) => {
+    if (!forms.recoveryCode.elements.email.reportValidity()) return;
+    const email = data.get('email').trim();
+    if (action === 'resend') {
+      const { error } = await client.auth.resetPasswordForEmail(email);
+      if (error) throw error;
+      showMessage('Если аккаунт существует, новый код придёт на почту.');
+      return;
+    }
+    recovery = true;
+    const { error } = await client.auth.verifyOtp({ email, token: data.get('token').trim(), type: 'recovery' });
+    if (error) {
+      recovery = false;
+      throw error;
+    }
+    forms.recoveryCode.reset();
+  });
+
+  bind(forms.reset, async data => {
+    if (data.get('password') !== data.get('password_confirm')) {
+      showMessage('Пароли не совпадают.', true);
+      forms.reset.elements.password_confirm.focus();
+      return;
+    }
+    const { error } = await client.auth.updateUser({ password: data.get('password') });
+    if (error) throw error;
+    forms.reset.reset();
+    recovery = false;
+    history.replaceState(null, '', authSite.href);
+    signedOutMessage = 'Пароль обновлён. Войди с новым паролем.';
+    const result = await client.auth.signOut();
+    if (result.error) throw result.error;
+  });
+
+  bind(forms.profile, async data => {
+    if (!activeUser) return;
+    const user = activeUser;
+    const displayName = data.get('display_name').trim();
+    if (displayName.length < 2) {
+      showMessage('Введи никнейм длиной от 2 символов.', true);
+      forms.profile.elements.display_name.focus();
+      return;
+    }
+    const updates = { display_name: displayName, kind: data.get('kind'), bio: data.get('bio').trim() };
+    const file = data.get('avatar');
+    if (file?.size) {
+      if (file.size > 2 * 1024 * 1024 || !['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+        showMessage('Выбери JPG, PNG или WebP размером до 2 МБ.', true);
+        forms.profile.elements.avatar.focus();
+        return;
+      }
+      const path = user.id + '/avatar';
+      const upload = await client.storage.from('profile-avatars').upload(path, file, {
+        upsert: true, contentType: file.type, cacheControl: '60'
+      });
+      if (upload.error) throw upload.error;
+      updates.avatar_path = path;
+    }
+    if (activeUser?.id !== user.id) return;
+    const { error } = await client.from('profiles').update(updates).eq('id', user.id).select('id').single();
+    if (error) throw error;
+    if (await loadProfile(user, ++revision))
+      showMessage('Профиль сохранён.');
+  });
+
+  document.getElementById('signOut').addEventListener('click', async () => {
+    if (busy) return;
+    const button = document.getElementById('signOut');
+    button.disabled = true;
+    try {
+      const { error } = await client.auth.signOut();
+      if (error) throw error;
+      location.assign(authSite.href);
+    } catch (error) {
+      showMessage(errorMessage(error), true);
+      button.disabled = false;
+    }
+  });
+})();

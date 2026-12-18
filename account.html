@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#09090d">
+  <title>Аккаунт — SNDRoom</title>
+  <meta name="description" content="Регистрация, вход и личный профиль SNDRoom.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preload" href="assets/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=13">
+  <script defer src="menu.js?v=13"></script>
+  <link rel="stylesheet" href="account.css?v=1"><script defer src="vendor/supabase-2.120.1.js"></script><script defer src="auth-config.js?v=1"></script><script defer src="account.js?v=1"></script>
+</head>
+<body class="account">
+  <a class="skip-link" href="#main">К содержанию</a>
+  <header id="top"><div class="wrap bar">
+  <a class="brand" href="./" aria-label="SNDRoom — главная"><span class="mark" aria-hidden="true"><svg viewBox="16 30 224 196" fill="currentColor"><g><path d="M120 112C93 65 58 42 21 41C27 91 51 123 108 143L122 126Z"/><path d="M111 148C79 157 57 178 53 214C87 210 115 189 124 157Z"/></g><g><path d="M136 112C163 65 198 42 235 41C229 91 205 123 148 143L134 126Z"/><path d="M145 148C177 157 199 178 203 214C169 210 141 189 132 157Z"/></g><path d="M128 93C136 110 139 133 137 154C135 174 132 193 128 205C124 193 121 174 119 154C117 133 120 110 128 93Z"/><path d="M124 101C120 79 110 65 96 58M132 101C136 79 146 65 160 58" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></svg></span><img width="142" height="30" src="assets/sndroom-wordmark-dark.svg" alt="SNDRoom" translate="no"></a>
+  <nav aria-label="Главное меню"><details id="categories"><summary>Категории <svg class="icon down" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="dropdown"><a href="beats.html">Биты</a>
+<a href="sound-kits.html">Саунд-киты</a>
+<a href="vocals-features.html">Вокал и фиты</a>
+<a href="mix-master.html">Сведение и мастеринг</a>
+<a href="covers.html">Обложки</a>
+<a href="visualizers.html">Визуалайзеры и сниппеты</a>
+<a href="custom-beats.html">Биты на заказ</a></div></details><a href="demo.html#catalog">Каталог битов</a><a href="./#process">Как это работает</a><a href="subscription.html">Подписка</a></nav>
+  <div class="tools"><a class="round fave" href="demo.html#favorites" aria-label="Избранное"><svg class="icon heart" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 5.9a5.3 5.3 0 0 0-7.5 0L12 7l-1-1.1A5.31 5.31 0 0 0 3.5 13.4L12 21l8.5-7.6a5.3 5.3 0 0 0 0-7.5Z"/></svg></a>
+  <a class="btn light create" href="demo.html#create" aria-label="Создать объявление"><svg class="icon plus" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg><span>Создать объявление</span></a>
+  <a class="round account-link-nav" href="account.html" aria-label="Аккаунт SNDRoom"><svg class="icon account" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></svg></a>
+  <button class="round" id="menuTrigger" aria-label="Открыть меню" aria-haspopup="dialog" aria-controls="siteDrawer" aria-expanded="false"><svg class="icon menu" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div>
+</div></header>
+<dialog id="siteDrawer" aria-label="Меню SNDRoom">
+  <div class="drawer-head"><a class="brand" href="./" aria-label="SNDRoom — главная"><span class="mark" aria-hidden="true"><svg viewBox="16 30 224 196" fill="currentColor"><g><path d="M120 112C93 65 58 42 21 41C27 91 51 123 108 143L122 126Z"/><path d="M111 148C79 157 57 178 53 214C87 210 115 189 124 157Z"/></g><g><path d="M136 112C163 65 198 42 235 41C229 91 205 123 148 143L134 126Z"/><path d="M145 148C177 157 199 178 203 214C169 210 141 189 132 157Z"/></g><path d="M128 93C136 110 139 133 137 154C135 174 132 193 128 205C124 193 121 174 119 154C117 133 120 110 128 93Z"/><path d="M124 101C120 79 110 65 96 58M132 101C136 79 146 65 160 58" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></svg></span><img width="142" height="30" src="assets/sndroom-wordmark-dark.svg" alt="SNDRoom" translate="no"></a><button class="round" id="drawerClose" aria-label="Закрыть меню"><svg class="icon close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+  <nav aria-label="Все разделы">
+  <a class="btn primary" href="demo.html#create"><svg class="icon plus" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg> Создать объявление</a>
+  <div><a href="./">Главная</a><a href="demo.html#catalog">Каталог битов</a><a href="./#process">Как это работает</a><a href="subscription.html">Подписка</a><a href="coming-soon.html#jobs">Биржа заказов</a><a href="coming-soon.html#artists">Исполнители</a></div>
+  <div><h2>Категории</h2><a href="beats.html">Биты</a>
+<a href="sound-kits.html">Саунд-киты</a>
+<a href="vocals-features.html">Вокал и фиты</a>
+<a href="mix-master.html">Сведение и мастеринг</a>
+<a href="covers.html">Обложки</a>
+<a href="visualizers.html">Визуалайзеры и сниппеты</a>
+<a href="custom-beats.html">Биты на заказ</a></div>
+  <div><h2>Личное</h2><a href="account.html">Мой профиль / Вход</a><a href="demo.html#favorites">Избранное</a><a href="coming-soon.html#messages">Сообщения</a><a href="demo.html#purchases">Мои покупки</a><a href="demo.html#sales">Мои продажи</a></div>
+  <div><a href="account.html">Настройки профиля</a><a href="coming-soon.html#support">Поддержка</a></div>
+  </nav>
+</dialog>
+  <main id="main"><section class="wrap account-layout">
+  <div class="account-intro">
+    <p class="kicker">SNDRoom</p>
+    <h1 id="accountTitle">Твой аккаунт</h1>
+    <p class="lead" id="accountLead">Войди, чтобы настроить профиль и начать работать с площадкой.</p>
+    <img src="assets/moth.webp" width="1536" height="1024" alt="">
+  </div>
+  <div class="account-card">
+    <p class="account-status" id="accountStatus" role="status" aria-live="polite">Подключение…</p>
+    <div id="accountGuest" hidden>
+      <nav class="account-tabs" aria-label="Вход и регистрация">
+        <a href="account.html" data-mode="login">Войти</a>
+        <a href="account.html?mode=signup" data-mode="signup">Регистрация</a>
+      </nav>
+      <form class="account-form" id="loginForm" hidden>
+        <label>Электронная почта<input type="email" name="email" autocomplete="email" required spellcheck="false" placeholder="name@example.ru"></label>
+        <label>Пароль<input type="password" name="password" autocomplete="current-password" required></label>
+        <button class="btn primary" type="submit">Войти</button>
+        <a class="account-link" href="account.html?mode=confirm">Подтвердить почту</a>
+        <a class="account-link" href="account.html?mode=forgot">Забыли пароль?</a>
+      </form>
+      <form class="account-form" id="signupForm" hidden>
+        <p class="note account-pilot">Закрытое тестирование. Регистрация доступна на приглашённые адреса электронной почты.</p>
+        <label>Никнейм<input name="display_name" autocomplete="nickname" minlength="2" maxlength="40" required placeholder="Как тебя знают в музыке?"></label>
+        <label>Электронная почта<input name="email" type="email" autocomplete="email" required spellcheck="false" placeholder="name@example.ru"></label>
+        <label>Пароль<input name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required><small>Минимум 10 символов</small></label>
+        <fieldset class="account-roles"><legend>Кто ты?</legend>
+          <label><input type="radio" name="kind" value="artist" required> Артист</label>
+          <label><input type="radio" name="kind" value="producer"> Продюсер</label>
+          <label><input type="radio" name="kind" value="both" checked> Оба варианта</label>
+        </fieldset>
+        <button type="submit" class="btn primary">Создать аккаунт</button>
+      </form>
+      <form class="account-form" id="confirmForm" hidden>
+        <h2>Подтверждение почты</h2>
+        <p>Введи одноразовый код из письма SNDRoom.</p>
+        <label>Электронная почта<input name="email" type="email" autocomplete="email" required spellcheck="false"></label>
+        <label>Код из письма<input name="token" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" maxlength="8" required></label>
+        <button class="btn primary" type="submit">Подтвердить почту</button>
+        <button class="btn light" type="submit" value="resend" formnovalidate>Отправить новый код</button>
+        <a class="account-link" href="account.html">Вернуться ко входу</a>
+      </form>
+      <form class="account-form" id="forgotForm" hidden>
+        <h2>Восстановление пароля</h2>
+        <p>Отправим одноразовый код для смены пароля на электронную почту.</p>
+        <label>Электронная почта<input name="email" type="email" autocomplete="email" required spellcheck="false"></label>
+        <button class="btn primary" type="submit">Отправить код</button>
+        <a class="account-link" href="account.html">Вернуться ко входу</a>
+      </form>
+      <form class="account-form" id="recoveryCodeForm" hidden>
+        <h2>Код восстановления</h2>
+        <p>Введи одноразовый код из письма SNDRoom для смены пароля.</p>
+        <label>Электронная почта<input name="email" type="email" autocomplete="email" required spellcheck="false"></label>
+        <label>Код из письма<input name="token" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" maxlength="8" required></label>
+        <button class="btn primary" type="submit">Проверить код</button>
+        <button class="btn light" type="submit" value="resend" formnovalidate>Отправить новый код</button>
+        <a class="account-link" href="account.html">Вернуться ко входу</a>
+      </form>
+    </div>
+    <form class="account-form" id="resetForm" hidden>
+      <h2>Новый пароль</h2>
+      <label>Новый пароль<input name="password" type="password" minlength="10" maxlength="128" autocomplete="new-password" required><small>Минимум 10 символов</small></label>
+      <label>Повтори пароль<input name="password_confirm" type="password" minlength="10" maxlength="128" autocomplete="new-password" required></label>
+      <button class="btn primary" type="submit">Сохранить пароль</button>
+    </form>
+    <section id="accountProfile" hidden aria-labelledby="profileHeading">
+      <div class="profile-heading"><div class="profile-avatar"><img id="avatarImage" width="84" height="84" alt="Аватар" hidden><span id="avatarInitial" aria-hidden="true"></span></div><div><h2 id="profileHeading">Мой профиль</h2><p id="profileEmail"></p></div></div>
+      <form class="account-form" id="profileForm">
+        <label>Никнейм<input name="display_name" minlength="2" maxlength="40" autocomplete="nickname" required></label>
+        <label>Тип профиля<select name="kind"><option value="artist">Артист</option><option value="producer">Продюсер</option><option value="both">Артист и продюсер</option></select></label>
+        <label>О себе<textarea name="bio" maxlength="500" rows="4" placeholder="Расскажи о себе и своём звучании…"></textarea></label>
+        <label>Аватар<input name="avatar" type="file" accept="image/png,image/jpeg,image/webp"><small>JPG, PNG или WebP, до 2 МБ</small></label>
+        <button class="btn primary" type="submit">Сохранить изменения</button>
+      </form>
+      <div class="profile-actions"><a class="btn light" href="demo.html#catalog">К каталогу</a><button type="button" class="btn light" id="signOut">Выйти</button></div>
+    </section>
+  </div>
+</section>
+</main>
+  <footer><div class="wrap foot"><a class="brand" href="./" aria-label="SNDRoom — главная"><span class="mark" aria-hidden="true"><svg viewBox="16 30 224 196" fill="currentColor"><g><path d="M120 112C93 65 58 42 21 41C27 91 51 123 108 143L122 126Z"/><path d="M111 148C79 157 57 178 53 214C87 210 115 189 124 157Z"/></g><g><path d="M136 112C163 65 198 42 235 41C229 91 205 123 148 143L134 126Z"/><path d="M145 148C177 157 199 178 203 214C169 210 141 189 132 157Z"/></g><path d="M128 93C136 110 139 133 137 154C135 174 132 193 128 205C124 193 121 174 119 154C117 133 120 110 128 93Z"/><path d="M124 101C120 79 110 65 96 58M132 101C136 79 146 65 160 58" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></svg></span><img width="142" height="30" src="assets/sndroom-wordmark-dark.svg" alt="SNDRoom" translate="no"></a><nav aria-label="Внизу страницы"><a href="./#directions">Категории</a><a href="demo.html#catalog">Каталог битов</a><a href="subscription.html">Подписка</a></nav><a href="#top">Наверх</a></div></footer>
+</body>
+</html>

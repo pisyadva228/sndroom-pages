@@ -538,3 +538,5 @@ footer{padding-bottom:env(safe-area-inset-bottom);border-top:1px solid var(--lin
  .plan:hover .subscription-star{animation:none}
  .brand:hover .mark g{animation:none}
 }
+
+@media (max-width:720px){.tools .create{display:none}}

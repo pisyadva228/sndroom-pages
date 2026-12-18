@@ -68,7 +68,7 @@
     const soon=document.querySelector('#soonTitle');
     if(!soon)return;
     const hash=location.hash.slice(1);
-    const redirects={beats:'beats.html','sound-kits':'sound-kits.html',services:'./#directions',purchases:'demo.html#purchases',sales:'demo.html#sales',create:'demo.html#create',favorites:'demo.html#favorites'};
+    const redirects={beats:'beats.html','sound-kits':'sound-kits.html',services:'./#directions',purchases:'demo.html#purchases',sales:'demo.html#sales',create:'demo.html#create',favorites:'demo.html#favorites',profile:'account.html',settings:'account.html'};
     if(Object.hasOwn(redirects,hash)){location.replace(redirects[hash]);return}
     const section=[...drawer.querySelectorAll('a')].find(a=>a.hash===location.hash && a.pathname===location.pathname);
     soon.textContent=section?.textContent||'Новый раздел';
@@ -76,10 +76,8 @@
     const messages={
       jobs:'Здесь можно будет размещать заказы и находить исполнителей.',
       artists:'Здесь появятся профили и портфолио исполнителей.',
-      profile:'Профили авторов появятся позже. Сейчас ты можешь попробовать роль продавца в каталоге.',
       support:'Служба поддержки ещё не запущена. В тестовом каталоге деньги не списываются, а файлы хранятся в твоём браузере.',
-      messages:'Личные сообщения появятся позже.',
-      settings:'Настройки аккаунта появятся вместе с профилями. Пока избранное и покупки доступны в этом браузере.'
+      messages:'Личные сообщения появятся позже.'
     };
     if(Object.hasOwn(messages,hash))document.querySelector('#soonCopy').textContent=messages[hash];
   }
