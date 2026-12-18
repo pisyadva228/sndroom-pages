@@ -53,6 +53,13 @@
       el.querySelector('span').textContent='за '+terms[current].firstChild.textContent+(percent?' · −'+percent+'%':'');
     });
   }
+  for (const toggle of document.querySelectorAll('.plan-toggle')) {
+    toggle.addEventListener('click', () => {
+      const expanded = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!expanded));
+      toggle.firstChild.textContent = expanded ? 'Все возможности ' : 'Свернуть возможности ';
+    });
+  }
   const brief=document.querySelector('#briefForm');
   if(brief){
     const fields=[...brief.querySelectorAll('label textarea')];
