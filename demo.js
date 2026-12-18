@@ -5,10 +5,8 @@ const tabs = ['catalog', 'create', 'purchases', 'sales'];
 const money = new Intl.NumberFormat('ru-RU');
 let db;
 let role = sessionStorage.getItem('sndroom-demo-role') === 'seller' ? 'seller' : 'buyer';
-let audioUrls = [];
 
 const notice = document.getElementById('demoNotice');
-const listingForm = document.getElementById('listingForm');
 
 function openDb() {
   return new Promise((resolve, reject) => {
@@ -47,110 +45,112 @@ async function one(storeName, id) {
   return requestResult(db.transaction(storeName, 'readonly').objectStore(storeName).get(id));
 }
 
-async function save(storeName, value) {
-  const tx = db.transaction(storeName, 'readwrite');
-  tx.objectStore(storeName).put(value);
-  await transactionDone(tx);
+const $ = selector => document.querySelector(selector);
+const form=$('#listingForm');
+const lookup=$('#lookup');
+const modal=$('#checkout');
+const params=()=>new URLSearchParams(location.search);
+const current=()=>location.hash.slice(1)||'catalog';
+const getTab=()=>[...tabs,'favorites'].includes(current())?current():'catalog';
+const categories=[
+ ['beats','Биты','бит инструментал минус beat'],
+ ['vocals-features','Вокал и фиты','вокал фиты голос певец коллаборация'],
+ ['sound-kits','Саунд-киты','семплы сэмплы лупы саундкиты драмкиты drums loops sound kit'],
+ ['mix-master','Сведение и мастеринг','сведение мастеринг микс обработка mix mastering'],
+ ['custom-beats','Биты на заказ','биты на заказ custom инструментал на заказ'],
+ ['covers','Обложки','дизайн обложки cover'],
+ ['visualizers','Визуалайзеры и сниппеты','видео визуалайзеры сниппеты ролики motion']
+];
+const aliases={'Хип-хоп':'hiphop hip hop rap рэп','Трэп':'trap треп','R&B':'rnb рнб','Электроника':'electronic электро','Поп':'pop'};
+const clean=s=>s.toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]/g,'');
+const create=(tag,txt,cls='')=>{
+  const el=document.createElement(tag);el.className=cls;el.textContent=txt;return el;
+};
+let listings=[],orders=[],dirty=false;
+let noticeText='';
+function showNotice(message){notice.textContent=message}
+function go(hash,query={}){
+  const search=new URLSearchParams(query).toString();
+  history.pushState({},'',location.pathname+(search?'?'+search:'')+'#'+hash);
+  render();
 }
-
-function makeSampleWav() {
-  const sampleRate = 11025;
-  const length = sampleRate * 6;
-  const buffer = new ArrayBuffer(44 + length * 2);
-  const view = new DataView(buffer);
-  const write = (offset, text) => [...text].forEach((char, index) => view.setUint8(offset + index, char.charCodeAt(0)));
-  write(0, 'RIFF'); view.setUint32(4, 36 + length * 2, true); write(8, 'WAVE'); write(12, 'fmt ');
-  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
-  view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
-  view.setUint16(32, 2, true); view.setUint16(34, 16, true); write(36, 'data'); view.setUint32(40, length * 2, true);
-  for (let i = 0; i < length; i++) {
-    const t = i / sampleRate;
-    const beat = t % .5;
-    const kick = Math.sin(2 * Math.PI * (67 - beat * 42) * beat) * Math.exp(-beat * 18) * .55;
-    const snareBeat = (t + .25) % .5;
-    const snare = (Math.sin(i * 83.3) * Math.sin(i * 22.7)) * Math.exp(-snareBeat * 28) * .16;
-    const bass = Math.sin(2 * Math.PI * 110 * t) * .16;
-    const sample = Math.max(-1, Math.min(1, kick + snare + bass));
-    view.setInt16(44 + i * 2, sample * 32767, true);
+function empty(parent,message,url,label){
+  const panel=create('div','','empty');
+  const a=create('a',label);a.href=url;
+  panel.append(create('p',message),a);
+  parent.append(panel);
+}
+function displayCatalog(){
+  const fav=getTab()==='favorites';
+  const query=params().get('q')||'';
+  const filter=params().get('genre');
+  const id=params().get('beat');
+  const q=clean(query);
+  const related=$('#results');
+  related.replaceChildren();
+  lookup.elements.q.value=query;
+  const pool=listings.filter(s=>!fav||music.saved.has(s.id));
+  const options=['Все жанры',...new Set(pool.map(s=>s.genre))];
+  const genres=$('.genres');
+  genres.replaceChildren();
+  for(const [index,name] of options.entries()){
+    const btn=create('button',name);
+    btn.setAttribute('aria-pressed',String(index?filter===name:!filter));
+    btn.onclick=()=>go(getTab(),{...(query?{q:query}:{}),...(index?{genre:name}:{})});
+    genres.append(btn);
   }
-  return new Blob([buffer], { type: 'audio/wav' });
-}
-
-async function seedSample() {
-  if (await one('listings', 'sample-beat')) return;
-  const tx = db.transaction(['listings', 'files'], 'readwrite');
-  const wav = makeSampleWav();
-  tx.objectStore('files').put({ id: 'sample-preview', name: 'night-pulse-demo.wav', blob: wav });
-  tx.objectStore('files').put({ id: 'sample-delivery', name: 'night-pulse-demo.wav', blob: wav });
-  tx.objectStore('listings').put({ id: 'sample-beat', sellerId: SELLER, title: 'Night Pulse', price: 1500, genre: 'Хип-хоп', description: 'Пробный бит для проверки покупки. Синтезирован прямо в браузере.', previewId: 'sample-preview', deliveryId: 'sample-delivery', createdAt: new Date().toISOString() });
-  await transactionDone(tx);
-}
-
-function element(tag, className, value) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (value !== undefined) node.textContent = value;
-  return node;
-}
-
-function currentTab() {
-  const hash = location.hash.slice(1);
-  return tabs.includes(hash) ? hash : 'catalog';
-}
-
-function showNotice(message) {
-  notice.textContent = message;
-}
-
-function clearAudioUrls() {
-  audioUrls.forEach(URL.revokeObjectURL);
-  audioUrls = [];
-}
-
-function emptyMessage(parent, message) {
-  parent.replaceChildren(element('p', 'demo-empty', message));
-}
-
-async function renderCatalog() {
-  const target = document.getElementById('demoListings');
-  const listings = (await all('listings')).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  const orders = await all('orders');
-  target.replaceChildren();
-  clearAudioUrls();
-  if (!listings.length) return emptyMessage(target, 'Объявлений пока нет. Переключись на продавца и добавь первый бит.');
-  for (const listing of listings) {
-    const card = element('article', 'demo-card');
-    card.append(element('span', 'demo-meta', listing.genre), element('h3', '', listing.title), element('p', '', listing.description || 'Авторский бит на SNDRoom.'));
-    const file = await one('files', listing.previewId);
-    if (file?.blob) {
-      const audio = element('audio');
-      audio.controls = true;
-      audio.preload = 'none';
-      audio.src = URL.createObjectURL(file.blob);
-      audioUrls.push(audio.src);
-      card.append(audio);
+  genres.hidden=!pool.length;
+  if(query&&!fav){
+    for(const [slug,name,words] of categories){
+      if(!q||!clean(name+' '+words).includes(q))continue;
+      const a=create('a',name);a.href=slug+'.html';related.append(a);
     }
-    card.append(element('span', 'demo-price', `${money.format(listing.price)} ₽`));
-    if (role === 'buyer') {
-      const purchased = orders.some(order => order.buyerId === BUYER && order.listingId === listing.id);
-      const button = element('button', 'button button-primary', purchased ? 'Уже куплено' : 'Купить — тест');
-      button.type = 'button';
-      button.disabled = purchased;
-      if (!purchased) button.addEventListener('click', () => buy(listing));
-      card.append(button);
-    } else card.append(element('p', 'demo-meta', 'Виден покупателям'));
-    target.append(card);
+  }
+  if(id||query||filter){
+    const reset=create('a','Сбросить фильтры');reset.href='demo.html#'+getTab();
+    related.append(reset);
+  }
+  const tracks=pool.filter(item=>(!id||id===item.id)&&(!filter||filter===item.genre)&&
+    clean([item.title,item.genre,aliases[item.genre]||'',item.description,item.bpm||'',item.key?'sndroom':'','бит биты инструментал beats'].join(' ')).includes(q));
+  music.list(tracks,{
+    buy:openOrder, seller:role==='seller',bought:new Set(orders.map(o=>o.listingId)),
+    onLike:fav?displayCatalog:null
+  });
+  if(!tracks.length) {
+    if(!pool.length&&fav)empty(related,'Здесь будут биты, которые ты отметишь сердцем.','demo.html#catalog','Перейти к битам');
+    else related.append(create('p','Битов по этому запросу нет. Попробуй другой жанр или название.'));
   }
 }
-
-async function buy(listing) {
-  const existing = (await all('orders')).some(order => order.buyerId === BUYER && order.listingId === listing.id);
-  if (existing) return showNotice('Этот бит уже есть в твоих тестовых покупках.');
-  const order = { id: crypto.randomUUID(), listingId: listing.id, sellerId: listing.sellerId, buyerId: BUYER, title: listing.title, price: listing.price, deliveryId: listing.deliveryId, status: 'test-paid', createdAt: new Date().toISOString() };
-  await save('orders', order);
-  location.hash = 'purchases';
-  await render();
-  showNotice(`Тестовая покупка «${listing.title}» готова. Деньги не списывались.`);
+function openOrder(item){
+  $('#buyTitle').textContent=item.title;
+  $('#checkout .details').textContent=item.genre+' · '+(item.bpm?item.bpm+' BPM · ':'')+(item.description||'Бит для тестовой покупки.');
+  const confirm=$('#checkout .primary');
+  confirm.textContent='Купить за '+music.money(item.price)+' в тесте';
+  const error=$('#checkout [role=alert]');
+  error.textContent='';
+  $('#checkout .round').onclick=()=>modal.close();
+  confirm.onclick=async()=>{
+    confirm.disabled=true;
+    try{
+      const order={id:crypto.randomUUID(),listingId:item.id,sellerId:item.sellerId,buyerId:BUYER,title:item.title,price:item.price,
+        deliveryId:item.deliveryId,track:item.key,status:'test-paid',createdAt:new Date().toISOString()};
+      const tx=db.transaction('orders','readwrite');
+      const store=tx.objectStore('orders');
+      const check=store.getAll();
+      let duplicate=false;
+      check.onsuccess=()=>{
+        duplicate=check.result.some(o=>o.listingId===item.id&&o.buyerId===BUYER);
+        if(!duplicate)store.add(order);
+      };
+      await transactionDone(tx);
+      orders=await all('orders');
+      modal.close();
+      noticeText=duplicate?'Этот бит уже есть в твоих покупках.':'Тестовая покупка «'+item.title+'» готова. Деньги не списывались.';
+      go('purchases');
+    }catch{error.textContent='Не удалось сохранить покупку. Разреши хранение данных и повтори попытку.'}
+    finally{confirm.disabled=false}
+  };
+  modal.showModal();
 }
 
 function download(blob, name) {
@@ -168,81 +168,133 @@ function licenseText(order) {
   return `SNDRoom — ДЕМО-ДОКУМЕНТ\nЭто пример экрана выдачи лицензии, не юридический договор.\n\nБит: ${order.title}\nЦена в тесте: ${money.format(order.price)} ₽\nТестовый заказ: ${order.id}\nДата: ${new Date(order.createdAt).toLocaleString('ru-RU')}\n\nУсловия реальной лицензии будут утверждены перед запуском продаж.`;
 }
 
-async function renderOrders(sellerView) {
-  const target = document.getElementById(sellerView ? 'demoSellerOrders' : 'demoOrders');
-  const orders = (await all('orders')).filter(order => sellerView ? order.sellerId === SELLER : order.buyerId === BUYER).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+function displayOrders(seller){
+  const target=$('#orders');
   target.replaceChildren();
-  if (!orders.length) return emptyMessage(target, sellerView ? 'Продаж пока нет. Переключись на покупателя и проверь покупку.' : 'Покупок пока нет. Открой каталог и купи бит в тестовом режиме.');
-  for (const order of orders) {
-    const card = element('article', 'demo-card');
-    card.append(element('span', 'demo-meta', sellerView ? 'Тестовая продажа' : 'Тестовая покупка'), element('h3', '', order.title), element('p', '', new Date(order.createdAt).toLocaleString('ru-RU')), element('span', 'demo-price', `${money.format(order.price)} ₽`));
-    if (!sellerView) {
-      const actions = element('div', 'demo-file-actions');
-      const fileButton = element('button', '', 'Скачать бит');
-      fileButton.type = 'button';
-      fileButton.addEventListener('click', async () => {
-        const file = await one('files', order.deliveryId);
-        if (file?.blob) download(file.blob, file.name);
-        else showNotice('Файл не найден в браузере. Попробуй создать новое объявление.');
-      });
-      const licenseButton = element('button', '', 'Пример лицензии');
-      licenseButton.type = 'button';
-      licenseButton.addEventListener('click', () => download(new Blob([licenseText(order)], { type: 'text/plain;charset=utf-8' }), `sndroom-demo-license-${order.id.slice(0,8)}.txt`));
-      actions.append(fileButton, licenseButton);
-      card.append(actions);
+  const items=orders.filter(order=>seller?order.sellerId===SELLER:order.buyerId===BUYER).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  if(!items.length){
+    empty(target,seller?'Пока нет тестовых продаж. Добавь бит, а затем переключись на покупателя.':'Пока нет тестовых покупок. Выбери бит в каталоге.',seller?'#create':'#catalog',seller?'Добавить бит':'Открыть каталог');
+  }
+  for(const order of items){
+    const row=create('article','','order');
+    row.append(create('h3',order.title),create('p',music.money(order.price)+' · '+new Date(order.createdAt).toLocaleString('ru-RU')));
+    if(!seller){
+      const actions=create('div','','actions');
+      const fileButton=create('button','Скачать бит','btn primary');
+      const license=create('button','Пример лицензии','btn light');
+      fileButton.onclick=async()=>{
+        const track=order.track&&music.songs.find(s=>s.key===order.track);
+        if(track){
+          const a=create('a','');
+          a.href=track.src;a.download=track.key+'.mp3';document.body.append(a);a.click();a.remove();
+        }else{
+          const file=await one('files',order.deliveryId);
+          if(file?.blob)download(file.blob,file.name);
+          else showNotice('Файл недоступен. Проверь, что используешь тот же браузер.');
+        }
+      };
+      license.onclick=()=>download(new Blob([licenseText(order)],{type:'text/plain;charset=utf-8'}),'sndroom-demo-license-'+order.id.slice(0,8)+'.txt');
+      actions.append(fileButton,license);
+      row.append(actions);
     }
-    target.append(card);
+    target.append(row);
   }
 }
-
-async function render() {
-  const tab = currentTab();
-  if (tab === 'create' || tab === 'sales') role = 'seller';
-  if (tab === 'purchases') role = 'buyer';
-  sessionStorage.setItem('sndroom-demo-role', role);
-  document.querySelectorAll('[data-role]').forEach(button => { button.classList.toggle('is-active', button.dataset.role === role); button.setAttribute('aria-pressed', String(button.dataset.role === role)); });
-  document.querySelectorAll('[data-tab]').forEach(link => { link.classList.toggle('is-current', link.dataset.tab === tab); if (link.dataset.tab === tab) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current'); });
-  for (const name of tabs) document.getElementById(`demo${name[0].toUpperCase()}${name.slice(1)}`).hidden = name !== tab;
-  if (tab === 'catalog') await renderCatalog();
-  if (tab === 'purchases') await renderOrders(false);
-  if (tab === 'sales') await renderOrders(true);
+function render(){
+  if(!db)return;
+  const tab=getTab();
+  if(tab==='create'||tab==='sales')role='seller';
+  if(tab==='purchases'||tab==='favorites')role='buyer';
+  document.body.dataset.profile=role;
+  sessionStorage.setItem('sndroom-demo-role',role);
+  for(const button of document.querySelectorAll('[data-role]'))button.setAttribute('aria-pressed',String(button.dataset.role===role));
+  for(const link of document.querySelectorAll('[data-tab]')){
+    if(link.dataset.tab===tab){
+      link.setAttribute('aria-current','page');
+      $('h1').textContent=link.firstElementChild.textContent;
+      document.title=link.firstElementChild.textContent+' — SNDRoom';
+    }else link.removeAttribute('aria-current');
+  }
+  $('#browse').hidden=!['catalog','favorites'].includes(tab);
+  $('#new').hidden=tab!=='create';
+  $('#orders').hidden=!['purchases','sales'].includes(tab);
+  if(!$('#browse').hidden)displayCatalog();
+  else music.stop();
+  if(!$('#orders').hidden)displayOrders(tab==='sales');
+  showNotice(noticeText);
+  noticeText='';
 }
-
-document.querySelectorAll('[data-role]').forEach(button => button.addEventListener('click', () => {
-  role = button.dataset.role;
-  sessionStorage.setItem('sndroom-demo-role', role);
-  if ((role === 'buyer' && ['create', 'sales'].includes(currentTab())) || (role === 'seller' && currentTab() === 'purchases')) location.hash = 'catalog';
-  else render();
-}));
-
-listingForm.addEventListener('submit', async event => {
-  event.preventDefault();
-  const data = new FormData(listingForm);
-  const preview = data.get('preview');
-  const delivery = data.get('delivery');
-  const title = String(data.get('title') || '').trim();
-  const price = Number(data.get('price'));
-  if (!title || !Number.isInteger(price) || price < 1 || price > 1000000) return showNotice('Проверь название и цену.');
-  if (!(preview instanceof File) || !(delivery instanceof File) || !preview.size || !delivery.size) return showNotice('Добавь превью и файл для покупателя.');
-  if (!preview.type.startsWith('audio/')) return showNotice('Превью должно быть аудиофайлом.');
-  if (preview.size > 20 * 1024 * 1024 || delivery.size > 80 * 1024 * 1024) return showNotice('Файлы слишком большие для теста: превью до 20 МБ, файл до 80 МБ.');
-  const id = crypto.randomUUID();
-  try {
-    const tx = db.transaction(['listings', 'files'], 'readwrite');
-    tx.objectStore('files').put({ id: `${id}-preview`, name: preview.name, blob: preview });
-    tx.objectStore('files').put({ id: `${id}-delivery`, name: delivery.name, blob: delivery });
-    tx.objectStore('listings').put({ id, sellerId: SELLER, title, price, genre: String(data.get('genre')), description: String(data.get('description') || '').trim(), previewId: `${id}-preview`, deliveryId: `${id}-delivery`, createdAt: new Date().toISOString() });
-    await transactionDone(tx);
-    listingForm.reset();
-    location.hash = 'catalog';
-    await render();
-    showNotice(`Объявление «${title}» опубликовано в тестовом каталоге.`);
-  } catch (error) { showNotice('Браузер не смог сохранить файлы. Попробуй файлы меньшего размера.'); }
+for(const btn of document.querySelectorAll('[data-role]')){
+  btn.onclick=()=>{
+    role=btn.dataset.role;
+    if((role==='buyer'&&['create','sales'].includes(getTab()))||(role==='seller'&&['purchases','favorites'].includes(getTab())))go('catalog');
+    else render();
+  };
+}
+lookup.onsubmit=e=>{
+  e.preventDefault();
+  const q=lookup.elements.q.value.trim();
+  go(getTab(),q?{q}:{});
+};
+for(const a of document.querySelectorAll('[data-tab]')){
+  a.onclick=e=>{
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();
+    go(a.dataset.tab);
+  };
+}
+window.addEventListener('popstate',()=>{if(modal.open)modal.close();render()});
+window.addEventListener('beforeunload',event=>{
+  if(dirty){event.preventDefault();event.returnValue=true}
 });
-
-window.addEventListener('hashchange', () => { showNotice(''); render(); });
-
-(async () => {
-  try { db = await openDb(); await seedSample(); await render(); }
-  catch (error) { showNotice('Не удалось открыть хранилище браузера. Разреши хранение данных для этого сайта и обнови страницу.'); }
+form.oninput=()=>{dirty=true;$('#formError').textContent=''};
+async function loadListings(){
+  const local=(await all('listings')).filter(s=>s.id!=='sample-beat').sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  listings=[...local.map(s=>({...s,getFile:()=>one('files',s.previewId)})),...music.songs];
+}
+form.onsubmit=async event=>{
+  event.preventDefault();
+  const data=new FormData(form);
+  const title=data.get('title').trim();
+  const price=Number(data.get('price'));
+  const preview=data.get('preview'),delivery=data.get('delivery');
+  const error=$('#formError');
+  function invalid(name,msg){
+    error.textContent=msg;
+    form.elements[name].focus();
+    form.elements[name].setAttribute('aria-describedby','formError');
+  }
+  if(!title)return invalid('title','Введи название бита.');
+  if(!Number.isInteger(price)||price<1||price>1000000)return invalid('price','Укажи целую цену от 1 до 1 000 000 ₽.');
+  if(!preview.size||!preview.type.startsWith('audio/')||preview.size>20*1024*1024)return invalid('preview','Выбери аудиофайл до 20 МБ.');
+  if(!delivery.size||delivery.size>80*1024*1024||(!delivery.type.startsWith('audio/')&&!/\.zip$/i.test(delivery.name)))return invalid('delivery','Выбери аудио или ZIP до 80 МБ.');
+  const id=crypto.randomUUID();
+  const btn=form.querySelector('button');
+  btn.disabled=true;btn.textContent='Сохранение…';
+  try{
+    const tx=db.transaction(['listings','files'],'readwrite');
+    for(const [suffix,blob] of [['preview',preview],['delivery',delivery]]){
+      tx.objectStore('files').put({id:id+'-'+suffix,name:blob.name,blob});
+    }
+    tx.objectStore('listings').put({id,sellerId:SELLER,title,price,genre:data.get('genre'),description:data.get('description').trim(),previewId:id+'-preview',deliveryId:id+'-delivery',createdAt:new Date().toISOString()});
+    await transactionDone(tx);
+    dirty=false;
+    form.reset();
+    await loadListings();
+    noticeText='«'+title+'» добавлен в каталог. Для тестовой покупки выбери профиль покупателя.';
+    go('catalog');
+  }catch{error.textContent='Не удалось сохранить файлы. Проверь доступное место в браузере.'}
+  finally{btn.disabled=false;btn.textContent='Добавить в тестовый каталог'}
+};
+(async()=>{
+  try{
+    db=await openDb();
+    await loadListings();
+    orders=await all('orders');
+    render();
+  }catch{
+    showNotice('Браузер не открыл хранилище. Разреши хранение данных и обнови страницу.');
+    music.list(music.songs,{seller:true,buy:()=>{}});
+  }
 })();

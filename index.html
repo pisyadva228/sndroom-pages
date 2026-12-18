@@ -1,141 +1,94 @@
 <!doctype html>
 <html lang="ru">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#101018" />
-    <meta name="color-scheme" content="only light" />
-    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <link rel="manifest" href="./site.webmanifest" />
-    <meta name="description" content="SNDRoom — пространство для артистов, продюсеров и звукорежиссёров. Биты, вокал, сведение и другие музыкальные услуги в одной комнате." />
-    <title>SNDRoom — найди звук, который твой</title>
-    <link rel="preload" href="assets/space-grotesk-500.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="assets/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="styles.css?v=9" />
-    <script src="site-nav.js?v=2" defer></script>
-    <script src="menu.js" defer></script>
-  </head>
-  <body>
-    <a class="skip-link" href="#main">К содержанию</a>
-
-    <div id="siteNavMount"></div>
-
-    <main id="main">
-      <section class="hero" id="top" aria-labelledby="hero-title">
-        <div class="hero-glow" aria-hidden="true"></div>
-        <div class="container hero-grid">
-          <div class="hero-copy">
-            <p class="eyebrow"><span class="eyebrow-line"></span> Музыкальный маркетплейс</p>
-            <h1 id="hero-title">Найди звук,<br /><span>который твой.</span></h1>
-            <p class="hero-lead">Биты, вокал, сведение, мастеринг и другие музыкальные услуги — в одном пространстве для тех, кто создаёт музыку.</p>
-            <div class="hero-actions">
-              <a class="button button-primary" href="#directions">Смотреть категории</a>
-              <a class="button button-quiet" href="#creators">Я создаю музыку</a>
-            </div>
-            <p class="hero-note">Артисты · Продюсеры · Звукорежиссёры</p>
-          </div>
-
-          <div class="hero-composition" aria-label="От идеи через звук к релизу">
-            <div class="composition-top"><span>SNDRoom / творческое пространство</span><span>ЗВУК НАЧИНАЕТСЯ ЗДЕСЬ</span></div>
-            <div class="composition-core">
-              <span class="core-word core-word-back">ИДЕЯ</span>
-              <span class="core-word core-word-main">ЗВУК</span>
-              <span class="core-word core-word-front">РЕЛИЗ</span>
-            </div>
-            <div class="composition-bottom">
-              <span>Находи</span><i aria-hidden="true"></i><span>Создавай</span><i aria-hidden="true"></i><span>Выпускай</span>
-            </div>
-          </div>
-        </div>
-        <div class="container hero-foot"><span>Твоё пространство для музыки</span><span>Листай, чтобы узнать больше</span></div>
-      </section>
-
-
-      <section class="directions section-light" id="directions" aria-labelledby="directions-title">
-        <div class="container">
-          <div class="section-intro">
-            <p class="section-label">Всё для твоего звучания</p>
-            <h2 id="directions-title">Одна площадка.<br /><span>Много способов звучать.</span></h2>
-            <p>От первого бита до обложки релиза — выбери то, что нужно твоему проекту сейчас.</p>
-          </div>
-          <div class="direction-grid">
-            <a class="direction-card" href="./beats.html" aria-label="Биты — открыть категорию">
-              <div class="direction-card-top"><span class="category-tag">Основа трека</span><span class="card-word" aria-hidden="true">BEATS</span></div>
-              <div class="direction-card-content"><h3 class="direction-card-default">Биты</h3><p class="direction-card-reveal">Ищи готовый инструментал под свой стиль: от атмосферного лоу-фая до плотного трэпа. Найди основу для нового трека.</p></div>
-            </a>
-            <a class="direction-card" href="./sound-kits.html" aria-label="Саунд-киты — открыть категорию">
-              <div class="direction-card-top"><span class="category-tag">Для продюсеров</span><span class="card-word" aria-hidden="true">KITS</span></div>
-              <div class="direction-card-content"><h3 class="direction-card-default">Саунд-киты</h3><p class="direction-card-reveal">Драм-киты, лупы и сэмплы для свежих идей. Собирай собственную палитру звуков и ускоряй работу над музыкой.</p></div>
-            </a>
-            <a class="direction-card" href="./mix-master.html" aria-label="Сведение и мастеринг — открыть категорию">
-              <div class="direction-card-top"><span class="category-tag">Финальный звук</span><span class="card-word" aria-hidden="true">MIX</span></div>
-              <div class="direction-card-content"><h3 class="direction-card-default">Сведение и мастеринг</h3><p class="direction-card-reveal">Сведение расставит элементы по местам, а мастеринг подготовит итоговый звук к публикации. Подбери специалиста под свой проект.</p></div>
-            </a>
-            <a class="direction-card" href="./custom-beats.html" aria-label="Биты на заказ — открыть категорию">
-              <div class="direction-card-top"><span class="category-tag">Под твою идею</span><span class="card-word" aria-hidden="true">CUSTOM</span></div>
-              <div class="direction-card-content"><h3 class="direction-card-default">Биты на заказ</h3><p class="direction-card-reveal">Нужен звук с конкретным настроением и темпом? Покажи референсы и работай с продюсером над инструменталом специально для тебя.</p></div>
-            </a>
-            <a class="direction-card" href="./covers.html" aria-label="Обложки — открыть категорию">
-              <div class="direction-card-top"><span class="category-tag">Визуальный стиль</span><span class="card-word" aria-hidden="true">COVER</span></div>
-              <div class="direction-card-content"><h3 class="direction-card-default">Обложки</h3><p class="direction-card-reveal">Сделай релиз узнаваемым с первого взгляда. Найди дизайнера, который переведёт настроение музыки в визуальный образ.</p></div>
-            </a>
-            <a class="direction-card" href="./visualizers.html" aria-label="Визуалайзеры и сниппеты — открыть категорию">
-              <div class="direction-card-top"><span class="category-tag">Видео для релиза</span><span class="card-word" aria-hidden="true">VISUAL</span></div>
-              <div class="direction-card-content"><h3 class="direction-card-default">Визуалайзеры и сниппеты</h3><p class="direction-card-reveal">Подготовь короткие видео, анимированные фрагменты и материалы для анонса. Дай треку визуальное продолжение.</p></div>
-            </a>
-            <a class="direction-card direction-card-wide" href="./vocals-features.html" aria-label="Вокал и фиты — открыть категорию">
-              <div class="direction-card-top"><span class="category-tag">Совместная работа</span><span class="card-word" aria-hidden="true">VOCAL</span></div>
-              <div class="direction-card-content"><h3 class="direction-card-default">Вокал и фиты</h3><p class="direction-card-reveal">Найди голос для припева или исполнителя для фита. Соедини разные стили в одном треке.</p></div>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <section class="statement" aria-label="Идея SNDRoom">
-        <div class="container statement-inner">
-          <p>Хорошая музыка редко рождается в одиночку.</p>
-          <strong>Здесь найдутся люди и звук, с которыми она станет громче.</strong>
-        </div>
-      </section>
-
-      <section class="process section-dark" id="process" aria-labelledby="process-title">
-        <div class="container">
-          <div class="section-intro section-intro-dark">
-            <p class="section-label">От первого импульса до релиза</p>
-            <h2 id="process-title">Твоя идея<br /><span>движется дальше.</span></h2>
-            <p>Один музыкальный проект может начинаться с бита, голоса или всего пары строк. Дальше важны правильные люди.</p>
-          </div>
-          <div class="process-grid">
-            <article class="process-item"><span class="process-line" aria-hidden="true"></span><h3>Найди</h3><p>Выбери нужное направление и звучание для своей идеи.</p></article>
-            <article class="process-item"><span class="process-line" aria-hidden="true"></span><h3>Соедини</h3><p>Собери вокруг проекта авторов с подходящим стилем и навыками.</p></article>
-            <article class="process-item"><span class="process-line" aria-hidden="true"></span><h3>Создай</h3><p>Преврати набросок в трек, саундтрек или готовый аудиопроект.</p></article>
-          </div>
-        </div>
-      </section>
-
-      <section class="creator-section" id="creators" aria-labelledby="creators-title">
-        <div class="container creator-panel">
-          <div class="creator-copy">
-            <p class="section-label">Для тех, кто делает звук</p>
-            <h2 id="creators-title">Твоё звучание<br />должны услышать.</h2>
-            <p>Создаёшь биты, работаешь с вокалом или доводишь треки до финального мастера? SNDRoom задуман как место, где твоя работа встречает новые проекты.</p>
-            <a class="button button-light" href="#directions">Посмотреть категории</a>
-          </div>
-          <div class="creator-scene" aria-hidden="true">
-            <img class="creator-night-sky" src="assets/creator-night-sky.svg" alt="" />
-            <img class="creator-moth-flight" src="assets/creator-moth.svg" alt="" />
-          </div>
-        </div>
-      </section>
-
-    </main>
-
-    <footer class="site-footer">
-      <div class="container footer-inner">
-        <a class="brand" href="#top" aria-label="SNDRoom — наверх"><img src="assets/sndroom-logo-dark.svg" alt="SNDRoom" width="158" height="38" /></a>
-        <p>Пространство для тех, кто создаёт и ищет звук.</p>
-        <a href="#top">Наверх</a>
-      </div>
-    </footer>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#09090d">
+  <title>Найди своё звучание — SNDRoom</title>
+  <meta name="description" content="Музыкальный маркетплейс для артистов и продюсеров. Биты, саунд-киты, вокал, сведение и визуалы для твоего релиза.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preload" href="assets/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=10">
+  <script defer src="menu.js?v=10"></script>
+  <script defer src="music.js?v=10"></script>
+</head>
+<body class="index">
+  <a class="skip-link" href="#main">К содержанию</a>
+  <header id="top"><div class="wrap bar">
+  <a class="brand" href="./" aria-label="SNDRoom — главная"><span class="mark" aria-hidden="true"><svg viewBox="16 30 224 196" fill="currentColor"><g><path d="M120 112C93 65 58 42 21 41C27 91 51 123 108 143L122 126Z"/><path d="M111 148C79 157 57 178 53 214C87 210 115 189 124 157Z"/></g><g><path d="M136 112C163 65 198 42 235 41C229 91 205 123 148 143L134 126Z"/><path d="M145 148C177 157 199 178 203 214C169 210 141 189 132 157Z"/></g><path d="M128 93C136 110 139 133 137 154C135 174 132 193 128 205C124 193 121 174 119 154C117 133 120 110 128 93Z"/><path d="M124 101C120 79 110 65 96 58M132 101C136 79 146 65 160 58" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></svg></span><img width="142" height="30" src="assets/sndroom-wordmark-dark.svg" alt="SNDRoom" translate="no"></a>
+  <nav aria-label="Главное меню"><details id="categories"><summary>Категории <svg class="icon down" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="dropdown"><a href="beats.html">Биты</a>
+<a href="sound-kits.html">Саунд-киты</a>
+<a href="vocals-features.html">Вокал и фиты</a>
+<a href="mix-master.html">Сведение и мастеринг</a>
+<a href="covers.html">Обложки</a>
+<a href="visualizers.html">Визуалайзеры и сниппеты</a>
+<a href="custom-beats.html">Биты на заказ</a></div></details><a href="demo.html#catalog">Каталог битов</a><a href="./#process">Как это работает</a><a href="subscription.html"><svg class="icon star" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3C9 10 8 11 2 12c6 1 7 2 8 9 1-7 2-8 8-9-6-1-7-2-8-9ZM19 2v6m-3-3h6"/></svg>Подписка</a></nav>
+  <div class="tools"><a class="round fave" href="demo.html#favorites" aria-label="Избранное"><svg class="icon heart" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 5.9a5.3 5.3 0 0 0-7.5 0L12 7l-1-1.1A5.31 5.31 0 0 0 3.5 13.4L12 21l8.5-7.6a5.3 5.3 0 0 0 0-7.5Z"/></svg></a>
+  <a class="btn light create" href="demo.html#create" aria-label="Создать объявление"><svg class="icon plus" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg><span>Создать объявление</span></a>
+  <button class="round" id="menuTrigger" aria-label="Открыть меню" aria-haspopup="dialog" aria-controls="siteDrawer" aria-expanded="false"><svg class="icon menu" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div>
+</div></header>
+<dialog id="siteDrawer" aria-label="Меню SNDRoom">
+  <div class="drawer-head"><a class="brand" href="./" aria-label="SNDRoom — главная"><span class="mark" aria-hidden="true"><svg viewBox="16 30 224 196" fill="currentColor"><g><path d="M120 112C93 65 58 42 21 41C27 91 51 123 108 143L122 126Z"/><path d="M111 148C79 157 57 178 53 214C87 210 115 189 124 157Z"/></g><g><path d="M136 112C163 65 198 42 235 41C229 91 205 123 148 143L134 126Z"/><path d="M145 148C177 157 199 178 203 214C169 210 141 189 132 157Z"/></g><path d="M128 93C136 110 139 133 137 154C135 174 132 193 128 205C124 193 121 174 119 154C117 133 120 110 128 93Z"/><path d="M124 101C120 79 110 65 96 58M132 101C136 79 146 65 160 58" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></svg></span><img width="142" height="30" src="assets/sndroom-wordmark-dark.svg" alt="SNDRoom" translate="no"></a><button class="round" id="drawerClose" aria-label="Закрыть меню"><svg class="icon close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+  <nav aria-label="Все разделы">
+  <a class="btn primary" href="demo.html#create"><svg class="icon plus" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg> Создать объявление</a>
+  <div><a href="./">Главная</a><a href="demo.html#catalog">Каталог битов</a><a href="./#process">Как это работает</a><a href="subscription.html"><svg class="icon star" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3C9 10 8 11 2 12c6 1 7 2 8 9 1-7 2-8 8-9-6-1-7-2-8-9ZM19 2v6m-3-3h6"/></svg>Подписка</a><a href="coming-soon.html#jobs">Биржа заказов</a><a href="coming-soon.html#artists">Исполнители</a></div>
+  <div><h2>Категории</h2><a href="beats.html">Биты</a>
+<a href="sound-kits.html">Саунд-киты</a>
+<a href="vocals-features.html">Вокал и фиты</a>
+<a href="mix-master.html">Сведение и мастеринг</a>
+<a href="covers.html">Обложки</a>
+<a href="visualizers.html">Визуалайзеры и сниппеты</a>
+<a href="custom-beats.html">Биты на заказ</a></div>
+  <div><h2>Личное</h2><a href="coming-soon.html#profile">Мой профиль</a><a href="demo.html#favorites">Избранное</a><a href="coming-soon.html#messages">Сообщения</a><a href="demo.html#purchases">Мои покупки</a><a href="demo.html#sales">Мои продажи</a></div>
+  <div><a href="coming-soon.html#settings">Настройки</a><a href="coming-soon.html#support">Поддержка</a></div>
+  </nav>
+</dialog>
+  <main id="main"><section class="hero"><div class="wrap stage">
+  <img class="moth" src="assets/moth.webp" width="1536" height="1024" fetchpriority="high" alt="">
+  <div class="headline"><p class="kicker"><svg class="icon wave" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v4M6 6v12M10 2v20M14 7v10M18 5v14M22 10v4"/></svg>Музыкальный маркетплейс</p>
+  <h1>Найди своё<br><em>звучание.</em></h1>
+  <p class="lead">Биты, вокал, сведение и визуалы для твоего релиза.</p>
+  <form class="search" role="search" id="discover" action="demo.html" autocomplete="off">
+  <svg class="icon search" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><input type="search" name="q" aria-label="Поиск битов и услуг" placeholder="Найти бит, жанр или услугу…" maxlength="80">
+  <button class="btn primary">Найти</button>
+</form>
+  <div class="quick"><a href="demo.html?q=%D0%A2%D1%80%D1%8D%D0%BF">Трэп</a><a href="demo.html?q=%D0%A5%D0%B8%D0%BF-%D1%85%D0%BE%D0%BF">Хип-хоп</a><a href="demo.html?q=R%26B">R&B</a><a href="sound-kits.html">Саунд-киты</a></div>
+  </div><div class="mini" aria-label="Плеер демобитов" role="group">
+ <button class="play-btn round" aria-label="Слушать"><svg class="icon play" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4Q6 2 8 3L21 11Q22.5 12 21 13L8 21Q6 22 6 20Z"/></svg><svg class="icon pause" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg></button><div class="name"><strong translate="no">Night Pulse</strong><span>Хип-хоп · 96 BPM</span></div>
+ <div class="scrub"></div><button class="round next-track" aria-label="Следующий бит"><svg class="icon skip" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5L15 12 4 19ZM18 5h2v14h-2Z"/></svg></button>
+</div>
+</div></section><section class="wrap shelf" id="directions" aria-labelledby="directions-title">
+ <div class="shelf-head"><h2 id="directions-title">Категории</h2><div class="controls"><button aria-label="Предыдущие категории" class="round" data-scroll="-1"><svg class="icon prev" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button aria-label="Следующие категории" class="round" data-scroll="1"><svg class="icon next" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+ <div class="tiles"><a class="tile" href="beats.html" aria-label="Биты"><img width="300" height="240" src="assets/beats.webp" alt=""><span>Биты</span></a>
+<a class="tile" href="sound-kits.html" aria-label="Саунд-киты"><img width="300" height="240" src="assets/sound-kits.webp" alt=""><span>Саунд-киты</span></a>
+<a class="tile" href="vocals-features.html" aria-label="Вокал и фиты"><img width="300" height="240" src="assets/vocals-features.webp" alt=""><span>Вокал и фиты</span></a>
+<a class="tile" href="mix-master.html" aria-label="Сведение и мастеринг"><img width="300" height="240" src="assets/mix-master.webp" alt=""><span>Сведение и мастеринг</span></a>
+<a class="tile" href="covers.html" aria-label="Обложки"><img width="300" height="240" src="assets/covers.webp" alt=""><span>Обложки</span></a>
+<a class="tile" href="visualizers.html" aria-label="Визуалайзеры и сниппеты"><img width="300" height="240" src="assets/visualizers.webp" alt=""><span>Визуалайзеры</span></a>
+<a class="tile" href="custom-beats.html" aria-label="Биты на заказ"><img width="300" height="240" src="assets/custom-beats.webp" alt=""><span>Биты на заказ</span></a></div>
+ </section><section class="wrap selection" id="selection"><div class="shelf-head"><h2>Подборка битов</h2><a href="demo.html#catalog">Все биты</a></div><div id="tracks"></div><template id="row"><article class="track">
+  <div class="cover"><img width="58" height="58" alt="" loading="lazy"><button class="play-btn round" aria-label="Слушать"><svg class="icon play" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4Q6 2 8 3L21 11Q22.5 12 21 13L8 21Q6 22 6 20Z"/></svg><svg class="icon pause" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg></button></div>
+  <div class="name"><h3></h3><span></span></div>
+  <span class="genre"></span><span class="tempo"></span>
+  <div class="scrub"></div>
+  <button class="round like" aria-label="В избранное" aria-pressed="false"><svg class="icon heart" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 5.9a5.3 5.3 0 0 0-7.5 0L12 7l-1-1.1A5.31 5.31 0 0 0 3.5 13.4L12 21l8.5-7.6a5.3 5.3 0 0 0 0-7.5Z"/></svg></button>
+  <a class="price btn light"></a>
+</article></template><p class="note">Демотреки SNDRoom · Покупки в тестовом режиме</p></section><section class="wrap process" id="process">
+  <h2>Как это работает</h2>
+  <div class="steps">
+  <article><svg class="icon search" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><h3>Найди звук</h3><p>Выбери жанр или введи название бита. Слушай превью и сохраняй понравившиеся треки в избранное.</p></article>
+  <article><svg class="icon bag" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l1 14H3ZM8 9V6a4 4 0 1 1 8 0v3"/></svg><h3>Выбери бит</h3><p>В каталоге открой цену и подтверди тестовую покупку. Деньги с карты не спишутся.</p></article>
+  <article><svg class="icon wave" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v4M6 6v12M10 2v20M14 7v10M18 5v14M22 10v4"/></svg><h3>Запиши демо</h3><p>Скачай инструментал и пример лицензии в разделе «Мои покупки». Файлы доступны в этом браузере.</p></article>
+  </div>
+</section>
+<section class="wrap creator" id="creators">
+  <div><p class="kicker"><svg class="icon star" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3C9 10 8 11 2 12c6 1 7 2 8 9 1-7 2-8 8-9-6-1-7-2-8-9ZM19 2v6m-3-3h6"/></svg> Для продюсеров</p><h2>Делаешь биты?</h2>
+  <p>Добавь превью, назначь цену и посмотри, как твой бит выглядит в тестовом каталоге.</p>
+  <div class="actions"><a class="btn primary" href="demo.html#create"><svg class="icon plus" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg>Создать объявление</a><a href="subscription.html">Сравнить тарифы</a></div></div>
+  <img loading="lazy" src="assets/headphones.webp" width="430" height="340" alt="">
+</section></main>
+  <footer><div class="wrap foot"><a class="brand" href="./" aria-label="SNDRoom — главная"><span class="mark" aria-hidden="true"><svg viewBox="16 30 224 196" fill="currentColor"><g><path d="M120 112C93 65 58 42 21 41C27 91 51 123 108 143L122 126Z"/><path d="M111 148C79 157 57 178 53 214C87 210 115 189 124 157Z"/></g><g><path d="M136 112C163 65 198 42 235 41C229 91 205 123 148 143L134 126Z"/><path d="M145 148C177 157 199 178 203 214C169 210 141 189 132 157Z"/></g><path d="M128 93C136 110 139 133 137 154C135 174 132 193 128 205C124 193 121 174 119 154C117 133 120 110 128 93Z"/><path d="M124 101C120 79 110 65 96 58M132 101C136 79 146 65 160 58" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></svg></span><img width="142" height="30" src="assets/sndroom-wordmark-dark.svg" alt="SNDRoom" translate="no"></a><nav aria-label="Внизу страницы"><a href="./#directions">Категории</a><a href="demo.html#catalog">Каталог битов</a><a href="subscription.html">Подписка</a></nav><a href="#top">Наверх</a></div></footer>
+</body>
 </html>

@@ -1,90 +1,73 @@
 <!doctype html>
 <html lang="ru">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#101018" />
-    <meta name="color-scheme" content="only light" />
-    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <link rel="manifest" href="./site.webmanifest" />
-    <title>Подписка — SNDRoom</title>
-    <meta name="description" content="Знакомься с будущими подписками SNDRoom: Free, Pro и MAX." />
-    <link rel="stylesheet" href="./styles.css?v=9" />
-    <link rel="stylesheet" href="./subscription.css?v=6" />
-    <script src="./site-nav.js?v=2" defer></script>
-    <script src="./menu.js" defer></script>
-    <script src="./subscription-stars.js?v=2" defer></script>
-  </head>
-  <body class="subscription-page">
-    <a class="skip-link" href="#subscriptionMain">К содержанию</a>
-    <div id="siteNavMount"></div>
-    <main id="subscriptionMain">
-      <section class="subscription-hero container" aria-labelledby="subscriptionTitle">
-        <p class="eyebrow"><span class="eyebrow-line"></span> SNDRoom / Подписка</p>
-        <h1 id="subscriptionTitle">Твой звук.<br /><span>Твой уровень.</span></h1>
-        <p class="subscription-intro">Три плана для разных этапов твоего пути. Сравни возможности и стоимость — оплату подключим позже.</p>
-      </section>
-      <section class="subscription-plans container" aria-label="Планы подписки">
-        <article class="subscription-card subscription-free">
-          <div class="subscription-card-top"><span>01 / 03</span><span class="subscription-card-symbol" aria-hidden="true">○</span></div>
-          <div class="subscription-card-main"><p class="subscription-card-kicker">Начало</p><h2>Free<span>.</span></h2><p>Точка входа в SNDRoom.</p></div>
-          <div class="subscription-pricing subscription-pricing-free" aria-label="Стоимость Free"><strong>0 ₽</strong><span>Бесплатно, без срока действия</span></div>
-          <dl class="subscription-features">
-            <div><dt>Активных объявлений</dt><dd>10</dd></div>
-            <div><dt>Профиль и сообщения</dt><dd>Да</dd></div>
-            <div><dt>Статистика</dt><dd>Просмотры и прослушивания</dd></div>
-            <div><dt>Оформление профиля</dt><dd>Обычное</dd></div>
-            <div><dt>Закрепление работ</dt><dd>Нет</dd></div>
-            <div><dt>Публикация</dt><dd>Вручную</dd></div>
-            <div><dt>Интро профиля</dt><dd>Нет</dd></div>
-          </dl>
-          <div class="subscription-card-bottom"><span>Оплата не нужна</span></div>
-        </article>
-        <article class="subscription-card subscription-pro">
-          <div class="subscription-card-top"><span>02 / 03</span><span class="subscription-card-symbol" aria-hidden="true">✳</span></div>
-          <div class="subscription-card-main"><p class="subscription-card-kicker">Движение</p><h2>Pro<span>.</span></h2><p>Для тех, кто создаёт чаще.</p></div>
-          <div class="subscription-pricing" aria-label="Стоимость Pro">
-            <p class="subscription-pricing-label">Выбери срок</p>
-            <div class="subscription-price-row"><span>1 месяц</span><strong>499 ₽</strong></div>
-            <div class="subscription-price-row"><span>3 месяца</span><strong>1 199 ₽</strong><span class="subscription-discount">−20%</span></div>
-            <div class="subscription-price-row"><span>6 месяцев</span><strong>1 949 ₽</strong><span class="subscription-discount">−35%</span></div>
-            <div class="subscription-price-row"><span>1 год</span><strong>2 999 ₽</strong><span class="subscription-discount">−50%</span></div>
-          </div>
-          <dl class="subscription-features">
-            <div><dt>Активных объявлений</dt><dd>30</dd></div>
-            <div><dt>Профиль и сообщения</dt><dd>Да</dd></div>
-            <div><dt>Статистика</dt><dd>Просмотры, прослушивания, избранное и интерес к объявлениям</dd></div>
-            <div><dt>Оформление профиля</dt><dd>Баннер и ссылки на соцсети</dd></div>
-            <div><dt>Закрепление работ</dt><dd>1 работа в профиле</dd></div>
-            <div><dt>Публикация</dt><dd>По расписанию</dd></div>
-            <div><dt>Интро профиля</dt><dd>Нет</dd></div>
-          </dl>
-          <div class="subscription-card-bottom"><span>Оплата пока не подключена</span></div>
-        </article>
-        <article class="subscription-card subscription-max">
-          <div class="subscription-card-top"><span>03 / 03</span><span class="subscription-card-symbol" aria-hidden="true">✦</span></div>
-          <div class="subscription-card-main"><p class="subscription-card-kicker">Масштаб</p><h2>MAX<span>.</span></h2><p>Пространство для большего.</p></div>
-          <div class="subscription-pricing" aria-label="Стоимость MAX">
-            <p class="subscription-pricing-label">Выбери срок</p>
-            <div class="subscription-price-row"><span>1 месяц</span><strong>749 ₽</strong></div>
-            <div class="subscription-price-row"><span>3 месяца</span><strong>1 799 ₽</strong><span class="subscription-discount">−20%</span></div>
-            <div class="subscription-price-row"><span>6 месяцев</span><strong>2 899 ₽</strong><span class="subscription-discount">−35%</span></div>
-            <div class="subscription-price-row"><span>1 год</span><strong>4 499 ₽</strong><span class="subscription-discount">−50%</span></div>
-          </div>
-          <dl class="subscription-features">
-            <div><dt>Активных объявлений</dt><dd>Безлимит</dd></div>
-            <div><dt>Профиль и сообщения</dt><dd>Да</dd></div>
-            <div><dt>Статистика</dt><dd>Подробная статистика всех работ</dd></div>
-            <div><dt>Оформление профиля</dt><dd>Баннер, ссылки, подборки и смайлик у аватарки</dd></div>
-            <div><dt>Закрепление работ</dt><dd>3 работы в профиле</dd></div>
-            <div><dt>Публикация</dt><dd>По расписанию и массовая загрузка</dd></div>
-            <div><dt>Интро профиля</dt><dd>Доступно</dd></div>
-          </dl>
-          <div class="subscription-card-bottom"><span>Оплата пока не подключена</span></div>
-        </article>
-      </section>
-      <p class="subscription-footnote container">Скидки округлены до целого процента относительно помесячной оплаты. Подписки пока не подключены и не продаются.</p>
-    </main>
-    <footer class="site-footer"><div class="container footer-inner"><a class="brand" href="./" aria-label="SNDRoom — на главную"><img src="./assets/sndroom-logo-dark.svg" alt="SNDRoom" width="158" height="38" /></a><p>Пространство для тех, кто создаёт и ищет звук.</p><a href="./">На главную</a></div></footer>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#09090d">
+  <title>Подписка — SNDRoom</title>
+  <meta name="description" content="Сравнение планов Free, Pro и MAX на SNDRoom.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preload" href="assets/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=10">
+  <script defer src="menu.js?v=10"></script>
+  <script defer src="subscription-stars.js?v=10"></script>
+</head>
+<body class="subscription">
+  <a class="skip-link" href="#main">К содержанию</a>
+  <header id="top"><div class="wrap bar">
+  <a class="brand" href="./" aria-label="SNDRoom — главная"><span class="mark" aria-hidden="true"><svg viewBox="16 30 224 196" fill="currentColor"><g><path d="M120 112C93 65 58 42 21 41C27 91 51 123 108 143L122 126Z"/><path d="M111 148C79 157 57 178 53 214C87 210 115 189 124 157Z"/></g><g><path d="M136 112C163 65 198 42 235 41C229 91 205 123 148 143L134 126Z"/><path d="M145 148C177 157 199 178 203 214C169 210 141 189 132 157Z"/></g><path d="M128 93C136 110 139 133 137 154C135 174 132 193 128 205C124 193 121 174 119 154C117 133 120 110 128 93Z"/><path d="M124 101C120 79 110 65 96 58M132 101C136 79 146 65 160 58" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></svg></span><img width="142" height="30" src="assets/sndroom-wordmark-dark.svg" alt="SNDRoom" translate="no"></a>
+  <nav aria-label="Главное меню"><details id="categories"><summary>Категории <svg class="icon down" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="dropdown"><a href="beats.html">Биты</a>
+<a href="sound-kits.html">Саунд-киты</a>
+<a href="vocals-features.html">Вокал и фиты</a>
+<a href="mix-master.html">Сведение и мастеринг</a>
+<a href="covers.html">Обложки</a>
+<a href="visualizers.html">Визуалайзеры и сниппеты</a>
+<a href="custom-beats.html">Биты на заказ</a></div></details><a href="demo.html#catalog">Каталог битов</a><a href="./#process">Как это работает</a><a href="subscription.html"><svg class="icon star" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3C9 10 8 11 2 12c6 1 7 2 8 9 1-7 2-8 8-9-6-1-7-2-8-9ZM19 2v6m-3-3h6"/></svg>Подписка</a></nav>
+  <div class="tools"><a class="round fave" href="demo.html#favorites" aria-label="Избранное"><svg class="icon heart" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 5.9a5.3 5.3 0 0 0-7.5 0L12 7l-1-1.1A5.31 5.31 0 0 0 3.5 13.4L12 21l8.5-7.6a5.3 5.3 0 0 0 0-7.5Z"/></svg></a>
+  <a class="btn light create" href="demo.html#create" aria-label="Создать объявление"><svg class="icon plus" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg><span>Создать объявление</span></a>
+  <button class="round" id="menuTrigger" aria-label="Открыть меню" aria-haspopup="dialog" aria-controls="siteDrawer" aria-expanded="false"><svg class="icon menu" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div>
+</div></header>
+<dialog id="siteDrawer" aria-label="Меню SNDRoom">
+  <div class="drawer-head"><a class="brand" href="./" aria-label="SNDRoom — главная"><span class="mark" aria-hidden="true"><svg viewBox="16 30 224 196" fill="currentColor"><g><path d="M120 112C93 65 58 42 21 41C27 91 51 123 108 143L122 126Z"/><path d="M111 148C79 157 57 178 53 214C87 210 115 189 124 157Z"/></g><g><path d="M136 112C163 65 198 42 235 41C229 91 205 123 148 143L134 126Z"/><path d="M145 148C177 157 199 178 203 214C169 210 141 189 132 157Z"/></g><path d="M128 93C136 110 139 133 137 154C135 174 132 193 128 205C124 193 121 174 119 154C117 133 120 110 128 93Z"/><path d="M124 101C120 79 110 65 96 58M132 101C136 79 146 65 160 58" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></svg></span><img width="142" height="30" src="assets/sndroom-wordmark-dark.svg" alt="SNDRoom" translate="no"></a><button class="round" id="drawerClose" aria-label="Закрыть меню"><svg class="icon close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+  <nav aria-label="Все разделы">
+  <a class="btn primary" href="demo.html#create"><svg class="icon plus" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg> Создать объявление</a>
+  <div><a href="./">Главная</a><a href="demo.html#catalog">Каталог битов</a><a href="./#process">Как это работает</a><a href="subscription.html"><svg class="icon star" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3C9 10 8 11 2 12c6 1 7 2 8 9 1-7 2-8 8-9-6-1-7-2-8-9ZM19 2v6m-3-3h6"/></svg>Подписка</a><a href="coming-soon.html#jobs">Биржа заказов</a><a href="coming-soon.html#artists">Исполнители</a></div>
+  <div><h2>Категории</h2><a href="beats.html">Биты</a>
+<a href="sound-kits.html">Саунд-киты</a>
+<a href="vocals-features.html">Вокал и фиты</a>
+<a href="mix-master.html">Сведение и мастеринг</a>
+<a href="covers.html">Обложки</a>
+<a href="visualizers.html">Визуалайзеры и сниппеты</a>
+<a href="custom-beats.html">Биты на заказ</a></div>
+  <div><h2>Личное</h2><a href="coming-soon.html#profile">Мой профиль</a><a href="demo.html#favorites">Избранное</a><a href="coming-soon.html#messages">Сообщения</a><a href="demo.html#purchases">Мои покупки</a><a href="demo.html#sales">Мои продажи</a></div>
+  <div><a href="coming-soon.html#settings">Настройки</a><a href="coming-soon.html#support">Поддержка</a></div>
+  </nav>
+</dialog>
+  <main id="main"><div class="wrap plans">
+  <div class="intro"><p class="kicker"><svg class="icon star" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3C9 10 8 11 2 12c6 1 7 2 8 9 1-7 2-8 8-9-6-1-7-2-8-9ZM19 2v6m-3-3h6"/></svg> Подписка</p><h1>Твой звук. <em>Твой уровень.</em></h1>
+  <p>Выбери срок, чтобы сравнить стоимость. Подписки пока не продаются.</p></div>
+  <nav class="terms" aria-label="Срок подписки"><a href="?months=1">1 месяц</a><a href="?months=3">3 месяца<small>−20%</small></a><a href="?months=6">6 месяцев<small>−35%</small></a><a href="?months=12">1 год<small>−50%</small></a></nav>
+  <div class="pricing"><article class="plan plan-0 subscription-free">
+  <div class="plan-head"><svg class="icon wave" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v4M6 6v12M10 2v20M14 7v10M18 5v14M22 10v4"/></svg><h2 translate="no">Free</h2></div>
+  <p>Для первых работ</p>
+  <div class="cost" data-prices="0,0,0,0"><strong>0 ₽</strong> <span>без ограничения срока</span></div>
+  <dl><div><dt>Активных объявлений</dt><dd>10</dd></div><div><dt>Профиль и сообщения</dt><dd>Да</dd></div><div><dt>Статистика</dt><dd>Просмотры и прослушивания</dd></div><div><dt>Оформление профиля</dt><dd>Обычное</dd></div><div><dt>Закрепление работ</dt><dd>Нет</dd></div><div><dt>Публикация</dt><dd>Вручную</dd></div><div><dt>Интро профиля</dt><dd>Нет</dd></div></dl>
+  </article><article class="plan plan-1 subscription-pro">
+  <div class="plan-head"><svg class="icon star" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3C9 10 8 11 2 12c6 1 7 2 8 9 1-7 2-8 8-9-6-1-7-2-8-9ZM19 2v6m-3-3h6"/></svg><h2 translate="no">Pro</h2></div>
+  <p>Для регулярных релизов</p>
+  <div class="cost" data-prices="499,1199,1949,2999"><strong>499 ₽</strong> <span>за 1 месяц</span></div>
+  <dl><div><dt>Активных объявлений</dt><dd>30</dd></div><div><dt>Профиль и сообщения</dt><dd>Да</dd></div><div><dt>Статистика</dt><dd>Просмотры, прослушивания, избранное и интерес к объявлениям</dd></div><div><dt>Оформление профиля</dt><dd>Баннер и ссылки на соцсети</dd></div><div><dt>Закрепление работ</dt><dd>1 работа в профиле</dd></div><div><dt>Публикация</dt><dd>По расписанию</dd></div><div><dt>Интро профиля</dt><dd>Нет</dd></div></dl>
+  </article><article class="plan plan-2 subscription-max">
+  <div class="plan-head"><svg class="icon add" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></svg><h2 translate="no">MAX</h2></div>
+  <p>Для большого каталога</p>
+  <div class="cost" data-prices="749,1799,2899,4499"><strong>749 ₽</strong> <span>за 1 месяц</span></div>
+  <dl><div><dt>Активных объявлений</dt><dd>Безлимит</dd></div><div><dt>Профиль и сообщения</dt><dd>Да</dd></div><div><dt>Статистика</dt><dd>Подробная статистика всех работ</dd></div><div><dt>Оформление профиля</dt><dd>Баннер, ссылки, подборки и смайлик у аватарки</dd></div><div><dt>Закрепление работ</dt><dd>3 работы в профиле</dd></div><div><dt>Публикация</dt><dd>По расписанию и массовая загрузка</dd></div><div><dt>Интро профиля</dt><dd>Доступно</dd></div></dl>
+  </article></div>
+  <p class="note">Стоимость указана за весь срок. Скидка округлена относительно помесячной оплаты.</p>
+  <a class="btn primary" href="demo.html#create">Попробовать тестовый каталог</a>
+</div></main>
+  <footer><div class="wrap foot"><a class="brand" href="./" aria-label="SNDRoom — главная"><span class="mark" aria-hidden="true"><svg viewBox="16 30 224 196" fill="currentColor"><g><path d="M120 112C93 65 58 42 21 41C27 91 51 123 108 143L122 126Z"/><path d="M111 148C79 157 57 178 53 214C87 210 115 189 124 157Z"/></g><g><path d="M136 112C163 65 198 42 235 41C229 91 205 123 148 143L134 126Z"/><path d="M145 148C177 157 199 178 203 214C169 210 141 189 132 157Z"/></g><path d="M128 93C136 110 139 133 137 154C135 174 132 193 128 205C124 193 121 174 119 154C117 133 120 110 128 93Z"/><path d="M124 101C120 79 110 65 96 58M132 101C136 79 146 65 160 58" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></svg></span><img width="142" height="30" src="assets/sndroom-wordmark-dark.svg" alt="SNDRoom" translate="no"></a><nav aria-label="Внизу страницы"><a href="./#directions">Категории</a><a href="demo.html#catalog">Каталог битов</a><a href="subscription.html">Подписка</a></nav><a href="#top">Наверх</a></div></footer>
+</body>
 </html>
