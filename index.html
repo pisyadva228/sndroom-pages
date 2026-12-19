@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#09090d">
+  <meta name="theme-color" content="#000000">
   <title>Найди своё звучание — SNDRoom</title>
   <meta name="description" content="Музыкальный маркетплейс для артистов и продюсеров. Биты, саунд-киты, вокал, сведение и визуалы для твоего релиза.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="site.webmanifest">
   <link rel="preload" href="assets/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=13">
+  <link rel="stylesheet" href="styles.css?v=14">
   <script defer src="menu.js?v=13"></script>
-  <script defer src="music.js?v=11"></script>
+  <script defer src="music.js?v=12"></script>
 </head>
 <body class="index">
   <a class="skip-link" href="#main">К содержанию</a>
@@ -47,20 +47,32 @@
   </nav>
 </dialog>
   <main id="main"><section class="hero"><div class="wrap stage">
-  <img class="moth" src="assets/moth.webp" width="1536" height="1024" fetchpriority="high" alt="">
+  <div class="moth" aria-hidden="true"><img src="assets/chrome.webp" width="1448" height="1086" fetchpriority="high" alt=""></div>
   <div class="headline"><p class="kicker">Музыкальный маркетплейс</p>
   <h1>Найди своё<br><em>звучание.</em></h1>
   <p class="lead">Биты, вокал, сведение и визуалы для твоего релиза.</p>
   <form class="search" role="search" id="discover" action="demo.html" autocomplete="off">
-  <svg class="icon search" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><input type="search" name="q" aria-label="Поиск битов и услуг" placeholder="Бит, жанр или услуга…" maxlength="80">
-  <button class="btn primary">Найти</button>
+  <svg class="icon search" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><input type="search" name="q" aria-label="Поиск битов и услуг" placeholder="Поиск битов и услуг" maxlength="80">
+  <button class="btn primary" aria-label="Найти">→</button>
 </form>
-  <div class="quick"><a href="demo.html?q=%D0%A2%D1%80%D1%8D%D0%BF">Трэп</a><a href="demo.html?q=%D0%A5%D0%B8%D0%BF-%D1%85%D0%BE%D0%BF">Хип-хоп</a><a href="demo.html?q=R%26B">R&B</a><a href="sound-kits.html">Саунд-киты</a></div>
-  </div><div class="mini" aria-label="Плеер демобитов" role="group">
- <button class="play-btn round" aria-label="Слушать"><svg class="icon play" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4Q6 2 8 3L21 11Q22.5 12 21 13L8 21Q6 22 6 20Z"/></svg><svg class="icon pause" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg></button><div class="name"><strong translate="no">Night Pulse</strong><span>Хип-хоп · 96 BPM</span></div>
+  <nav class="quick" aria-label="Популярные категории"><a href="beats.html">Биты</a><a href="sound-kits.html">Саунд-киты</a><a href="mix-master.html">Сведение</a><a href="covers.html">Обложки</a></nav>
+  </div></div></section>
+<section class="wrap selection" id="selection"><div class="shelf-head"><h2>Новые биты</h2><a href="demo.html#catalog" aria-label="Все биты">⟶</a></div><div id="tracks"></div><template id="row"><article class="track">
+  <div class="cover"><img width="58" height="58" alt="" loading="lazy"><button class="play-btn round" aria-label="Слушать"><svg class="icon play" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4Q6 2 8 3L21 11Q22.5 12 21 13L8 21Q6 22 6 20Z"/></svg><svg class="icon pause" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg></button></div>
+  <div class="name"><h3></h3><span></span></div>
+  <span class="genre"></span><span class="tempo"></span>
+  <div class="scrub"></div>
+  <button type="button" class="round like" aria-label="В избранное" aria-pressed="false"><svg class="icon heart" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 5.9a5.3 5.3 0 0 0-7.5 0L12 7l-1-1.1A5.31 5.31 0 0 0 3.5 13.4L12 21l8.5-7.6a5.3 5.3 0 0 0 0-7.5Z"/></svg></button>
+  <a class="price btn light"></a>
+</article></template>  <div class="quick tags"><a href="demo.html?q=%D0%A2%D1%80%D1%8D%D0%BF">Трэп</a><a href="demo.html?q=%D0%A5%D0%B8%D0%BF-%D1%85%D0%BE%D0%BF">Хип-хоп</a><a href="demo.html?q=R%26B">R&B</a></div>
+<p class="note">Демотреки SNDRoom · Покупки в тестовом режиме</p></section>
+<section class="wrap daily" aria-label="Плеер демобитов"><div class="mini" aria-label="Бит дня" role="group">
+ <div class="sleeve"><img class="record" width="400" height="400" alt="" loading="lazy" src="assets/pulse.webp"><img class="pin" src="assets/chrome.webp" width="220" height="165" alt=""></div>
+ <button class="play-btn round" aria-label="Слушать"><svg class="icon play" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4Q6 2 8 3L21 11Q22.5 12 21 13L8 21Q6 22 6 20Z"/></svg><svg class="icon pause" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg></button><div class="name"><small>Бит дня</small><strong translate="no">Night Pulse</strong><span>Хип-хоп · 96 BPM</span></div>
  <div class="scrub"></div><button class="round next-track" aria-label="Следующий бит"><svg class="icon skip" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5L15 12 4 19ZM18 5h2v14h-2Z"/></svg></button>
 </div>
-</div></section><section class="wrap shelf" id="directions" aria-labelledby="directions-title">
+</section>
+<section class="wrap shelf" id="directions" aria-labelledby="directions-title">
  <div class="shelf-head"><h2 id="directions-title">Категории</h2><div class="controls"><button aria-label="Предыдущие категории" class="round" data-scroll="-1"><svg class="icon prev" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button aria-label="Следующие категории" class="round" data-scroll="1"><svg class="icon next" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
  <div class="tiles"><a class="tile" href="beats.html" aria-label="Биты"><img width="300" height="240" src="assets/beats.webp" alt=""><span>Биты</span></a>
 <a class="tile" href="sound-kits.html" aria-label="Саунд-киты"><img width="300" height="240" src="assets/sound-kits.webp" alt=""><span>Саунд-киты</span></a>
@@ -69,14 +81,7 @@
 <a class="tile" href="covers.html" aria-label="Обложки"><img width="300" height="240" src="assets/covers.webp" alt=""><span>Обложки</span></a>
 <a class="tile" href="visualizers.html" aria-label="Визуалайзеры и сниппеты"><img width="300" height="240" src="assets/visualizers.webp" alt=""><span>Визуалайзеры</span></a>
 <a class="tile" href="custom-beats.html" aria-label="Биты на заказ"><img width="300" height="240" src="assets/custom-beats.webp" alt=""><span>Биты на заказ</span></a></div>
- </section><section class="wrap selection" id="selection"><div class="shelf-head"><h2>Подборка битов</h2><a href="demo.html#catalog">Все биты</a></div><div id="tracks"></div><template id="row"><article class="track">
-  <div class="cover"><img width="58" height="58" alt="" loading="lazy"><button class="play-btn round" aria-label="Слушать"><svg class="icon play" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4Q6 2 8 3L21 11Q22.5 12 21 13L8 21Q6 22 6 20Z"/></svg><svg class="icon pause" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg></button></div>
-  <div class="name"><h3></h3><span></span></div>
-  <span class="genre"></span><span class="tempo"></span>
-  <div class="scrub"></div>
-  <button type="button" class="round like" aria-label="В избранное" aria-pressed="false"><svg class="icon heart" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 5.9a5.3 5.3 0 0 0-7.5 0L12 7l-1-1.1A5.31 5.31 0 0 0 3.5 13.4L12 21l8.5-7.6a5.3 5.3 0 0 0 0-7.5Z"/></svg></button>
-  <a class="price btn light"></a>
-</article></template><p class="note">Демотреки SNDRoom · Покупки в тестовом режиме</p></section><section class="wrap process" id="process">
+ </section><section class="wrap process" id="process">
   <h2>Как это работает</h2>
   <div class="steps">
   <article><svg class="icon search" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><h3>Найди звук</h3><p>Выбери жанр или введи название бита. Слушай превью и сохраняй понравившиеся треки в избранное.</p></article>

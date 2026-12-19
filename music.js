@@ -12,7 +12,8 @@ const music = (() => {
   const audio=new Audio();
   audio.preload='none';
   const mini=document.querySelector('.mini');
-  let active=null, previewUrl, loading=0, selected=0;
+  const dailyIndex=Math.floor(Date.now()/86400000)%songs.length;
+  let active=null, previewUrl, loading=0, selected=dailyIndex;
   let saved=new Set();
   try{saved=new Set(JSON.parse(localStorage.getItem('sndroom-likes')||'[]'))}catch{}
   const format=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -91,7 +92,7 @@ const music = (() => {
     }).join('');
     wave.innerHTML=`<svg viewBox="0 0 200 32" preserveAspectRatio="none" aria-hidden="true">
       <defs><clipPath id="${id}"><rect height="32" width="0"/></clipPath></defs>
-      <g stroke-width="1.85" stroke-linecap="round"><path stroke="#938ca7" d="${bars}"/><path stroke="#c3a2ff" clip-path="url(#${id})" d="${bars}"/></g>
+      <g stroke-width="1.85" stroke-linecap="round"><path stroke="#777" d="${bars}"/><path stroke="#fff" clip-path="url(#${id})" d="${bars}"/></g>
       </svg><input type="range" min="0" max="1000" value="0" step="1"><time></time>`;
     const seek=wave.querySelector('input');
     seek.setAttribute('aria-label','Перемотка — '+item.title);
@@ -99,6 +100,13 @@ const music = (() => {
   }
   function showMini(){
     const item=songs[selected];
+    mini.querySelector('.record').src='assets/'+item.key+'.webp';
+    mini.querySelector('small').textContent=selected===dailyIndex?'Бит дня':'Сейчас в плеере';
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      mini.querySelector('.pin').animate([
+        {translate:'0 0'}, {translate:'-24% -32%', rotate:'-14deg'}, {translate:'0 0'}
+      ],{duration:650,easing:'ease-in-out'});
+    }
     mini.querySelector('strong').textContent=item.title;
     mini.querySelector('.name span').textContent=item.genre+' · '+item.bpm+' BPM';
     bind(mini,item);
@@ -168,6 +176,10 @@ const music = (() => {
     }
     update();
   }
-  if(document.querySelector('#selection'))list(songs);
+  if(document.querySelector('#selection')){
+    const order=['pulse','orbit','drive','ruby'];
+    const shelf=mini ? [...songs].sort((a,b)=>order.indexOf(a.key)-order.indexOf(b.key)) : songs;
+    list(shelf);
+  }
   return {songs, list, saved, stop, money};
 })();
