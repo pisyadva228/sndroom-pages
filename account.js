@@ -93,6 +93,8 @@
   }
 
   function showGuest() {
+    clearPreview();
+    try { sessionStorage.removeItem(cacheKey); } catch {}
     activeUser = null;
     guest.hidden = false;
     profile.hidden = true;
@@ -137,27 +139,104 @@
     }
   }
 
+  const cacheKey = 'sndroom-profile-v1';
+  const avatar = forms.profile.elements.avatar;
+  const edit = document.getElementById('avatarEdit');
+  let preview = '';
+  let photo = '';
+  let savedPreview = '';
+  let currentProfile;
+  let ready = false;
+
+  function clearPreview() {
+    if (savedPreview) URL.revokeObjectURL(savedPreview);
+    savedPreview = '';
+    if (preview) URL.revokeObjectURL(preview);
+    preview = '';
+    avatar.value = '';
+  }
+
+  function validAvatar(file) {
+    return file.size > 0 && file.size <= 2 * 1024 * 1024 &&
+      ['image/png', 'image/jpeg', 'image/webp'].includes(file.type);
+  }
+
+  edit.onclick = () => avatar.click();
+  avatar.onchange = () => {
+    const file = avatar.files[0];
+    if (!file) return;
+    if (preview) URL.revokeObjectURL(preview);
+    preview = '';
+    if (!validAvatar(file)) {
+      avatar.value = '';
+      setAvatar(photo, currentProfile.display_name);
+      showMessage('Выбери JPG, PNG или WebP размером до 2 МБ.', true);
+      return;
+    }
+    preview = URL.createObjectURL(file);
+    setAvatar(preview, currentProfile.display_name);
+    showMessage('Чтобы применить фото, нажми «Сохранить изменения».');
+  };
+
+  function enableProfile(enabled) {
+    edit.disabled = !enabled;
+    for (const field of forms.profile.elements) field.disabled = !enabled;
+  }
+
+  function fillProfile(data) {
+    forms.profile.elements.display_name.value = data.display_name;
+    forms.profile.elements.bio.value = data.bio;
+    setProfileRoles(data.roles);
+    if (!photo && !preview) setAvatar(null, data.display_name);
+  }
+
+  async function refreshPhoto(data, ticket) {
+    if (!data.avatar_path) return;
+    try {
+      const result = await client.storage.from('profile-avatars').createSignedUrl(data.avatar_path, 600);
+      if (ticket !== revision || result.error) return;
+      photo = result.data.signedUrl;
+      if (!preview) setAvatar(photo, data.display_name);
+    } catch { /* The initial stays visible if storage is unavailable. */ }
+  }
+
+  function remember(user, data) {
+    try { sessionStorage.setItem(cacheKey, JSON.stringify({ id: user.id, data })); } catch {}
+  }
+
   async function loadProfile(user, ticket) {
+    clearPreview();
+    photo = '';
+    ready = false;
+    enableProfile(false);
+    const meta = user.user_metadata || {};
+    let initial = {display_name: meta.display_name || '', roles: meta.roles || [], bio: ''};
+    try {
+      const cached = JSON.parse(sessionStorage.getItem(cacheKey));
+      if (cached?.id === user.id && Array.isArray(cached.data.roles)) initial = cached.data;
+    } catch {}
+    fillProfile(initial);
+    profile.hidden = false;
+    if (initial.avatar_path) refreshPhoto(initial, ticket);
     const { data, error } = await client.from('profiles')
       .select('display_name, roles, bio, avatar_path').eq('id', user.id).single();
-    if (ticket !== revision) return false;
+    if (ticket !== revision) return;
     if (error || !data) {
-      showMessage('Не получилось загрузить профиль. Попробуй обновить страницу.', true);
-      return false;
+      showMessage('Не получилось обновить профиль. Попробуй обновить страницу.', true);
+      return;
     }
-    forms.profile.elements.display_name.value = data.display_name;
-    setProfileRoles(data.roles);
-    forms.profile.elements.bio.value = data.bio;
-    forms.profile.elements.avatar.value = '';
-    setAvatar(null, data.display_name);
-    if (data.avatar_path) {
-      const result = await client.storage.from('profile-avatars').createSignedUrl(data.avatar_path, 600);
-      if (ticket !== revision) return false;
-      if (!result.error) setAvatar(result.data.signedUrl, data.display_name);
+    currentProfile = data;
+    remember(user, data);
+    fillProfile(data);
+    if (initial.avatar_path !== data.avatar_path) {
+      if (!data.avatar_path) {
+        ++revision;
+        photo = '';
+        setAvatar(null, data.display_name);
+      } else refreshPhoto(data, ticket);
     }
-    showMessage('');
-    profile.hidden = false;
-    return true;
+    ready = true;
+    enableProfile(true);
   }
 
   async function renderSession(session) {
@@ -191,7 +270,7 @@
     title.textContent = 'Твой профиль';
     lead.textContent = 'Управляй своим именем, аватаром и ролями.';
     document.getElementById('profileEmail').textContent = session.user.email || '';
-    showMessage('Загрузка профиля…');
+    showMessage('');
     await loadProfile(session.user, ticket);
   }
 
@@ -212,6 +291,7 @@
       const button = event.submitter || form.querySelector('button[type="submit"]');
       const originalLabel = button.textContent;
       button.disabled = true;
+      if (form === forms.profile) edit.disabled = true;
       button.textContent = 'Подожди…';
       showMessage('');
       try {
@@ -220,6 +300,7 @@
         showMessage(errorMessage(error), true);
       } finally {
         button.disabled = false;
+        if (form === forms.profile) edit.disabled = !ready;
         button.textContent = originalLabel;
         busy = false;
       }
@@ -316,7 +397,7 @@
   });
 
   bind(forms.profile, async data => {
-    if (!activeUser) return;
+    if (!activeUser || !ready) return;
     const user = activeUser;
     const displayName = data.get('display_name').trim();
     if (displayName.length < 2) {
@@ -327,9 +408,9 @@
     const updates = { display_name: displayName, roles: data.getAll('roles'), bio: data.get('bio').trim() };
     const file = data.get('avatar');
     if (file?.size) {
-      if (file.size > 2 * 1024 * 1024 || !['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+      if (!validAvatar(file)) {
         showMessage('Выбери JPG, PNG или WebP размером до 2 МБ.', true);
-        forms.profile.elements.avatar.focus();
+        edit.focus();
         return;
       }
       const path = user.id + '/avatar';
@@ -342,8 +423,17 @@
     if (activeUser?.id !== user.id) return;
     const { error } = await client.from('profiles').update(updates).eq('id', user.id).select('id').single();
     if (error) throw error;
-    if (await loadProfile(user, ++revision))
-      showMessage('Профиль сохранён.');
+    if (activeUser?.id !== user.id) return;
+    currentProfile = { ...currentProfile, ...updates };
+    remember(user, currentProfile);
+    if (updates.avatar_path) {
+      ++revision;
+      if (savedPreview) URL.revokeObjectURL(savedPreview);
+      savedPreview = photo = preview;
+      preview = '';
+      avatar.value = '';
+    } else if (!photo) setAvatar(null, displayName);
+    showMessage('Профиль сохранён.');
   });
 
   document.getElementById('signOut').addEventListener('click', async () => {
