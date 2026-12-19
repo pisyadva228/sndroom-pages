@@ -1,0 +1,44 @@
+name: SNDRoom Telegram
+on:
+  push:
+    branches: [main]
+    paths: ['.github/telegram/post.txt']
+permissions:
+  contents: read
+concurrency:
+  group: sndroom-updates
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Post the prepared channel update
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, sys, urllib.request
+          token = os.environ.get("BOT_TOKEN")
+          if not token:
+              sys.exit("Set TELEGRAM_BOT_TOKEN in Actions secrets.")
+          text = pathlib.Path(".github/telegram/post.txt").read_text().strip()
+          if not 1 <= len(text) <= 4096:
+              sys.exit("Check post length.")
+          if os.environ["GITHUB_RUN_ATTEMPT"] != "1":
+              sys.exit("Check the channel before sending a new post.")
+          payload = json.dumps({"chat_id": "@sndroom_updates", "text": text}).encode()
+          req = urllib.request.Request("https://api.telegram.org/bot" + token + "/sendMessage",
+                                       data=payload, headers={"Content-Type": "application/json"})
+          try:
+              with urllib.request.urlopen(req, timeout=20) as res:
+                  result = json.load(res)
+          except Exception:
+              sys.exit("Could not confirm delivery. Check channel and bot permissions.")
+          if not result.get("ok"):
+              sys.exit("Telegram did not accept the post.")
+          print("https://t.me/sndroom_updates/" + str(result["result"]["message_id"]))
+          PY
