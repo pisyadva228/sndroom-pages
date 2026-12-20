@@ -1,0 +1,35 @@
+name: SNDRoom references
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/references-once.yml']
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.run_attempt == '1' && github.event.head_commit.message == 'Publish approved references post with waveform cover now'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Send photo with caption once
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os,base64,hashlib,requests,sys,html
+          img=base64.b64decode(open('.github/telegram/references.jpg.b64','rb').read())
+          assert hashlib.sha256(img).hexdigest()=='6aec7b1bd2f3adc03860de47f203467cfc1443b466cf29cb357dc91c710146ce'
+          raw="Один трек, два разных референса\n\nАртист отправляет звукорежиссёру песню со словами «хочу такой же вокал». Ему нравится, как близко звучит голос в куплете. А звукорежиссёр первым делом замечает, как широко в припеве разложены бэки.\n\nОба услышали в треке что-то своё. Чтобы объяснить задумку, хватило бы пары таймкодов и короткой заметки.\n\n«На 0:24 послушай, как тихо он поёт, но слышен каждый вдох. Хочу так же в куплете. А на 1:08 обрати внимание, как эхо подхватывает последнее слово. Давай попробуем это в конце второго припева».\n\nДаже если весь трек звучит совсем иначе, чем ваша демка, для референса иногда достаточно двух секунд."
+          title,body=raw.split('\n',1)
+          caption='<b>'+html.escape(title)+'</b>\n'+html.escape(body)
+          assert len(raw)<1024 and chr(8212) not in raw
+          try:
+              res=requests.post('https://api.telegram.org/bot'+os.environ['BOT_TOKEN'].strip()+'/sendPhoto',data={'chat_id':'@sndroom_newz','caption':caption,'parse_mode':'HTML'},files={'photo':('waveform.jpg',img,'image/jpeg')},timeout=60).json()
+          except Exception: sys.exit('Unconfirmed')
+          if not res.get('ok'): sys.exit('Telegram error '+str(res.get('error_code')))
+          m=res['result']
+          print('Verified https://t.me/sndroom_newz/'+str(m['message_id']),bool(m.get('photo')),m.get('caption')==raw)
+          PY
