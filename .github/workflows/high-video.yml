@@ -16,25 +16,15 @@ jobs:
           from bs4 import BeautifulSoup
           import requests,re,time
           from concurrent.futures import ThreadPoolExecutor
-          def lookup(channel):
-              dates=[];items=[];params={'q': 'high' if channel in ['lildrughillarmy','armylildrughill','shmoneyarchive','shmoneyfam','jacquesfranko'] else 'LILDRUGHILL'}
-              for i in range(5):
-                  try:
-                      r=requests.get('https://t.me/s/'+channel,params=params,timeout=10)
-                      items=BeautifulSoup(r.content,'html.parser').select('.tgme_widget_message[data-post]')
-                      if not items: break
-                      dates=[]
-                      for x in items:
-                          t=x.get_text(' ',strip=True).lower()
-                          date=next((v['datetime'][:10] for v in x.select('time[datetime]')),'')
-                          if date: dates.append(date)
-                          if re.search(r'\bhigh\b|reefer madness',t) or '2024-11-21'<=date<='2024-11-30':
-                              print('MATCH',x['data-post'],date,'video',len(x.select('video[src]')),'duration',[v.text for v in x.select('.message_video_duration')], 'high' in t,'youtube' in t)
-                      if not dates or min(dates)<'2024-11-20' or len(items)<10: break
-                      params['before']=items[0]['data-post'].split('/')[-1]
-                      time.sleep(1)
-                  except Exception as e: print('SOURCE',channel,type(e).__name__);break
-              if i or items: print('SOURCE',channel,i,len(items),min(dates or ['-']))
+          def lookup(pair):
+              channel,before=pair.split('/')
+              r=requests.get('https://t.me/s/'+channel,params={'before':before},timeout=15)
+              for x in BeautifulSoup(r.content,'html.parser').select('.tgme_widget_message[data-post]'):
+                  date=next((v['datetime'][:10] for v in x.select('time[datetime]')),'')
+                  t=' '.join(v.get_text(' ',strip=True) for v in x.select('.tgme_widget_message_text'))
+                  if (x.select('video,.message_video_duration') or ' high' in t.lower()) and ('2024-11-21'<=date<='2024-11-25' or x['data-post'] in ['shmoneyfam/13620','shmoneyfam/14028']):
+                      print('MATCH',x['data-post'],date,len(x.select('video[src]')),[v.text for v in x.select('.message_video_duration')], ' '.join(t.split())[:95])
+              time.sleep(1)
           with ThreadPoolExecutor(3) as ex:
-              list(ex.map(lookup,'lildrughillarmy armylildrughill shmoneyarchive shmoneyfam studio21ru jacquesfranko rapgems RussianRapCulture rugrape updatesmusicxd visagangbeatzofficial moneykushpage lildrughillmsk'.split()))
+              list(ex.map(lookup,'shmoneyarchive/4777 jacquesfranko/301 lildrughillarmy/799 shmoneyfam/7610 shmoneyfam/7592 shmoneyfam/7574 shmoneyfam/13621 shmoneyfam/14032 moneykushpage/889 rapnewstelegram/18759 studio21ru/6759 lildrughill1/466'.split()))
           PY
