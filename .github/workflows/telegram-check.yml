@@ -37,7 +37,7 @@ jobs:
           me = check("getMe")
           if me["username"].lower() != "sndroom_bot": sys.exit("CHECK wrong bot")
           print("CHECK identity OK")
-          channel = check("getChat",chat_id="@sndroom_updates")
+          channel = check("getChat",chat_id="@sndroom_newz")
           member = check("getChatMember",chat_id=channel["id"],user_id=me["id"])
           print("CHECK posting",member.get("can_post_messages",False))
           PY
