@@ -16,15 +16,13 @@ jobs:
           from bs4 import BeautifulSoup
           import requests,re,time
           from concurrent.futures import ThreadPoolExecutor
-          def lookup(pair):
-              channel,before=pair.split('/')
-              r=requests.get('https://t.me/s/'+channel,params={'before':before},timeout=15)
-              for x in BeautifulSoup(r.content,'html.parser').select('.tgme_widget_message[data-post]'):
-                  date=next((v['datetime'][:10] for v in x.select('time[datetime]')),'')
+          for query in ['high','Reefer Madness','LILDRUGHILL']:
+              r=requests.get('https://t.me/s/shmoneytracks',params={'q':query},timeout=15)
+              items=BeautifulSoup(r.content,'html.parser').select('.tgme_widget_message[data-post]')
+              print('SOURCE',query,r.status_code,len(items))
+              for x in items:
                   t=' '.join(v.get_text(' ',strip=True) for v in x.select('.tgme_widget_message_text'))
-                  if (x.select('video,.message_video_duration') or ' high' in t.lower()) and ('2024-11-21'<=date<='2024-11-25' or x['data-post'] in ['shmoneyfam/13620','shmoneyfam/14028']):
-                      print('MATCH',x['data-post'],date,len(x.select('video[src]')),[v.text for v in x.select('.message_video_duration')], ' '.join(t.split())[:95])
-              time.sleep(1)
-          with ThreadPoolExecutor(3) as ex:
-              list(ex.map(lookup,'shmoneyarchive/4777 jacquesfranko/301 lildrughillarmy/799 shmoneyfam/7610 shmoneyfam/7592 shmoneyfam/7574 shmoneyfam/13621 shmoneyfam/14032 moneykushpage/889 rapnewstelegram/18759 studio21ru/6759 lildrughill1/466'.split()))
+                  date=next((v['datetime'][:10] for v in x.select('time[datetime]')),'')
+                  if query=='high' or 'high' in x.get_text().lower() or x.select('video,.message_video_duration') or query=='Reefer Madness':
+                      print('MATCH',x['data-post'],date,len(x.select('video[src]')),[v.text for v in x.select('.message_video_duration')], ' '.join(t.split())[:85])
           PY
