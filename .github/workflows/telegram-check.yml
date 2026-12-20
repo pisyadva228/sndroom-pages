@@ -1,0 +1,38 @@
+name: SNDRoom Telegram check
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/telegram-check.yml']
+permissions: {}
+jobs:
+  check:
+    if: github.event.deleted == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check bot and channel without publishing
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys, urllib.request, urllib.error
+          raw = os.environ.get("BOT_TOKEN","")
+          t = raw.strip()
+          if t != raw: print("CHECK whitespace")
+          if not re.fullmatch(r"[0-9]+:[A-Za-z0-9_-]+", t): sys.exit("CHECK invalid format")
+          def check(method, **params):
+              try:
+                  req = urllib.request.Request("https://api.telegram.org/bot"+t+"/"+method, data=json.dumps(params).encode(),headers={"Content-Type":"application/json"})
+                  with urllib.request.urlopen(req,timeout=15) as r:
+                      return json.load(r)["result"]
+              except urllib.error.HTTPError as e:
+                  sys.exit(f"CHECK {method} HTTP {e.code}")
+              except Exception as e:
+                  sys.exit(f"CHECK {method} {type(e).__name__}")
+          me = check("getMe")
+          if me["username"].lower() != "sndroom_bot": sys.exit("CHECK wrong bot")
+          print("CHECK identity OK")
+          channel = check("getChat",chat_id="@sndroom_updates")
+          member = check("getChatMember",chat_id=channel["id"],user_id=me["id"])
+          print("CHECK posting",member.get("can_post_messages",False))
+          PY
