@@ -40,11 +40,12 @@ jobs:
               if not v.get('mime_type','').startswith('video/'): continue
               print('SOURCE new size duration',v.get('file_size'),v.get('duration'))
               if v.get('file_size',99999999)>20971520: continue
-              if abs(v.get('duration',119)-119)>3: continue
+              if (v.get('file_size'),v.get('duration'))!=(15470669,41): continue
               break
           else: sys.exit('ERROR no smaller matching video')
           print('SOURCE',v.get('mime_type'),v.get('duration'),v.get('file_size'),'high' in (v.get('file_name','')+m.get('caption','')).lower())
           if not v.get('mime_type','').startswith('video/'): sys.exit('ERROR not video')
+          print('SOURCE high in title', 'high' in (v.get('file_name','')+m.get('caption','')).lower(),'shape',v['width'],v['height'],'original',original['video']['width'],original['video']['height'])
           from PIL import Image,ImageOps
           import io,hashlib
           def thumb(media):
