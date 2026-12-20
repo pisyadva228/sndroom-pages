@@ -3,42 +3,28 @@ on:
   push:
     branches: [main]
     paths: ['.github/workflows/high-video.yml']
-permissions:
-  contents: read
+permissions: {}
 jobs:
-  edit:
+  source:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 4
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-      - name: Prepare clip
+      - name: Locate public Telegram video sources for high
         run: |
-          set -eu
-          test "$GITHUB_RUN_ATTEMPT" = 1
-          grep -q '^Как LILDRUGHILL снял клип на телефон' .github/telegram/post.txt
-          python3 -m pip install -q yt-dlp imageio-ffmpeg
-          python3 -m yt_dlp --no-playlist --no-progress -f 'best[ext=mp4][height<=720]/best[ext=mp4]' -o source.mp4 'https://www.youtube.com/watch?v=HzXTgLrDigo'
-          ff=$(python3 -c 'import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())')
-          "$ff" -loglevel error -ss 00:00:30 -i source.mp4 -t 18 -map 0:v:0 -map 0:a:0 -c:v libx264 -pix_fmt yuv420p -crf 18 -c:a aac -b:a 160k -movflags +faststart -af 'afade=t=in:d=0.15,afade=t=out:st=17.6:d=0.4' high.mp4
-          test "$(stat -c %s high.mp4)" -gt 100000
-      - name: Edit only message 12
-        env:
-          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-        run: |
+          python3 -m pip install -q beautifulsoup4 requests
           python3 - <<'PY'
-          import json,os,pathlib,requests,sys
-          text=pathlib.Path('.github/telegram/post.txt').read_text().strip()
-          assert len(text)<1024 and text.startswith("Как LILDRUGHILL снял клип на телефон")
-          media=dict(type="video",media="attach://clip",caption=text,supports_streaming=True)
-          try:
-              with open("high.mp4","rb") as f:
-                  r=requests.post("https://api.telegram.org/bot"+os.environ["BOT_TOKEN"].strip()+"/editMessageMedia",data=dict(chat_id="@sndroom_newz",message_id=12,media=json.dumps(media)),files={"clip":("high.mp4",f,"video/mp4")},timeout=60).json()
-          except Exception:
-              sys.exit("Unconfirmed")
-          if not r.get("ok"): sys.exit("Telegram error "+str(r.get("error_code")))
-          m=r["result"]
-          assert m["message_id"]==12 and m["caption"]==text and 17<=m["video"]["duration"]<=19
-          print("Verified video on post 12")
+          from bs4 import BeautifulSoup
+          import requests,re,time
+          for channel in 'rapnewstelegram dvizhvibe theflow fast_food_music rhymestv rapru rapmusic dailyrap newrapmusic rapnews hiphop4real raplive rapmusicvideo rapclips rhymes musicfirst lildrughill1'.split():
+              try:
+                  r=requests.get('https://t.me/s/'+channel,params={'q':'LILDRUGHILL'},timeout=8)
+                  items=BeautifulSoup(r.content,'html.parser').select('[data-post]')
+                  print('SOURCE',channel,r.status_code,len(items),sum('lildrughill' in x.get_text().lower() for x in items))
+                  for x in items:
+                      t=x.get_text(' ',strip=True).lower()
+                      date=x.select_one('time')['datetime'][:10]
+                      if 'lildrughill' in t and (re.search(r'\bhigh\b|reefer madness',t) or '2024-11-21'<=date<='2024-11-30'):
+                          print('MATCH',x['data-post'],date,'video',len(x.select('video[src]')),'duration',[v.text for v in x.select('.message_video_duration')], 'high' in t)
+              except Exception as e: print('SOURCE',channel,type(e).__name__)
+              time.sleep(.6)
           PY
