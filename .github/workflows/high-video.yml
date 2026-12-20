@@ -1,0 +1,63 @@
+name: SNDRoom high video
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/high-video.yml']
+permissions: {}
+jobs:
+  publish:
+    if: github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Fetch only the requested forward
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          python3 -m pip install -q Pillow
+          python3 - <<'PY'
+          import os,requests,sys
+          token=os.environ['BOT_TOKEN'].strip()
+          def call(method,**data):
+              try:
+                  r=requests.post('https://api.telegram.org/bot'+token+'/'+method,json=data,timeout=25).json()
+              except Exception: sys.exit('ERROR connection '+method)
+              if not r.get('ok'): sys.exit('ERROR '+method+' '+str(r.get('error_code')))
+              return r['result']
+          assert call('getMe')['username'].lower()=='sndroom_bot'
+          updates=call('getUpdates',limit=100,timeout=0)
+          for u in updates:
+              m=u.get('message',{})
+              o=m.get('forward_origin',{})
+              if o.get('chat',{}).get('username','').lower()=='shmoneytracks' and o.get('message_id')==1019:
+                  break
+          else: sys.exit('ERROR missing forward 1019')
+          original=m
+          for u in reversed(updates):
+              m=u.get('message',{})
+              if m.get('chat',{}).get('type')!='private' or m['chat']['id']!=original['chat']['id'] or m['message_id']<=original['message_id']: continue
+              v=m.get('video') or m.get('document') or {}
+              if not v.get('mime_type','').startswith('video/'): continue
+              print('SOURCE new size duration',v.get('file_size'),v.get('duration'))
+              if v.get('file_size',99999999)>20971520: continue
+              if abs(v.get('duration',119)-119)>3: continue
+              break
+          else: sys.exit('ERROR no smaller matching video')
+          print('SOURCE',v.get('mime_type'),v.get('duration'),v.get('file_size'),'high' in (v.get('file_name','')+m.get('caption','')).lower())
+          if not v.get('mime_type','').startswith('video/'): sys.exit('ERROR not video')
+          from PIL import Image,ImageOps
+          import io,hashlib
+          def thumb(media):
+              th=media.get('thumbnail')
+              if not th: sys.exit('ERROR thumbnail missing')
+              f=call('getFile',file_id=th['file_id'])
+              try:
+                  data=requests.get('https://api.telegram.org/file/bot'+token+'/'+f['file_path'],timeout=20).content
+                  im=Image.open(io.BytesIO(data)).convert('L').resize((32,18))
+                  return list(ImageOps.autocontrast(im).getdata())
+              except Exception: sys.exit('ERROR thumbnail read failed')
+          a=thumb(original['video'])
+          b=thumb(v)
+          print('MATCH thumb difference',sum(abs(i-j) for i,j in zip(a,b))/len(a), 'range',max(a)-min(a))
+          print('MATCH fingerprint',hashlib.sha256(v['file_unique_id'].encode()).hexdigest())
+          PY
