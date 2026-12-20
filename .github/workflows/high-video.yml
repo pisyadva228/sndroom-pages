@@ -16,13 +16,18 @@ jobs:
           from bs4 import BeautifulSoup
           import requests,re,time
           from concurrent.futures import ThreadPoolExecutor
-          for query in ['high','Reefer Madness','LILDRUGHILL']:
-              r=requests.get('https://t.me/s/shmoneytracks',params={'q':query},timeout=15)
+          lo,hi=0,None
+          for i in range(18):
+              r=requests.get('https://t.me/s/shmoneytracks',params={} if not hi else {'before':(lo+hi)//2},timeout=15)
               items=BeautifulSoup(r.content,'html.parser').select('.tgme_widget_message[data-post]')
-              print('SOURCE',query,r.status_code,len(items))
-              for x in items:
-                  t=' '.join(v.get_text(' ',strip=True) for v in x.select('.tgme_widget_message_text'))
-                  date=next((v['datetime'][:10] for v in x.select('time[datetime]')),'')
-                  if query=='high' or 'high' in x.get_text().lower() or x.select('video,.message_video_duration') or query=='Reefer Madness':
-                      print('MATCH',x['data-post'],date,len(x.select('video[src]')),[v.text for v in x.select('.message_video_duration')], ' '.join(t.split())[:85])
+              if not items: print('SOURCE empty',r.status_code,r.url,' '.join(BeautifulSoup(r.content,'html.parser').stripped_strings)[:130]);break
+              dates=[x.select_one('time[datetime]')['datetime'][:10] for x in items if x.select_one('time[datetime]')]
+              print('SOURCE',items[0]['data-post'],dates[0],dates[-1])
+              if dates[0]>'2026-03-04':hi=int(items[0]['data-post'].split('/')[-1])+1
+              elif dates[-1]<'2026-03-04':lo=int(items[-1]['data-post'].split('/')[-1])
+              else:break
+              if not hi or hi-lo<2:break
+              time.sleep(.6)
+          for x in items:
+              print('MATCH',x['data-post'],len(x.select('video[src]')),[v.text for v in x.select('.message_video_duration')], ' '.join(x.get_text(' ',strip=True).split())[:100])
           PY
