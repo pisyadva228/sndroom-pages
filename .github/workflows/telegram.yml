@@ -30,7 +30,7 @@ jobs:
               sys.exit("Check post length.")
           if os.environ["GITHUB_RUN_ATTEMPT"] != "1":
               sys.exit("Check the channel before sending a new post.")
-          payload = json.dumps({"chat_id": "@sndroom_updates", "text": text}).encode()
+          payload = json.dumps({"chat_id": "@sndroom_newz", "text": text}).encode()
           req = urllib.request.Request("https://api.telegram.org/bot" + token + "/sendMessage",
                                        data=payload, headers={"Content-Type": "application/json"})
           try:
@@ -40,5 +40,5 @@ jobs:
               sys.exit("Could not confirm delivery. Check channel and bot permissions.")
           if not result.get("ok"):
               sys.exit("Telegram did not accept the post.")
-          print("https://t.me/sndroom_updates/" + str(result["result"]["message_id"]))
+          print("https://t.me/sndroom_newz/" + str(result["result"]["message_id"]))
           PY
