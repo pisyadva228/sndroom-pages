@@ -26,7 +26,12 @@ jobs:
                   with urllib.request.urlopen(req,timeout=15) as r:
                       return json.load(r)["result"]
               except urllib.error.HTTPError as e:
-                  sys.exit(f"CHECK {method} HTTP {e.code}")
+                  try:
+                      desc = json.loads(e.read()).get("description","").lower()
+                  except Exception:
+                      desc = ""
+                  reason = next((s for s in ["chat not found","bot is not a member","bot was kicked","channel private","chat_id is empty","username invalid","not enough rights"] if s in desc),"unknown")
+                  sys.exit(f"CHECK {method} HTTP {e.code} {reason}")
               except Exception as e:
                   sys.exit(f"CHECK {method} {type(e).__name__}")
           me = check("getMe")
