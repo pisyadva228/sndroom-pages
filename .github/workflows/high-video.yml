@@ -16,18 +16,8 @@ jobs:
           from bs4 import BeautifulSoup
           import requests,re,time
           from concurrent.futures import ThreadPoolExecutor
-          lo,hi=0,None
-          for i in range(18):
-              r=requests.get('https://t.me/s/shmoneytracks',params={} if not hi else {'before':(lo+hi)//2},timeout=15)
-              items=BeautifulSoup(r.content,'html.parser').select('.tgme_widget_message[data-post]')
-              if not items: print('SOURCE empty',r.status_code,r.url,' '.join(BeautifulSoup(r.content,'html.parser').stripped_strings)[:130]);break
-              dates=[x.select_one('time[datetime]')['datetime'][:10] for x in items if x.select_one('time[datetime]')]
-              print('SOURCE',items[0]['data-post'],dates[0],dates[-1])
-              if dates[0]>'2026-03-04':hi=int(items[0]['data-post'].split('/')[-1])+1
-              elif dates[-1]<'2026-03-04':lo=int(items[-1]['data-post'].split('/')[-1])
-              else:break
-              if not hi or hi-lo<2:break
-              time.sleep(.6)
-          for x in items:
-              print('MATCH',x['data-post'],len(x.select('video[src]')),[v.text for v in x.select('.message_video_duration')], ' '.join(x.get_text(' ',strip=True).split())[:100])
+          r=requests.get('https://t.me/shmoneytracks/1019?embed=1&mode=tme',timeout=15)
+          soup=BeautifulSoup(r.content,'html.parser')
+          print('SOURCE',r.status_code,' '.join(soup.stripped_strings)[:350])
+          print('MATCH',len(soup.select('video[src]')),len(soup.select('video source[src]')),[(x.get('data-post'),x.get('data-video')) for x in soup.select('[data-post]')])
           PY
