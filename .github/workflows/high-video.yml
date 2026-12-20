@@ -17,7 +17,7 @@ jobs:
           import requests,re,time
           from concurrent.futures import ThreadPoolExecutor
           def lookup(channel):
-              dates=[];items=[];params={'q':'LILDRUGHILL'}
+              dates=[];items=[];params={'q': 'high' if channel in ['lildrughillarmy','armylildrughill','shmoneyarchive','shmoneyfam','jacquesfranko'] else 'LILDRUGHILL'}
               for i in range(5):
                   try:
                       r=requests.get('https://t.me/s/'+channel,params=params,timeout=10)
@@ -36,5 +36,5 @@ jobs:
                   except Exception as e: print('SOURCE',channel,type(e).__name__);break
               if i or items: print('SOURCE',channel,i,len(items),min(dates or ['-']))
           with ThreadPoolExecutor(3) as ex:
-              list(ex.map(lookup,'rapnewstelegram rhymestg rhymesmus trapfromrussia rapmusik_playlist qualityrapru qualraparchive qualityrap reprus pravomusic rapsminovosti rarerapp russkiy_rap hiphop_sng russian_underground_rap russiareP theflow_ru fastfoodmusic oldpurple snipilson lildrughill1'.split()))
+              list(ex.map(lookup,'lildrughillarmy armylildrughill shmoneyarchive shmoneyfam studio21ru jacquesfranko rapgems RussianRapCulture rugrape updatesmusicxd visagangbeatzofficial moneykushpage lildrughillmsk'.split()))
           PY
