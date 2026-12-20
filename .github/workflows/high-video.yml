@@ -15,16 +15,26 @@ jobs:
           python3 - <<'PY'
           from bs4 import BeautifulSoup
           import requests,re,time
-          for channel in 'rapnewstelegram dvizhvibe theflow fast_food_music rhymestv rapru rapmusic dailyrap newrapmusic rapnews hiphop4real raplive rapmusicvideo rapclips rhymes musicfirst lildrughill1'.split():
-              try:
-                  r=requests.get('https://t.me/s/'+channel,params={'q':'LILDRUGHILL'},timeout=8)
-                  items=BeautifulSoup(r.content,'html.parser').select('[data-post]')
-                  print('SOURCE',channel,r.status_code,len(items),sum('lildrughill' in x.get_text().lower() for x in items))
-                  for x in items:
-                      t=x.get_text(' ',strip=True).lower()
-                      date=x.select_one('time')['datetime'][:10]
-                      if 'lildrughill' in t and (re.search(r'\bhigh\b|reefer madness',t) or '2024-11-21'<=date<='2024-11-30'):
-                          print('MATCH',x['data-post'],date,'video',len(x.select('video[src]')),'duration',[v.text for v in x.select('.message_video_duration')], 'high' in t)
-              except Exception as e: print('SOURCE',channel,type(e).__name__)
-              time.sleep(.6)
+          from concurrent.futures import ThreadPoolExecutor
+          def lookup(channel):
+              dates=[];items=[];params={'q':'LILDRUGHILL'}
+              for i in range(5):
+                  try:
+                      r=requests.get('https://t.me/s/'+channel,params=params,timeout=10)
+                      items=BeautifulSoup(r.content,'html.parser').select('.tgme_widget_message[data-post]')
+                      if not items: break
+                      dates=[]
+                      for x in items:
+                          t=x.get_text(' ',strip=True).lower()
+                          date=next((v['datetime'][:10] for v in x.select('time[datetime]')),'')
+                          if date: dates.append(date)
+                          if re.search(r'\bhigh\b|reefer madness',t) or '2024-11-21'<=date<='2024-11-30':
+                              print('MATCH',x['data-post'],date,'video',len(x.select('video[src]')),'duration',[v.text for v in x.select('.message_video_duration')], 'high' in t,'youtube' in t)
+                      if not dates or min(dates)<'2024-11-20' or len(items)<10: break
+                      params['before']=items[0]['data-post'].split('/')[-1]
+                      time.sleep(1)
+                  except Exception as e: print('SOURCE',channel,type(e).__name__);break
+              if i or items: print('SOURCE',channel,i,len(items),min(dates or ['-']))
+          with ThreadPoolExecutor(3) as ex:
+              list(ex.map(lookup,'rapnewstelegram rhymestg rhymesmus trapfromrussia rapmusik_playlist qualityrapru qualraparchive qualityrap reprus pravomusic rapsminovosti rarerapp russkiy_rap hiphop_sng russian_underground_rap russiareP theflow_ru fastfoodmusic oldpurple snipilson lildrughill1'.split()))
           PY
