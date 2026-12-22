@@ -70,6 +70,21 @@
     });
     refresh();
     return roles => {
+      if (form === forms.profile) {
+        const owner = activeUser?.id === '60fffab8-cffd-4918-ac6c-5cb4a57664c5';
+        const developer = boxes.find(box => box.value === 'developer');
+        if (owner && !developer) {
+          const label = boxes[0].closest('label').cloneNode(true);
+          const input = label.querySelector('input');
+          input.value = 'developer';
+          label.querySelector('span').textContent = 'Разработчик';
+          picker.querySelector('.role-options').append(label);
+          boxes.push(input);
+        } else if (!owner && developer) {
+          developer.closest('label').remove();
+          boxes.splice(boxes.indexOf(developer), 1);
+        }
+      }
       for (const box of boxes) box.checked = roles.includes(box.value);
       refresh();
     };
