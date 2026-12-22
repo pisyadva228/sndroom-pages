@@ -249,9 +249,42 @@ window.addEventListener('beforeunload',event=>{
   if(dirty){event.preventDefault();event.returnValue=true}
 });
 form.oninput=()=>{dirty=true;$('#formError').textContent=''};
+const market=window.supabase.createClient(window.SNDROOM_AUTH.url,window.SNDROOM_AUTH.key);
+async function publicBeats(){
+  const {data,error}=await market.from('listings')
+    .select('id,seller_id,title,price,genre,description').eq('published',true)
+    .order('created_at',{ascending:false}).limit(150);
+  if(error)throw error;
+  return data.map(row=>({...row,remote:true,sellerId:row.seller_id,
+    src:market.storage.from('beat-previews').getPublicUrl(row.seller_id+'/'+row.id).data.publicUrl}));
+}
+async function publishBeat(fields,preview,delivery){
+  const {data,error}=await market.auth.getUser();
+  if(error||!data.user)throw Error('Для публикации войди в аккаунт SNDRoom.');
+  const id=fields.id, path=data.user.id+'/'+id;
+  const draft=await market.from('listings').insert(fields);
+  if(draft.error)throw Error('Не удалось создать черновик. Проверь подключение.');
+  const uploaded=[];
+  try{
+    for(const [bucket,file] of [['beat-originals',delivery],['beat-previews',preview]]){
+      const storage=market.storage.from(bucket);
+      const result=await storage.upload(path,file,{contentType:/\.zip$/i.test(file.name)?'application/zip':file.type});
+      if(result.error)throw Error('Ошибка загрузки. Проверь формат, размер файла и подключение.');
+      uploaded.push(storage);
+    }
+  }catch(err){
+    await Promise.allSettled(uploaded.map(storage=>storage.remove([path])));
+    await market.from('listings').delete().eq('id',id);
+    throw err;
+  }
+  const done=await market.from('listings').update({published:true}).eq('id',id).select('id').single();
+  if(done.error)throw Error('Публикация не подтверждена. Обнови каталог перед повторной попыткой.');
+}
 async function loadListings(){
+  let shared=[];
+  try{shared=await publicBeats()}catch{noticeText='Общий каталог временно недоступен. Показаны локальные биты.'}
   const local=(await all('listings')).filter(s=>s.id!=='sample-beat').sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
-  listings=[...local.map(s=>({...s,getFile:()=>one('files',s.previewId)})),...music.songs];
+  listings=[...shared,...local.map(s=>({...s,getFile:()=>one('files',s.previewId)})),...music.songs];
 }
 form.onsubmit=async event=>{
   event.preventDefault();
@@ -269,10 +302,19 @@ form.onsubmit=async event=>{
   if(!Number.isInteger(price)||price<1||price>1000000)return invalid('price','Укажи целую цену от 1 до 1 000 000 ₽.');
   if(!preview.size||!preview.type.startsWith('audio/')||preview.size>20*1024*1024)return invalid('preview','Выбери аудиофайл до 20 МБ.');
   if(!delivery.size||delivery.size>80*1024*1024||(!delivery.type.startsWith('audio/')&&!/\.zip$/i.test(delivery.name)))return invalid('delivery','Выбери аудио или ZIP до 80 МБ.');
+  const shared=data.has('publish');
+  if(shared&&delivery.size>50*1024*1024)return invalid('delivery','Для публикации выбери файл до 50 МБ.');
   const id=crypto.randomUUID();
   const btn=form.querySelector('button');
   btn.disabled=true;btn.textContent='Сохранение…';
   try{
+    if(shared){
+      try{await publishBeat({id,title,price,genre:data.get('genre'),description:data.get('description').trim()},preview,delivery)}
+      catch(err){error.textContent=err.message;return}
+      dirty=false;form.reset();
+      noticeText='Бит опубликован. Покупки пока отключены.';
+      await loadListings();go('catalog');return;
+    }
     const tx=db.transaction(['listings','files'],'readwrite');
     for(const [suffix,blob] of [['preview',preview],['delivery',delivery]]){
       tx.objectStore('files').put({id:id+'-'+suffix,name:blob.name,blob});
@@ -285,7 +327,7 @@ form.onsubmit=async event=>{
     noticeText='«'+title+'» добавлен в каталог. Для тестовой покупки выбери профиль покупателя.';
     go('catalog');
   }catch{error.textContent='Не удалось сохранить файлы. Проверь доступное место в браузере.'}
-  finally{btn.disabled=false;btn.textContent='Добавить в тестовый каталог'}
+  finally{btn.disabled=false;btn.textContent='Сохранить бит'}
 };
 (async()=>{
   try{
