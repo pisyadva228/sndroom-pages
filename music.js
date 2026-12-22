@@ -132,7 +132,7 @@ const music = (() => {
       el.querySelector('img').src='assets/'+(item.key||'beats')+'.webp';
       el.querySelector('h3').textContent=item.title;
       const byline=el.querySelector('.name span');
-      byline.textContent=builtIn?'SNDRoom':'Твой бит';
+      byline.textContent=builtIn?'SNDRoom':item.remote?'Общий каталог':'Твой бит';
       const style=document.createElement('i');
       style.textContent=' · '+item.genre;
       byline.append(style);
@@ -158,7 +158,7 @@ const music = (() => {
         price.setAttribute('aria-label','Открыть в каталоге — '+item.title);
       }else if(options.bought.has(item.id)){
         price.href='#purchases';price.textContent='Куплено';
-      }else if(options.seller){
+      }else if(options.seller||item.remote){
         const label=document.createElement('span');
         label.textContent=price.textContent;
         label.className='seller-price';

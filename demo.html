@@ -12,7 +12,7 @@
   <link rel="preload" href="assets/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css?v=14">
   <script defer src="menu.js?v=13"></script>
-  <script defer src="music.js?v=12"></script><script defer src="demo.js?v=10"></script>
+  <script defer src="vendor/supabase-2.120.1.js"></script><script defer src="auth-config.js?v=2"></script><script defer src="music.js?v=13"></script><script defer src="demo.js?v=11"></script>
 </head>
 <body class="demo">
   <a class="skip-link" href="#main">К содержанию</a>
@@ -49,7 +49,7 @@
   <main id="main"><div class="wrap market">
   <div class="title-line"><div><p class="kicker">Тестовый режим</p><h1>Каталог битов</h1></div>
   <div class="switch" role="group" aria-label="Тестовый профиль"><button data-role="buyer">Покупатель</button><button data-role="seller">Продавец</button></div></div>
-  <p>Покупки без списаний. Объявления и файлы сохраняются только в этом браузере.</p>
+  <p>Тестовые покупки доступны только для демо и локальных битов. У опубликованных битов доступно только превью.</p>
   <nav class="tabs" aria-label="Маркетплейс"><a href="demo.html#catalog" data-tab="catalog"><span>Каталог битов</span><span class="short">Каталог</span></a><a href="demo.html#favorites" data-tab="favorites"><span>Избранное</span><span class="short">Избранное</span></a><a href="demo.html#create" data-tab="create"><span>Создать объявление</span><span class="short">Добавить бит</span></a><a href="demo.html#purchases" data-tab="purchases"><span>Мои покупки</span><span class="short">Покупки</span></a><a href="demo.html#sales" data-tab="sales"><span>Мои продажи</span><span class="short">Продажи</span></a></nav>
   <p id="demoNotice" role="status" aria-live="polite"></p>
   <section id="browse" aria-label="Поиск и треки"><form class="search" role="search" id="lookup" action="demo.html" autocomplete="off">
@@ -73,7 +73,7 @@
         <label>Описание<textarea name="description" rows="4" maxlength="500" placeholder="Расскажи о настроении и звучании…"></textarea></label>
         <label>Аудиопревью<input name="preview" type="file" accept="audio/*" required /><small>Аудио до 20 МБ</small></label>
         <label>Файл для покупателя<input name="delivery" type="file" accept="audio/*,.zip,.wav,.mp3" required /><small>Аудио или ZIP до 80 МБ</small></label>
-        <button class="btn primary" type="submit">Добавить в тестовый каталог</button>
+        <label><input type="checkbox" name="publish"> Опубликовать в общем каталоге</label><small>Без галочки бит сохранится в этом браузере. Для публикации нужен <a href="account.html" target="_blank" rel="noopener">вход</a>. Превью будет доступно всем, оригинал до 50 МБ останется закрытым.</small><button class="btn primary" type="submit">Сохранить бит</button>
       <p id="formError" role="alert"></p></form>
 </section>
   <section id="orders" hidden aria-label="Заказы"></section>
