@@ -34,6 +34,9 @@
   });
   let activeUser = null;
   let recovery = false;
+  const invitation = new URLSearchParams(location.hash.slice(1)).get('invite');
+  let accepting = false;
+  if (invitation) history.replaceState(null, '', authSite.href);
   let signedOutMessage = '';
   let initialized = false;
   let revision = 0;
@@ -243,6 +246,33 @@
     if (session && !recovery && activeUser?.id === session.user.id && !profile.hidden) return;
     const ticket = ++revision;
     initialized = true;
+    if (invitation && !accepting && !session) {
+      guest.hidden = profile.hidden = forms.reset.hidden = true;
+      title.textContent = 'Приглашение в SNDRoom';
+      lead.textContent = 'Подтверди приглашение, чтобы задать свой пароль.';
+      if (document.getElementById('acceptInvite')) return;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn primary';
+      button.id = 'acceptInvite';
+      button.textContent = 'Принять приглашение';
+      lead.after(button);
+      button.onclick = async () => {
+        button.disabled = true;
+        accepting = recovery = true;
+        try {
+          const {data,error} = await client.auth.verifyOtp({token_hash:invitation,type:'invite'});
+          if (error || !data.session) throw error || Error();
+          button.remove();
+          await renderSession(data.session);
+        } catch {
+          recovery = accepting = false;
+          button.disabled = false;
+          showMessage('Не удалось принять приглашение. Проверь подключение или запроси новую ссылку.',true);
+        }
+      };
+      return;
+    }
     if (!session) {
       showGuest();
       showMessage(signedOutMessage);
@@ -255,7 +285,7 @@
       activeUser = session.user;
       guest.hidden = true;
       profile.hidden = true;
-      title.textContent = 'Восстановление пароля';
+      title.textContent = accepting ? 'Создай пароль' : 'Восстановление пароля';
       lead.textContent = 'Придумай новый пароль для своего аккаунта.';
       forms.reset.hidden = false;
       showMessage('');
