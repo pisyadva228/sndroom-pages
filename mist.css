@@ -1,0 +1,36 @@
+/* Two translucent wisps behind the account and plan surfaces. */
+body:is(.account,.subscription) {isolation:isolate}
+body:is(.account,.subscription)::before,
+body:is(.account,.subscription)::after {
+  content:"";
+  position:fixed;
+  pointer-events:none;
+  z-index:-1;
+  width:clamp(580px,78vw,1440px);
+  height:112vh;
+  height:112lvh;
+  top:-5vh;
+  background:url("assets/mist.webp") center / 100% 100% no-repeat;
+  mix-blend-mode:screen;
+  opacity:.145;
+}
+body:is(.account,.subscription)::before {left:-19vw}
+body:is(.account,.subscription)::after {right:-22vw;transform:scale(-1,-1);opacity:.11}
+@media (max-width:640px) {
+  body:is(.account,.subscription)::before {left:-213px}
+  body:is(.account,.subscription)::after {right:-235px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  body:is(.account,.subscription)::before {animation:mist-left 24s ease-in-out infinite alternate}
+  body:is(.account,.subscription)::after {animation:mist-right 31s -12s ease-in-out infinite alternate}
+  @keyframes mist-left {
+    from {transform:translate(-3%,7%) rotate(-7deg);opacity:.11}
+    55% {transform:translate(5%,-3%) rotate(5deg) scale(1.09);opacity:.165}
+    to {transform:translate(0,-11%) rotate(12deg) scale(1.18);opacity:.105}
+  }
+  @keyframes mist-right {
+    from {transform:translate(4%,9%) rotate(8deg) scale(-1,-1);opacity:.14}
+    48% {transform:translate(-5%,0) rotate(-6deg) scale(-1.12,-1.06);opacity:.09}
+    to {transform:translate(2%,-12%) rotate(-13deg) scale(-1.17,-1.16);opacity:.155}
+  }
+}
