@@ -12,7 +12,11 @@
   <link rel="preload" href="assets/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css?v=14">
   <script defer src="menu.js?v=14"></script>
-  <script defer src="music.js?v=14"></script>
+  <link rel="stylesheet" href="community.css?v=2">
+  <script defer src="vendor/supabase-2.120.1.js"></script>
+  <script defer src="auth-config.js?v=2"></script>
+  <script defer src="community.js?v=1"></script>
+  <script defer src="music.js?v=15"></script>
 </head>
 <body class="index">
   <a class="skip-link" href="#main">К содержанию</a>
@@ -57,7 +61,12 @@
 </form>
   <nav class="quick" aria-label="Популярные категории"><a href="beats.html">Биты</a><a href="sound-kits.html">Саунд-киты</a><a href="mix-master.html">Сведение</a><a href="covers.html">Обложки</a></nav>
   </div></div></section>
-<section class="wrap selection" id="selection"><div class="shelf-head"><h2>Демобиты</h2><a href="demo.html#catalog" aria-label="Все биты">⟶</a></div><div id="tracks"></div><template id="row"><article class="track">
+<section class="wrap selection" id="selection">
+  <div class="shelf-head"><h2>Новые биты</h2><a href="demo.html#catalog">Каталог</a></div>
+  <p class="note" role="status" id="feedStatus">Загрузка битов…</p>
+  <div id="tracks"></div>
+  </section>
+  <section class="wrap selection" id="demoShelf"><div class="shelf-head"><h2>Демобиты</h2><a href="demo.html?source=demo#catalog" aria-label="Все демобиты">⟶</a></div><div id="demoTracks"></div><template id="row"><article class="track">
   <div class="cover"><img width="58" height="58" alt="" loading="lazy"><button class="play-btn round" aria-label="Слушать"><svg class="icon play" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4Q6 2 8 3L21 11Q22.5 12 21 13L8 21Q6 22 6 20Z"/></svg><svg class="icon pause" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg></button></div>
   <div class="name"><h3></h3><span></span></div>
   <span class="genre"></span><span class="tempo"></span>

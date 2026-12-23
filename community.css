@@ -32,3 +32,11 @@
   #listingForm{grid-template-columns:minmax(0,1fr)}
   .track .metadata{font-size:.8rem;margin-top:0}
 }
+
+#feedStatus:empty{display:none}
+.index #selection .track .name span{display:block;white-space:normal}
+.index #selection .track .metadata{display:none}
+.index #demoTracks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
+@media(max-width:740px){
+ .index #demoTracks{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:46%;overflow-x:auto;scroll-snap-type:x mandatory}
+}

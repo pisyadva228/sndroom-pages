@@ -55,7 +55,7 @@ const music = (() => {
     update();
   }
   async function start(item,seek){
-    if(mini && songs[selected]!==item){selected=songs.indexOf(item);showMini()}
+    if(mini && item.key && songs[selected]!==item){selected=songs.indexOf(item);showMini()}
     if(item===active && audio.src && !audio.error) {
       if(seek!==undefined && isFinite(audio.duration))audio.currentTime=seek*audio.duration;
       if(seek===undefined&&!audio.paused){audio.pause();return}
@@ -122,9 +122,9 @@ const music = (() => {
   }
 
   function list(items,options={}){
-    const target=document.getElementById('tracks');
+    const target=options.target || document.getElementById('tracks');
     for(const node of target.children)controls.delete(node);
-    if(active && !items.includes(active))stop();
+    if(active && !items.includes(active) && !document.getElementById('demoShelf'))stop();
     target.replaceChildren();
     for(const item of items){
       const el=document.querySelector('#row').content.firstElementChild.cloneNode(true);
@@ -190,7 +190,26 @@ const music = (() => {
   if(document.querySelector('#selection')){
     const order=['pulse','orbit','drive','ruby'];
     const shelf=mini ? [...songs].sort((a,b)=>order.indexOf(a.key)-order.indexOf(b.key)) : songs;
-    list(shelf);
+    list(shelf,{target:document.getElementById('demoTracks')});
+    const status=document.getElementById('feedStatus');
+    async function refreshFeed(){
+      status.textContent='Загрузка битов…';
+      try {
+        const client=window.supabase.createClient(window.SNDROOM_AUTH.url,window.SNDROOM_AUTH.key);
+        const people=await community.authors(client).catch(()=>[]);
+        const items=(await community.beats(client,people)).slice(0,mini?4:12);
+        list(items);
+        status.textContent=items.length?'':'Пока нет опубликованных работ.';
+        community.covers(client,items);
+      } catch {
+        const retry=document.createElement('button');
+        retry.className='btn light';
+        retry.textContent='Повторить';
+        retry.onclick=refreshFeed;
+        status.replaceChildren('Не удалось загрузить биты. ',retry);
+      }
+    }
+    refreshFeed();
   }
   return {songs, list, saved, stop, money};
 })();
