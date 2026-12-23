@@ -351,7 +351,7 @@ form.onsubmit=async event=>{
     form.elements[name].setAttribute('aria-describedby','formError');
   }
   if(!title)return invalid('title','Введи название бита.');
-  if(!Number.isInteger(price)||price<1||price>1000000)return invalid('price','Укажи целую цену от 1 до 1 000 000 ₽.');
+  if(!Number.isInteger(price)||price<1||price>100000)return invalid('price','Укажи целую цену от 1 до 100 000 ₽.');
   if(!preview)return invalid('delivery','Выбери и подтверди фрагмент для превью.');
   if(!delivery.size||delivery.size>80*1024*1024||!mime(delivery))return invalid('delivery','Выбери аудио или ZIP до 80 МБ.');
   const shared=data.has('publish');

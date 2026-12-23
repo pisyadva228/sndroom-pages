@@ -13,3 +13,12 @@
 .clip-summary{grid-column:1/-1;display:grid;gap:10px}
 #zipSource[hidden],#editClip[hidden],#clipBody[hidden]{display:none}
 @media(max-width:520px){#clipDialog .actions button{flex:1;padding-inline:12px}}
+.price-entry{min-width:0}
+.price-entry>div,.price-scale{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.price-entry>div{margin-top:8px}
+#listingForm .price-entry button{flex:0 0 56px;min-height:46px;color:var(--ink);background:#ffffff0d;border:1px solid var(--line);border-radius:6px;cursor:pointer;touch-action:manipulation}
+#listingForm .price-entry button:hover{background:#ffffff19}
+#listingForm .price-entry button:disabled{opacity:.4;cursor:default}
+#beatPrice{min-width:0;text-align:center;padding-inline:4px;appearance:textfield}
+#beatPrice::-webkit-inner-spin-button,#beatPrice::-webkit-outer-spin-button{appearance:none}
+#listingForm #priceRange{touch-action:pan-y}

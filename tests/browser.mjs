@@ -118,10 +118,18 @@ try{
  await a.fill('[name=title]','Skyline');
  await a.fill('[name=price]','0');
  assert(!await a.locator('[name=price]').evaluate(el=>el.checkValidity()));
- await a.fill('[name=price]','1000001');assert(!await a.locator('[name=price]').evaluate(el=>el.checkValidity()));
+ await a.fill('[name=price]','100001');assert(!await a.locator('[name=price]').evaluate(el=>el.checkValidity()));
  await a.fill('[name=price]','1400');
- assert.equal(await a.inputValue('#priceRange'),'1400');
- await a.press('#priceRange','End');assert.equal(await a.inputValue('[name=price]'),'1000000');
+ assert.equal(await a.inputValue('#priceRange'),'14');
+ await a.press('#priceRange','ArrowRight');assert.equal(await a.inputValue('[name=price]'),'1500');
+ await a.fill('#beatPrice','1555');await a.click('[data-adjust="100"]');assert.equal(await a.inputValue('#beatPrice'),'1655');
+ await a.click('[data-adjust="-100"]');assert.equal(await a.inputValue('#beatPrice'),'1555');
+ for(const [from,to] of [[10000,10500],[30000,31000]]){
+   await a.fill('#beatPrice',String(from));await a.press('#priceRange','ArrowRight');
+   assert.equal(await a.inputValue('#beatPrice'),String(to));
+ }
+ await a.press('#priceRange','End');assert.equal(await a.inputValue('[name=price]'),'100000');
+ assert(await a.isDisabled('[data-adjust="100"]'));
  await a.press('#priceRange','Home');assert.equal(await a.inputValue('[name=price]'),'1');
  await a.fill('[name=price]','1400');
  await a.selectOption('[name=genre]','Трэп');
@@ -191,6 +199,12 @@ try{
  assert.equal(await b.locator('h1').innerText(),'Alias');
  await responsive(b);
  await b.goto(base+'demo.html#create');await b.waitForSelector('[name=bpm]');await responsive(b);
+ const track=await b.locator('#priceRange').boundingBox();
+ await b.mouse.move(track.x+12,track.y+track.height/2);await b.mouse.down();
+ await b.mouse.move(track.x+track.width/4,track.y+track.height/2,{steps:10});await b.mouse.up();
+ const dragged=Number(await b.inputValue('#beatPrice'));
+ assert(dragged>=4000 && dragged<=6000 && dragged%100===0);
+ await b.click('[data-adjust="100"]');assert.equal(Number(await b.inputValue('#beatPrice')),dragged+100);
  await b.setInputFiles('[name=delivery]',sample(31));await b.waitForSelector('#clipConfirm:enabled');await responsive(b);
  assert(await b.locator('#clipDialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
  await b.click('#clipCancel');

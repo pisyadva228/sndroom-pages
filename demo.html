@@ -12,9 +12,9 @@
   <link rel="preload" href="assets/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css?v=14">
   <script defer src="menu.js?v=14"></script>
-  <script defer src="vendor/supabase-2.120.1.js"></script><script defer src="auth-config.js?v=2"></script><script defer src="community.js?v=1"></script><script defer src="music.js?v=14"></script><script defer src="clip.js?v=1"></script><script defer src="demo.js?v=13"></script>
+  <script defer src="vendor/supabase-2.120.1.js"></script><script defer src="auth-config.js?v=2"></script><script defer src="community.js?v=1"></script><script defer src="music.js?v=14"></script><script defer src="clip.js?v=2"></script><script defer src="demo.js?v=14"></script>
   <link rel="stylesheet" href="community.css?v=1">
-  <link rel="stylesheet" href="clip.css?v=1">
+  <link rel="stylesheet" href="clip.css?v=2">
 </head>
 <body class="demo">
   <a class="skip-link" href="#main">К содержанию</a>
@@ -74,8 +74,15 @@
   <section id="new" hidden aria-label="Данные объявления"><form id="listingForm" autocomplete="off" class="demo-form">
         <label>Тип публикации<select name="kind"><option value="beat">Бит</option><option value="kit" disabled>Саунд-кит · пока недоступно</option></select></label>
         <label>Название бита<input name="title" required maxlength="70" placeholder="Например, Ночной город…" /></label>
-        <label>Цена, ₽<input name="price" type="number" inputmode="numeric" required min="1" max="1000000" step="1" value="1500" /></label>
-        <label>Цена ползунком<input id="priceRange" type="range" min="1" max="1000000" step="1" value="1500"><small>1 – 1 000 000 ₽</small></label>
+        <div class="price-entry">
+          <label for="beatPrice">Цена, ₽</label>
+          <div>
+            <button type="button" data-adjust="-100" aria-label="Уменьшить на 100 рублей">−100</button>
+            <input id="beatPrice" name="price" type="number" inputmode="numeric" required min="1" max="100000" step="1" value="1500" />
+            <button type="button" data-adjust="100" aria-label="Увеличить на 100 рублей">+100</button>
+          </div>
+        </div>
+        <label>Выбрать цену<input id="priceRange" type="range" min="0" max="210" step="1" value="15"><small class="price-scale"><span>1 ₽</span><span>10 000</span><span>100 000 ₽</span></small></label>
         <label>Жанр<select name="genre" required><option value="">Выбери жанр</option><option>Хип-хоп</option><option>Трэп</option><option>R&amp;B</option><option>Поп</option><option>Электроника</option><option>Другое</option></select></label>
         <label>Поджанр<input name="subgenre" maxlength="50" placeholder="Например, дрилл"></label>
         <label>Темп, BPM<input type="number" name="bpm" min="20" max="400" step="1" required placeholder="140"></label>
