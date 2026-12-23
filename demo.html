@@ -4,15 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#000000">
-  <title>Каталог битов — SNDRoom</title>
+  <title>Каталог — SNDRoom</title>
   <meta name="description" content="Слушай биты, собирай избранное и проверяй покупки на SNDRoom.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="site.webmanifest">
   <link rel="preload" href="assets/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css?v=14">
-  <script defer src="menu.js?v=13"></script>
-  <script defer src="vendor/supabase-2.120.1.js"></script><script defer src="auth-config.js?v=2"></script><script defer src="music.js?v=13"></script><script defer src="demo.js?v=11"></script>
+  <script defer src="menu.js?v=14"></script>
+  <script defer src="vendor/supabase-2.120.1.js"></script><script defer src="auth-config.js?v=2"></script><script defer src="community.js?v=1"></script><script defer src="music.js?v=14"></script><script defer src="demo.js?v=12"></script>
+  <link rel="stylesheet" href="community.css?v=1">
 </head>
 <body class="demo">
   <a class="skip-link" href="#main">К содержанию</a>
@@ -24,7 +25,7 @@
 <a href="mix-master.html">Сведение и мастеринг</a>
 <a href="covers.html">Обложки</a>
 <a href="visualizers.html">Визуалайзеры и сниппеты</a>
-<a href="custom-beats.html">Биты на заказ</a></div></details><a href="demo.html#catalog">Каталог битов</a><a href="./#process">Как это работает</a><a href="subscription.html">Подписка</a></nav>
+<a href="custom-beats.html">Биты на заказ</a></div></details><a href="demo.html#catalog">Каталог</a><a href="./#process">Как это работает</a><a href="subscription.html">Подписка</a></nav>
   <div class="tools"><a class="round fave" href="demo.html#favorites" aria-label="Избранное"><svg class="icon heart" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 5.9a5.3 5.3 0 0 0-7.5 0L12 7l-1-1.1A5.31 5.31 0 0 0 3.5 13.4L12 21l8.5-7.6a5.3 5.3 0 0 0 0-7.5Z"/></svg></a>
   <a class="btn light create" href="demo.html#create" aria-label="Создать объявление"><svg class="icon plus" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg><span>Создать объявление</span></a>
   <a class="round account-link-nav" href="account.html" aria-label="Аккаунт SNDRoom"><svg class="icon account" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></svg></a>
@@ -34,7 +35,7 @@
   <div class="drawer-head"><a class="brand" href="./" aria-label="SNDRoom — главная"><span class="mark" aria-hidden="true"><svg viewBox="16 30 224 196" fill="currentColor"><g><path d="M120 112C93 65 58 42 21 41C27 91 51 123 108 143L122 126Z"/><path d="M111 148C79 157 57 178 53 214C87 210 115 189 124 157Z"/></g><g><path d="M136 112C163 65 198 42 235 41C229 91 205 123 148 143L134 126Z"/><path d="M145 148C177 157 199 178 203 214C169 210 141 189 132 157Z"/></g><path d="M128 93C136 110 139 133 137 154C135 174 132 193 128 205C124 193 121 174 119 154C117 133 120 110 128 93Z"/><path d="M124 101C120 79 110 65 96 58M132 101C136 79 146 65 160 58" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></svg></span><img width="142" height="30" src="assets/sndroom-wordmark-dark.svg" alt="SNDRoom" translate="no"></a><button class="round" id="drawerClose" aria-label="Закрыть меню"><svg class="icon close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
   <nav aria-label="Все разделы">
   <a class="btn primary" href="demo.html#create"><svg class="icon plus" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg> Создать объявление</a>
-  <div><a href="./">Главная</a><a href="demo.html#catalog">Каталог битов</a><a href="./#process">Как это работает</a><a href="subscription.html">Подписка</a><a href="coming-soon.html#jobs">Биржа заказов</a><a href="coming-soon.html#artists">Исполнители</a></div>
+  <div><a href="./">Главная</a><a href="demo.html#catalog">Каталог</a><a href="./#process">Как это работает</a><a href="subscription.html">Подписка</a><a href="coming-soon.html#jobs">Биржа заказов</a><a href="demo.html?artists=1#catalog">Исполнители</a></div>
   <div><h2>Категории</h2><a href="beats.html">Биты</a>
 <a href="sound-kits.html">Саунд-киты</a>
 <a href="vocals-features.html">Вокал и фиты</a>
@@ -47,13 +48,16 @@
   </nav>
 </dialog>
   <main id="main"><div class="wrap market">
-  <div class="title-line"><div><p class="kicker">Тестовый режим</p><h1>Каталог битов</h1></div>
+  <div class="title-line"><div><p class="kicker">Тестовый режим</p><h1>Каталог</h1></div>
   <div class="switch" role="group" aria-label="Тестовый профиль"><button data-role="buyer">Покупатель</button><button data-role="seller">Продавец</button></div></div>
   <p>Тестовые покупки доступны только для демо и локальных битов. У опубликованных битов доступно только превью.</p>
-  <nav class="tabs" aria-label="Маркетплейс"><a href="demo.html#catalog" data-tab="catalog"><span>Каталог битов</span><span class="short">Каталог</span></a><a href="demo.html#favorites" data-tab="favorites"><span>Избранное</span><span class="short">Избранное</span></a><a href="demo.html#create" data-tab="create"><span>Создать объявление</span><span class="short">Добавить бит</span></a><a href="demo.html#purchases" data-tab="purchases"><span>Мои покупки</span><span class="short">Покупки</span></a><a href="demo.html#sales" data-tab="sales"><span>Мои продажи</span><span class="short">Продажи</span></a></nav>
+  <nav class="tabs" aria-label="Маркетплейс"><a href="demo.html#catalog" data-tab="catalog"><span>Каталог</span><span class="short">Каталог</span></a><a href="demo.html#favorites" data-tab="favorites"><span>Избранное</span><span class="short">Избранное</span></a><a href="demo.html#create" data-tab="create"><span>Создать объявление</span><span class="short">Добавить бит</span></a><a href="demo.html#purchases" data-tab="purchases"><span>Мои покупки</span><span class="short">Покупки</span></a><a href="demo.html#sales" data-tab="sales"><span>Мои продажи</span><span class="short">Продажи</span></a></nav>
   <p id="demoNotice" role="status" aria-live="polite"></p>
-  <section id="browse" aria-label="Поиск и треки"><form class="search" role="search" id="lookup" action="demo.html" autocomplete="off">
-  <svg class="icon search" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><input type="search" name="q" aria-label="Поиск битов и услуг" placeholder="Бит, жанр или услуга…" maxlength="80">
+  <section id="browse" aria-label="Поиск и треки">
+<div id="sources" role="group" aria-label="Источник работ">
+<button data-source="cloud">Общий каталог</button><button data-source="local">На устройстве</button><button data-source="demo">Демобиты</button>
+</div><p id="sourceNote"></p><form class="search" role="search" id="lookup" action="demo.html" autocomplete="off">
+  <svg class="icon search" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><input type="search" name="q" aria-label="Поиск битов и авторов" placeholder="Бит, автор, роль, тег, жанр, BPM, тональность…" maxlength="80">
   <button class="btn primary">Найти</button>
 </form>
 <div id="results" class="results" aria-live="polite"></div>
@@ -67,13 +71,22 @@
   <a class="price btn light"></a>
 </article></template></section>
   <section id="new" hidden aria-label="Данные объявления"><form id="listingForm" autocomplete="off" class="demo-form">
+        <label>Тип публикации<select name="kind"><option value="beat">Бит</option><option value="kit" disabled>Саунд-кит · пока недоступно</option></select></label>
         <label>Название бита<input name="title" required maxlength="70" placeholder="Например, Ночной город…" /></label>
         <label>Цена, ₽<input name="price" type="number" inputmode="numeric" required min="1" max="1000000" step="1" placeholder="1500…" /></label>
         <label>Жанр<select name="genre" required><option value="">Выбери жанр</option><option>Хип-хоп</option><option>Трэп</option><option>R&amp;B</option><option>Поп</option><option>Электроника</option><option>Другое</option></select></label>
+        <label>Поджанр<input name="subgenre" maxlength="50" placeholder="Например, дрилл"></label>
+        <label>Темп, BPM<input type="number" name="bpm" min="20" max="400" step="1" required placeholder="140"></label>
+        <label>Тональность<select name="musical_key" required><option value="">Выбери тональность</option><option>C maj</option><option>C min</option><option>C# maj</option><option>C# min</option><option>Db maj</option><option>Db min</option><option>D maj</option><option>D min</option><option>D# maj</option><option>D# min</option><option>Eb maj</option><option>Eb min</option><option>E maj</option><option>E min</option><option>F maj</option><option>F min</option><option>F# maj</option><option>F# min</option><option>Gb maj</option><option>Gb min</option><option>G maj</option><option>G min</option><option>G# maj</option><option>G# min</option><option>Ab maj</option><option>Ab min</option><option>A maj</option><option>A min</option><option>A# maj</option><option>A# min</option><option>Bb maj</option><option>Bb min</option><option>B maj</option><option>B min</option></select></label>
+        <label>Теги<input name="tags" maxlength="160" placeholder="Мрачный, ночной, 808"></label>
+        <label>Соавторы<input name="credits" maxlength="160" placeholder="@ник, @ник"><small>Со слов автора. Не даёт прав на работу или аккаунт.</small></label>
+        <label>Обложка<input name="cover" type="file" accept="image/png,image/jpeg,image/webp"><small>JPG, PNG или WebP до 2 МБ. Квадратная миниатюра.</small></label>
         <label>Описание<textarea name="description" rows="4" maxlength="500" placeholder="Расскажи о настроении и звучании…"></textarea></label>
-        <label>Аудиопревью<input name="preview" type="file" accept="audio/*" required /><small>Аудио до 20 МБ</small></label>
-        <label>Файл для покупателя<input name="delivery" type="file" accept="audio/*,.zip,.wav,.mp3" required /><small>Аудио или ZIP до 80 МБ</small></label>
-        <label><input type="checkbox" name="publish"> Опубликовать в общем каталоге</label><small>Без галочки бит сохранится в этом браузере. Для публикации нужен <a href="account.html" target="_blank" rel="noopener">вход</a>. Превью будет доступно всем, оригинал до 50 МБ останется закрытым.</small><button class="btn primary" type="submit">Сохранить бит</button>
+        <label>Аудиопревью<input name="preview" type="file" accept=".mp3,.wav,.m4a,.ogg,.flac" required><small>MP3, WAV, M4A, OGG или FLAC до 20 МБ. Для публикации подготовь отдельный фрагмент, доступный всем.</small></label>
+        <label>Оригинал<input name="delivery" type="file" accept=".mp3,.wav,.m4a,.ogg,.flac,.zip" required><small>MP3, WAV, M4A, OGG, FLAC или ZIP. До 50 МБ в облаке, до 80 МБ локально.</small></label>
+        <label class="publish-check"><input type="checkbox" name="publish"> Опубликовать в общем каталоге</label>
+        <p class="community-note">Для публикации нужен <a href="account.html" target="_blank" rel="noopener">публичный профиль</a>. Оригинал в облаке доступен только владельцу. Без галочки оба файла останутся в этом браузере и будут доступны всем его пользователям.</p>
+        <button class="btn primary" type="submit">Сохранить бит</button>
       <p id="formError" role="alert"></p></form>
 </section>
   <section id="orders" hidden aria-label="Заказы"></section>
@@ -84,6 +97,6 @@
     <button class="btn primary"></button><p role="alert"></p>
   </dialog>
 </div></main>
-  <footer><div class="wrap foot"><a class="brand" href="./" aria-label="SNDRoom — главная"><span class="mark" aria-hidden="true"><svg viewBox="16 30 224 196" fill="currentColor"><g><path d="M120 112C93 65 58 42 21 41C27 91 51 123 108 143L122 126Z"/><path d="M111 148C79 157 57 178 53 214C87 210 115 189 124 157Z"/></g><g><path d="M136 112C163 65 198 42 235 41C229 91 205 123 148 143L134 126Z"/><path d="M145 148C177 157 199 178 203 214C169 210 141 189 132 157Z"/></g><path d="M128 93C136 110 139 133 137 154C135 174 132 193 128 205C124 193 121 174 119 154C117 133 120 110 128 93Z"/><path d="M124 101C120 79 110 65 96 58M132 101C136 79 146 65 160 58" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></svg></span><img width="142" height="30" src="assets/sndroom-wordmark-dark.svg" alt="SNDRoom" translate="no"></a><nav aria-label="Внизу страницы"><a href="./#directions">Категории</a><a href="demo.html#catalog">Каталог битов</a><a href="subscription.html">Подписка</a></nav><a href="#top">Наверх</a></div></footer>
+  <footer><div class="wrap foot"><a class="brand" href="./" aria-label="SNDRoom — главная"><span class="mark" aria-hidden="true"><svg viewBox="16 30 224 196" fill="currentColor"><g><path d="M120 112C93 65 58 42 21 41C27 91 51 123 108 143L122 126Z"/><path d="M111 148C79 157 57 178 53 214C87 210 115 189 124 157Z"/></g><g><path d="M136 112C163 65 198 42 235 41C229 91 205 123 148 143L134 126Z"/><path d="M145 148C177 157 199 178 203 214C169 210 141 189 132 157Z"/></g><path d="M128 93C136 110 139 133 137 154C135 174 132 193 128 205C124 193 121 174 119 154C117 133 120 110 128 93Z"/><path d="M124 101C120 79 110 65 96 58M132 101C136 79 146 65 160 58" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></svg></span><img width="142" height="30" src="assets/sndroom-wordmark-dark.svg" alt="SNDRoom" translate="no"></a><nav aria-label="Внизу страницы"><a href="./#directions">Категории</a><a href="demo.html#catalog">Каталог</a><a href="subscription.html">Подписка</a></nav><a href="#top">Наверх</a></div></footer>
 </body>
 </html>

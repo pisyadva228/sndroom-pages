@@ -96,6 +96,7 @@
   function errorMessage(error) {
     const code = error?.code;
     const message = String(error?.message || '');
+    if (code === '23505') return 'Этот username уже занят. Выбери другой.';
     if (code === 'invalid_credentials') return 'Проверь почту и пароль.';
     if (code === 'email_not_confirmed') return 'Подтверди почту по письму, затем войди.';
     if (code === 'weak_password') return 'Выбери более надёжный пароль.';
@@ -164,6 +165,23 @@
   let photo = '';
   let savedPreview = '';
   let currentProfile;
+  let card;
+  const fields=forms.profile.elements;
+  const publicLink=document.getElementById('publicLink');
+  function showCard(value) {
+    card=value;
+    fields.share.checked=!!card;
+    fields.handle.value=card?.username||'';
+    fields.socials.value=card?.links.join('\n')||'';
+    fields.share.onchange();
+    publicLink.hidden=!card;
+    if(card) publicLink.href='profile.html?u='+encodeURIComponent(card.username);
+    else publicLink.removeAttribute('href');
+  }
+  fields.share.onchange=()=>{
+    document.getElementById('publicFields').hidden=!fields.share.checked;
+    fields.handle.required=fields.share.checked;
+  };
   let ready = false;
 
   function clearPreview() {
@@ -227,6 +245,7 @@
     photo = '';
     ready = false;
     enableProfile(false);
+    showCard(null);
     const meta = user.user_metadata || {};
     let initial = {display_name: meta.display_name || '', roles: meta.roles || [], bio: ''};
     try {
@@ -243,6 +262,13 @@
       showMessage('Не получилось обновить профиль. Попробуй обновить страницу.', true);
       return;
     }
+    const result=await client.from('author_cards').select('username,links,avatar').eq('id',user.id).maybeSingle();
+    if(ticket!==revision)return;
+    if(result.error){
+      showMessage('Не удалось загрузить настройки публикации. Обнови страницу.',true);
+      return;
+    }
+    showCard(result.data);
     currentProfile = data;
     remember(user, data);
     fillProfile(data);
@@ -451,7 +477,20 @@
       return;
     }
     const updates = { display_name: displayName, roles: data.getAll('roles'), bio: data.get('bio').trim() };
+    const share=data.has('share');
+    const username=share?data.get('handle').trim().replace(/^@/,'').toLowerCase():null;
+    const links=share?data.get('socials').split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(community.social):[];
+    if(share && !/^[a-z0-9_]{3,24}$/.test(username))return showMessage('Username: 3–24 латинские буквы, цифры или _.',true);
+    if(share && displayName.includes('@'))return showMessage('Укажи публичный никнейм без @ и почты.',true);
+    if(links.length>10 || links.some(x=>!x))return showMessage('Проверь площадки и HTTPS-ссылки. Максимум 10.',true);
     const file = data.get('avatar');
+    let thumb=card?.avatar||null;
+    if(share && (file?.size || (!thumb && currentProfile.avatar_path))){
+      try {
+        const image=file?.size?file:(await client.storage.from('profile-avatars').download(currentProfile.avatar_path)).data;
+        thumb=await community.thumbnail(image,160);
+      } catch { return showMessage('Не удалось подготовить аватар. Выбери другое изображение.',true); }
+    }
     if (file?.size) {
       if (!validAvatar(file)) {
         showMessage('Выбери JPG, PNG или WebP размером до 2 МБ.', true);
@@ -466,9 +505,14 @@
       updates.avatar_path = path;
     }
     if (activeUser?.id !== user.id) return;
-    const { error } = await client.from('profiles').update(updates).eq('id', user.id).select('id').single();
+    const urls=links.map(x=>x.href);
+    const {error}=await client.rpc('save_author',{
+      p_name:displayName,p_roles:updates.roles,p_bio:updates.bio,p_path:updates.avatar_path||currentProfile.avatar_path||null,
+      p_username:username,p_links:urls,p_avatar:share?thumb:null
+    });
     if (error) throw error;
     if (activeUser?.id !== user.id) return;
+    showCard(share?{username,links:urls,avatar:thumb}:null);
     currentProfile = { ...currentProfile, ...updates };
     remember(user, currentProfile);
     if (updates.avatar_path) {

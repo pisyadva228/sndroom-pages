@@ -1,0 +1,66 @@
+// Run from the repository root with @electric-sql/pglite 0.3.14. In memory only.
+import {PGlite} from '@electric-sql/pglite';
+import {readFileSync,readdirSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const pg=new PGlite();
+const sql=async s=>pg.exec(s);
+const a='11111111-1111-4111-8111-111111111111', b='22222222-2222-4222-8222-222222222222';
+const id='33333333-3333-4333-8333-333333333333';
+const as=uid=>sql("reset role; set role "+(uid?'authenticated':'anon')+"; set request.uid='"+(uid||'')+"';");
+const count=async(table,expected)=>assert.equal((await pg.query('select count(*) as n from '+table)).rows[0].n,expected,table);
+const run=async (dir,file)=>sql(readFileSync('supabase/'+dir+'/'+file,'utf8'));
+const migrations=readdirSync('supabase/migrations').filter(x=>x.startsWith('20261223')).sort();
+try{
+await sql(`create role anon;create role authenticated;
+create schema auth;create schema storage;
+create table auth.users(id uuid primary key, raw_user_meta_data jsonb);
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.uid',true),'')::uuid $$;
+create table storage.buckets(id text,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+create table storage.objects(bucket_id text,name text);
+alter table storage.objects enable row level security;
+create function storage.foldername(text) returns text[] language sql as $$ select string_to_array($1,'/') $$;
+grant usage on schema auth,storage to anon,authenticated;
+grant select,insert,delete,update on storage.objects to anon,authenticated;`);
+await run('migrations','20261222000100_sndroom.sql');
+await sql(`insert into auth.users values ('${a}','{"display_name":"Old","roles":["artist"]}'),('${b}','{"display_name":"Guest","roles":["developer","engineer"]}');`);
+// Mirror the owner-only check already deployed after the repository baseline.
+const omni='60fffab8-cffd-4918-ac6c-5cb4a57664c5';
+const check=(await pg.query("select pg_get_constraintdef(oid) as def from pg_constraint where conrelid='public.profiles'::regclass and conname='profiles_roles_check'")).rows[0].def;
+await sql(`alter table profiles drop constraint profiles_roles_check, add constraint profiles_roles_check ${check.replace("ARRAY[","ARRAY['developer'::text,")};
+alter table profiles add check(id='${omni}' or not roles && array['developer']);
+insert into auth.users values ('${omni}','{}');
+update profiles set roles=array['developer'] where id='${omni}';`);
+for(const f of migrations)await run('migrations',f);
+await as(omni);
+await pg.query("select save_author('Omni','',array['developer'],null,'OnlyDev',array[]::text[],null)");
+await count("author_cards where 'developer'=any(roles)",1);
+await sql('delete from author_cards');
+await as();await count('author_cards',0);
+await assert.rejects(pg.query('select * from profiles'),/permission denied/);
+await as(a);await count('profiles',1);
+const save=name=>pg.query("select save_author('Alias','bio',array['artist'],null,$1,array[]::text[],null)",[name]);
+await save('My_Beat');
+await sql(`insert into listings(id,title,price,genre) values('${id}','Test',1,'Pop');
+insert into beat_details(listing_id,bpm,musical_key,subgenre,tags,credits) values('${id}',110,'A min','','','');
+insert into storage.objects values('beat-originals','${a}/${id}'),('profile-avatars','${a}/avatar');`);
+await count('storage.objects',2);
+await as(b);await count('listings',0);await count('beat_details',0);await count('storage.objects',0);
+await assert.rejects(save('my_beat'),/unique/);
+await assert.rejects(save('bad-name'),/check constraint/);
+await assert.rejects(pg.query("update profiles set roles=array['developer']"),/check constraint/);
+assert.equal((await pg.query("select display_name from profiles")).rows[0].display_name,'Guest');
+assert.equal((await pg.query("update author_cards set nickname='No'")).affectedRows,0);
+await as(a);await sql('update listings set published=true');
+await as();await count('author_cards',1);await count('listings',1);await count('beat_details',1);await count('storage.objects',0);
+await as(b);await count('listings',1);await count('beat_details',1);await count('storage.objects',0);
+assert.equal((await pg.query("update beat_details set credits='No'")).affectedRows,0);
+await assert.rejects(pg.query("insert into storage.objects values('beat-originals',$1)",[a+'/'+id]),/row-level/);
+await sql('reset role');
+for(const f of [...migrations].reverse())await run('rollback',f);
+await count('profiles',3);await count('listings',1);
+for(const f of migrations)await run('migrations',f);
+await as();await count('author_cards',1);await count('beat_details',1);
+await as(a);await save(null);await as();await count('author_cards',0);
+console.log('PASS: signup, privacy, handle, ownership, permissions, storage, rollback, restore');
+} catch(e){ console.error(e.message,e.detail,e.where);process.exitCode=1; }
+finally{await pg.close()}

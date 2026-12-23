@@ -1,0 +1,34 @@
+#sources{margin:0 0 18px;gap:6px;display:flex;flex-wrap:wrap}
+#sources button{font:inherit;padding:9px 15px;border-radius:6px;border:1px solid var(--line);color:var(--dim);background:var(--surface)}
+#sources [aria-pressed=true]{color:#121212;background:var(--silver)}
+#sourceNote,.community-note,.author-meta,.track .metadata{color:var(--dim);font-size:.88rem;line-height:1.55}
+#sourceNote{margin:0 0 24px}
+#listingForm input[type=checkbox]{width:18px;height:18px;accent-color:var(--silver)}
+#listingForm .publish-check,.account-form>.share-check{display:flex;align-items:center;gap:10px;grid-column:1/-1}
+#listingForm input,#listingForm select,.demo-form>*{min-width:0}
+#listingForm a,.track .name a,.author-links a,#results .person{text-decoration:underline;text-underline-offset:4px}
+.track .name a:hover,.author-links a:hover{color:white}
+.track .name,.track .metadata,.author-info,#results,.track .genre{overflow-wrap:anywhere;min-width:0}
+.track .name span:has(a){white-space:normal}
+.track .metadata{grid-column:1/-1;line-height:1.45;margin-top:-5px;white-space:pre-line}
+.track .cover img{object-fit:cover}
+.author-head{display:flex;gap:clamp(16px,4vw,48px);align-items:flex-start;padding:34px 0;border-bottom:1px solid var(--line)}
+.author-image{display:grid;place-items:center;flex:none;width:clamp(74px,16vw,164px);aspect-ratio:1;border-radius:50%;background:#272727;overflow:hidden;font-size:2rem}
+.author-image img{width:100%;height:100%;object-fit:cover}
+.author-info h1{margin:6px 0;line-height:1.1}
+.author-meta,.author-links,.author-bio{margin-top:14px}
+.author-bio{white-space:pre-wrap;max-width:65ch}
+.author-links,.profile-actions{display:flex;flex-wrap:wrap;gap:14px}
+.author-page h2{margin:36px 0 24px;font-size:1.6rem}
+.author-page{padding-bottom:80px}
+#publicLink[hidden],#publicFields[hidden]{display:none}
+#publicFields{min-width:0}
+#publicFields label{display:grid;gap:6px}
+#publicFields small{line-height:1.5}
+#formError{overflow-wrap:anywhere}
+@media(max-width:600px){
+  .author-head{flex-direction:column}
+  #sources button{padding:9px 11px;font-size:.86rem}
+  #listingForm{grid-template-columns:minmax(0,1fr)}
+  .track .metadata{font-size:.8rem;margin-top:0}
+}

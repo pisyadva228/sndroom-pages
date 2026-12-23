@@ -129,10 +129,21 @@ const music = (() => {
     for(const item of items){
       const el=document.querySelector('#row').content.firstElementChild.cloneNode(true);
       const builtIn=!!item.key;
-      el.querySelector('img').src='assets/'+(item.key||'beats')+'.webp';
+      const art=el.querySelector('img');
+      art.id='art-'+item.id;
+      art.src=item.cover?.startsWith('data:image/jpeg;base64,')?item.cover:'assets/'+(item.key||'beats')+'.webp';
       el.querySelector('h3').textContent=item.title;
       const byline=el.querySelector('.name span');
-      byline.textContent=builtIn?'SNDRoom':item.remote?'Общий каталог':'Твой бит';
+      if(item.author)byline.append(community.authorLink(item.author));
+      else byline.textContent=builtIn?'SNDRoom · демо':item.remote?'Профиль скрыт':'Локальная запись';
+      const details=[item.subgenre,item.musical_key,item.tags].filter(Boolean).join(' · ');
+      const extra=[details,item.credits?'Соавторы (по словам автора): '+item.credits:'',item.remote?item.description:''].filter(Boolean);
+      if(extra.length){
+        const note=document.createElement('p');
+        note.className='metadata';
+        note.textContent=extra.join('\n');
+        el.append(note);
+      }
       const style=document.createElement('i');
       style.textContent=' · '+item.genre;
       byline.append(style);
@@ -154,7 +165,7 @@ const music = (() => {
       const price=el.querySelector('.price');
       price.textContent=money(item.price);
       if(!options.buy){
-        price.href='demo.html?beat='+encodeURIComponent(item.id)+'#catalog';
+        price.href='demo.html?source='+(builtIn?'demo':'cloud')+'&beat='+encodeURIComponent(item.id)+'#catalog';
         price.setAttribute('aria-label','Открыть в каталоге — '+item.title);
       }else if(options.bought.has(item.id)){
         price.href='#purchases';price.textContent='Куплено';

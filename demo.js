@@ -52,17 +52,24 @@ const modal=$('#checkout');
 const params=()=>new URLSearchParams(location.search);
 const current=()=>location.hash.slice(1)||'catalog';
 const getTab=()=>[...tabs,'favorites'].includes(current())?current():'catalog';
-const categories=[
- ['beats','Биты','бит инструментал минус beat'],
- ['vocals-features','Вокал и фиты','вокал фиты голос певец коллаборация'],
- ['sound-kits','Саунд-киты','семплы сэмплы лупы саундкиты драмкиты drums loops sound kit'],
- ['mix-master','Сведение и мастеринг','сведение мастеринг микс обработка mix mastering'],
- ['custom-beats','Биты на заказ','биты на заказ custom инструментал на заказ'],
- ['covers','Обложки','дизайн обложки cover'],
- ['visualizers','Визуалайзеры и сниппеты','видео визуалайзеры сниппеты ролики motion']
-];
 const aliases={'Хип-хоп':'hiphop hip hop rap рэп','Трэп':'trap треп','R&B':'rnb рнб','Электроника':'electronic электро','Поп':'pop'};
-const clean=s=>s.toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]/g,'');
+const clean=s=>s.toLowerCase().replace(/ё/g,'е').replace(/♯/g,'#').replace(/♭/g,'b').replace(/[^\p{L}\d#]/gu,'');
+const describe=p=>p?[p.nickname,p.username,...p.roles.flatMap(r=>[r,community.roleNames[r]])].join(' '):'';
+const identity=p=>p?p.nickname+' @'+p.username:'';
+function source(){
+  const requested=params().get('source');
+  if(['local','demo','cloud'].includes(requested))return requested;
+  return params().get('beat')?.startsWith('sample-')?'demo':'cloud';
+}
+for(const button of document.querySelectorAll('[data-source]')){
+  button.onclick=()=>go(getTab(),{source:button.dataset.source});
+}
+let people=[],cloudError=false;
+async function myCard(){
+  const {data}=await market.auth.getSession();
+  const id=data.session?.user.id;
+  return id?people.find(p=>p.id===id):null;
+}
 const create=(tag,txt,cls='')=>{
   const el=document.createElement(tag);el.className=cls;el.textContent=txt;return el;
 };
@@ -85,40 +92,70 @@ function displayCatalog(){
   const query=params().get('q')||'';
   const filter=params().get('genre');
   const id=params().get('beat');
-  const q=clean(query);
+  const src=source();
+  const terms=query.trim().split(/\s+/).map(x=>clean(x.replace(/^#/,''))).filter(Boolean);
+  function matches(value){
+    const text=clean(value);
+    return terms.every(t=>text.includes(t));
+  }
+  for(const button of document.querySelectorAll('[data-source]')){
+    button.setAttribute('aria-pressed',String(button.dataset.source===src));
+  }
+  $('#sourceNote').textContent={
+    cloud:'Опубликованные работы. Доступно только прослушивание превью.',
+    local:'Локальные записи этого браузера. Не опубликованы.',
+    demo:'Демо-каталог SNDRoom. Тестовые заказы без оплаты.'
+  }[src];
   const related=$('#results');
   related.replaceChildren();
   lookup.elements.q.value=query;
-  const pool=listings.filter(s=>!fav||music.saved.has(s.id));
+  const pool=listings.filter(s=>s.source===src && (!fav||music.saved.has(s.id)));
   const options=['Все жанры',...new Set(pool.map(s=>s.genre))];
   const genres=$('.genres');
   genres.replaceChildren();
   for(const [index,name] of options.entries()){
     const btn=create('button',name);
     btn.setAttribute('aria-pressed',String(index?filter===name:!filter));
-    btn.onclick=()=>go(getTab(),{...(query?{q:query}:{}),...(index?{genre:name}:{})});
+    btn.onclick=()=>go(getTab(),{source:src,...(query?{q:query}:{}),...(index?{genre:name}:{})});
     genres.append(btn);
   }
   genres.hidden=!pool.length;
-  if(query&&!fav){
-    for(const [slug,name,words] of categories){
-      if(!q||!clean(name+' '+words).includes(q))continue;
-      const a=create('a',name);a.href=slug+'.html';related.append(a);
+  const directory=params().has('artists') && !fav && src==='cloud';
+  if(directory){
+    $('h1').textContent='Исполнители';
+    document.title='Исполнители · SNDRoom';
+    $('#sourceNote').textContent='Публичные профили. Ищи по никнейму, @username или роли.';
+    genres.hidden=true;
+  }
+  if((terms.length || directory) && !fav && src==='cloud'){
+    for(const person of people.filter(person=>matches(describe(person)))){
+      const a=community.authorLink(person);
+      a.className='person';
+      related.append(a);
     }
   }
+  if(directory){
+    if(!related.childElementCount)related.append(create('p',cloudError?'Не удалось загрузить профили.':'Исполнители не найдены.'));
+    music.list([]);
+    return;
+  }
   if(id||query||filter){
-    const reset=create('a','Сбросить фильтры');reset.href='demo.html#'+getTab();
+    const reset=create('a','Сбросить фильтры');reset.href='demo.html?source='+src+'#'+getTab();
     related.append(reset);
   }
   const tracks=pool.filter(item=>(!id||id===item.id)&&(!filter||filter===item.genre)&&
-    clean([item.title,item.genre,aliases[item.genre]||'',item.description,item.bpm||'',item.key?'sndroom':'','бит биты инструментал beats'].join(' ')).includes(q));
+    matches([item.title,item.genre,aliases[item.genre],item.subgenre,item.tags,item.credits,item.description,
+      item.bpm?item.bpm+' BPM':'',item.musical_key,describe(item.author),item.key?'sndroom':'','бит биты инструментал beats'].join(' ')));
+  community.covers(market,tracks);
   music.list(tracks,{
     buy:openOrder, seller:role==='seller',bought:new Set(orders.map(o=>o.listingId)),
     onLike:fav?displayCatalog:null
   });
   if(!tracks.length) {
-    if(!pool.length&&fav)empty(related,'Здесь будут биты, которые ты отметишь сердцем.','demo.html#catalog','Перейти к битам');
-    else related.append(create('p','Битов по этому запросу нет. Попробуй другой жанр или название.'));
+    if(src==='cloud'&&cloudError)related.append(create('p','Общий каталог временно недоступен. Попробуй обновить страницу.'));
+    else if(!pool.length&&fav)empty(related,'В этом разделе пока нет избранного.','demo.html?source='+src+'#catalog','Перейти к битам');
+    else if(!pool.length)empty(related,src==='cloud'?'Пока нет опубликованных работ.':'На устройстве пока нет записей.','demo.html#create','Добавить бит');
+    else related.append(create('p','Работ по этому запросу нет. Попробуй другой жанр или название.'));
   }
 }
 function openOrder(item){
@@ -133,6 +170,7 @@ function openOrder(item){
     confirm.disabled=true;
     try{
       const order={id:crypto.randomUUID(),listingId:item.id,sellerId:item.sellerId,buyerId:BUYER,title:item.title,price:item.price,
+        seller:item.key?'SNDRoom':identity(item.author),buyer:identity(await myCard()),
         deliveryId:item.deliveryId,track:item.key,status:'test-paid',createdAt:new Date().toISOString()};
       const tx=db.transaction('orders','readwrite');
       const store=tx.objectStore('orders');
@@ -165,7 +203,11 @@ function download(blob, name) {
 }
 
 function licenseText(order) {
-  return `SNDRoom — ДЕМО-ДОКУМЕНТ\nЭто пример экрана выдачи лицензии, не юридический договор.\n\nБит: ${order.title}\nЦена в тесте: ${money.format(order.price)} ₽\nТестовый заказ: ${order.id}\nДата: ${new Date(order.createdAt).toLocaleString('ru-RU')}\n\nУсловия реальной лицензии будут утверждены перед запуском продаж.`;
+  const line=value=>String(value||'не указан').replace(/[\r\n]/g,' ');
+  return ['SNDRoom · Демо-документ','Тестовый заказ без оплаты. Документ не передаёт права.','',
+    'Работа: '+line(order.title),'Продавец: '+line(order.seller || (order.track?'SNDRoom':'')),
+    'Покупатель: '+line(order.buyer),'Цена: '+money.format(order.price)+' ₽',
+    'Номер тестового заказа: '+order.id,'Дата: '+new Date(order.createdAt).toLocaleString('ru-RU')].join('\n');
 }
 
 
@@ -202,7 +244,7 @@ function displayOrders(seller){
   }
 }
 function render(){
-  if(!db)return;
+  if(!db && !listings.length && !cloudError)return;
   const tab=getTab();
   if(tab==='create'||tab==='sales')role='seller';
   if(tab==='purchases'||tab==='favorites')role='buyer';
@@ -235,13 +277,13 @@ for(const btn of document.querySelectorAll('[data-role]')){
 lookup.onsubmit=e=>{
   e.preventDefault();
   const q=lookup.elements.q.value.trim();
-  go(getTab(),q?{q}:{});
+  go(getTab(),{source:source(),...(params().has('artists')?{artists:1}:{}),...(q?{q}:{})});
 };
 for(const a of document.querySelectorAll('[data-tab]')){
   a.onclick=e=>{
     if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
     e.preventDefault();
-    go(a.dataset.tab);
+    go(a.dataset.tab,['catalog','favorites'].includes(a.dataset.tab)?{source:source()}:{});
   };
 }
 window.addEventListener('popstate',()=>{if(modal.open)modal.close();render()});
@@ -250,41 +292,66 @@ window.addEventListener('beforeunload',event=>{
 });
 form.oninput=()=>{dirty=true;$('#formError').textContent=''};
 const market=window.supabase.createClient(window.SNDROOM_AUTH.url,window.SNDROOM_AUTH.key);
-async function publicBeats(){
-  const {data,error}=await market.from('listings')
-    .select('id,seller_id,title,price,genre,description').eq('published',true)
-    .order('created_at',{ascending:false}).limit(150);
-  if(error)throw error;
-  return data.map(row=>({...row,remote:true,sellerId:row.seller_id,
-    src:market.storage.from('beat-previews').getPublicUrl(row.seller_id+'/'+row.id).data.publicUrl}));
+const formats={mp3:'audio/mpeg',wav:'audio/wav',m4a:'audio/mp4',ogg:'audio/ogg',flac:'audio/flac',zip:'application/zip'};
+function mime(file){
+  const ext=file.name.toLowerCase().match(/\.(mp3|wav|m4a|ogg|flac|zip)$/)?.[1];
+  return formats[ext];
 }
-async function publishBeat(fields,preview,delivery){
+async function playable(file) {
+  const audio=new Audio();
+  const src=URL.createObjectURL(file);
+  try {
+    return await new Promise(resolve=>{
+      const timer=setTimeout(()=>resolve(false),12000);
+      audio.onloadedmetadata=audio.onerror=event=>{
+        clearTimeout(timer);
+        resolve(event.type==='loadedmetadata' && audio.duration>0);
+      };
+      audio.preload='metadata';
+      audio.src=src;
+    });
+  } finally { URL.revokeObjectURL(src); }
+}
+async function publishBeat(fields,details,preview,delivery){
   const {data,error}=await market.auth.getUser();
   if(error||!data.user)throw Error('Для публикации войди в аккаунт SNDRoom.');
+  const card=await market.from('author_cards').select('id').eq('id',data.user.id).maybeSingle();
+  if(card.error)throw Error('Не удалось проверить профиль.');
+  if(!card.data)throw Error('Включи публичный профиль и сохрани username перед публикацией.');
   const id=fields.id, path=data.user.id+'/'+id;
   const draft=await market.from('listings').insert(fields);
   if(draft.error)throw Error('Не удалось создать черновик. Проверь подключение.');
   const uploaded=[];
   try{
+    const meta=await market.from('beat_details').insert({listing_id:id,...details});
+    if(meta.error)throw Error('Не удалось сохранить параметры бита.');
     for(const [bucket,file] of [['beat-originals',delivery],['beat-previews',preview]]){
       const storage=market.storage.from(bucket);
-      const result=await storage.upload(path,file,{contentType:/\.zip$/i.test(file.name)?'application/zip':file.type});
+      const result=await storage.upload(path,file,{contentType:mime(file)});
       if(result.error)throw Error('Ошибка загрузки. Проверь формат, размер файла и подключение.');
       uploaded.push(storage);
     }
   }catch(err){
-    await Promise.allSettled(uploaded.map(storage=>storage.remove([path])));
-    await market.from('listings').delete().eq('id',id);
+    const cleaned=await Promise.allSettled(uploaded.map(storage=>storage.remove([path])));
+    if(cleaned.every(x=>x.status==='fulfilled'&&!x.value.error))
+      await market.from('listings').delete().eq('id',id).eq('published',false);
     throw err;
   }
+  // An ambiguous network failure may have committed; never remove a published item.
   const done=await market.from('listings').update({published:true}).eq('id',id).select('id').single();
   if(done.error)throw Error('Публикация не подтверждена. Обнови каталог перед повторной попыткой.');
 }
 async function loadListings(){
   let shared=[];
-  try{shared=await publicBeats()}catch{noticeText='Общий каталог временно недоступен. Показаны локальные биты.'}
+  people=[];
+  cloudError=false;
+  try{
+    people=await community.authors(market);
+    shared=await community.beats(market,people);
+  }catch{cloudError=true}
   const local=(await all('listings')).filter(s=>s.id!=='sample-beat').sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
-  listings=[...shared,...local.map(s=>({...s,getFile:()=>one('files',s.previewId)})),...music.songs];
+  listings=[...shared,...local.map(s=>({...s,source:'local',author:people.find(p=>p.id===s.authorId),getFile:()=>one('files',s.previewId)})),
+    ...music.songs.map(s=>({...s,source:'demo'}))];
 }
 form.onsubmit=async event=>{
   event.preventDefault();
@@ -300,32 +367,47 @@ form.onsubmit=async event=>{
   }
   if(!title)return invalid('title','Введи название бита.');
   if(!Number.isInteger(price)||price<1||price>1000000)return invalid('price','Укажи целую цену от 1 до 1 000 000 ₽.');
-  if(!preview.size||!preview.type.startsWith('audio/')||preview.size>20*1024*1024)return invalid('preview','Выбери аудиофайл до 20 МБ.');
-  if(!delivery.size||delivery.size>80*1024*1024||(!delivery.type.startsWith('audio/')&&!/\.zip$/i.test(delivery.name)))return invalid('delivery','Выбери аудио или ZIP до 80 МБ.');
+  if(!preview.size||!mime(preview)?.startsWith('audio/')||preview.size>20*1024*1024)return invalid('preview','Выбери аудиофайл до 20 МБ.');
+  if(!delivery.size||delivery.size>80*1024*1024||!mime(delivery))return invalid('delivery','Выбери аудио или ZIP до 80 МБ.');
   const shared=data.has('publish');
   if(shared&&delivery.size>50*1024*1024)return invalid('delivery','Для публикации выбери файл до 50 МБ.');
   const id=crypto.randomUUID();
   const btn=form.querySelector('button');
   btn.disabled=true;btn.textContent='Сохранение…';
   try{
+    if(data.get('kind')!=='beat')return invalid('kind','Пока можно добавить только бит.');
+    if(!await playable(preview))return invalid('preview','Браузер не смог открыть превью. Попробуй MP3 или WAV.');
+    if(shared && preview.size===delivery.size){
+      const a=new Uint8Array(await preview.arrayBuffer()),b=new Uint8Array(await delivery.arrayBuffer());
+      if(a.every((v,i)=>v===b[i]))return invalid('preview','Оригинал и превью совпадают. Загрузи отдельный фрагмент.');
+    }
+    const fields={id,title,price,genre:data.get('genre'),description:data.get('description').trim()};
+    const details={kind:'beat',bpm:Number(data.get('bpm')),musical_key:data.get('musical_key'),
+      tags:data.get('tags').trim(),credits:data.get('credits').trim(),subgenre:data.get('subgenre').trim()};
+    const cover=data.get('cover');
+    if(cover.size){
+      try{details.cover=await community.thumbnail(cover,320)}
+      catch{return invalid('cover','Проверь изображение. JPG, PNG или WebP до 2 МБ.')}
+    }
     if(shared){
-      try{await publishBeat({id,title,price,genre:data.get('genre'),description:data.get('description').trim()},preview,delivery)}
+      try{await publishBeat(fields,details,preview,delivery)}
       catch(err){error.textContent=err.message;return}
       dirty=false;form.reset();
       noticeText='Бит опубликован. Покупки пока отключены.';
       await loadListings();go('catalog');return;
     }
+    const author=await myCard();
     const tx=db.transaction(['listings','files'],'readwrite');
     for(const [suffix,blob] of [['preview',preview],['delivery',delivery]]){
       tx.objectStore('files').put({id:id+'-'+suffix,name:blob.name,blob});
     }
-    tx.objectStore('listings').put({id,sellerId:SELLER,title,price,genre:data.get('genre'),description:data.get('description').trim(),previewId:id+'-preview',deliveryId:id+'-delivery',createdAt:new Date().toISOString()});
+    tx.objectStore('listings').put({...fields,...details,sellerId:SELLER,authorId:author?.id,previewId:id+'-preview',deliveryId:id+'-delivery',createdAt:new Date().toISOString()});
     await transactionDone(tx);
     dirty=false;
     form.reset();
     await loadListings();
     noticeText='«'+title+'» добавлен в каталог. Для тестовой покупки выбери профиль покупателя.';
-    go('catalog');
+    go('catalog',{source:'local'});
   }catch{error.textContent='Не удалось сохранить файлы. Проверь доступное место в браузере.'}
   finally{btn.disabled=false;btn.textContent='Сохранить бит'}
 };
@@ -337,6 +419,14 @@ form.onsubmit=async event=>{
     render();
   }catch{
     showNotice('Браузер не открыл хранилище. Разреши хранение данных и обнови страницу.');
-    music.list(music.songs,{seller:true,buy:()=>{}});
+    // IndexedDB is optional for public browsing. Do not mix in demo content.
+    db=null;
+    try{
+      people=await community.authors(market);
+      listings=await community.beats(market,people);
+    }catch{cloudError=true}
+    listings.push(...music.songs.map(s=>({...s,source:'demo'})));
+    noticeText='Локальные записи и заказы недоступны. Разреши хранение данных.';
+    render();
   }
 })();
