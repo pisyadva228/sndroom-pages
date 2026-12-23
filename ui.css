@@ -1,0 +1,249 @@
+/* Shared finishing layer. Loaded after the page-specific layout rules. */
+:root {
+  --line:rgba(255,255,255,.135);
+  --edge-lit:rgba(255,255,255,.22);
+  --muted:#b7b7b7;
+  --panel:rgba(21,21,21,.84);
+  --well:rgba(5,5,5,.62);
+  --wash:rgba(255,255,255,.055);
+  --lip:inset 0 1px 0 rgba(255,255,255,.048);
+  --floating:0 20px 60px #0009;
+  --r-control:11px;
+  --r-box:17px;
+  --r-panel:22px;
+  --ease:cubic-bezier(.22,.65,.3,1);
+  --dim:var(--muted);
+  color-scheme:dark;
+}
+body {font-kerning:normal;letter-spacing:-.009em}
+h1,h2,.name h3,.work-row h2 {font-weight:550;line-height:1.1;letter-spacing:-.041em}
+h2,.studio h2,.market h2 {letter-spacing:-.035em}
+.kicker,#siteDrawer h2 {font-size:.72rem;letter-spacing:.14em;font-weight:600;line-height:1.5;color:var(--muted);text-transform:uppercase}
+.lead,.author-bio,.community-note,.record #description,.visibility-note {line-height:1.58;text-wrap:pretty}
+.price,.seller-price,.tempo,.price-scale,#amount,.cost,.scrub time {font-variant-numeric:tabular-nums}
+.crumb,.foot nav,.note,.muted {letter-spacing:-.005em}
+.crumb:hover,.foot nav a:hover {color:white}
+header {box-shadow:0 1px 0 #ffffff12;background:#030303}
+.bar nav {font-weight:500;letter-spacing:-.012em}
+.bar nav>a,.bar summary,.foot nav a {color:#c6c6c6}
+.bar nav>a:hover,.bar summary:hover,.bar details[open] summary,.bar nav>a[aria-current] {color:white}
+.btn,.tools .create,form.search .btn,.index .track .price,#listingForm .price-entry button {
+  border-radius:var(--r-control);font-weight:550;letter-spacing:-.014em;
+}
+.btn.primary {box-shadow:inset 0 0 0 1px #ffffff42,0 2px 6px #0002}
+.btn.light,.round:not(.tools .round,.mini .round,.play-btn),#listingForm .price-entry button {
+  background:var(--wash);border-color:var(--line);
+}
+.btn .icon,.tools .icon {stroke-width:1.7}
+.btn:active,.round:enabled:active {transform:scale(.982)}
+:where(a,button,summary,input,textarea,select):focus-visible {
+  outline:2px solid #fafafa;outline-offset:3px;
+}
+:where(button,input,textarea,select):disabled {cursor:not-allowed}
+button:disabled {opacity:.55}
+form button[type=submit]:disabled {cursor:progress;opacity:.72}
+:where(input,textarea,select){accent-color:var(--silver)}
+.dropdown,#siteDrawer,#clipDialog,#checkout,#editor {
+  background:rgba(18,18,18,.96);border-color:var(--line);box-shadow:var(--floating),var(--lip);
+}
+.dropdown {padding:8px;border-radius:var(--r-box)}
+.dropdown a,#siteDrawer nav div a {border-radius:var(--r-control);font-weight:480}
+#siteDrawer nav div a {letter-spacing:-.015em}
+#siteDrawer .drawer-head {background:#121212}
+#siteDrawer h2 {padding-block:3px 8px}
+#drawerClose {background:var(--wash)}
+dialog::backdrop,#clipDialog::backdrop,#editor::backdrop {background:#000a;backdrop-filter:blur(9px)}
+#editor,#checkout,#clipDialog {border-radius:var(--r-panel)}
+#editor .demo-form {border:0;box-shadow:none;background:transparent}
+#clipWave,#clipPeaks {border-radius:var(--r-control)}
+#clipWave {border:1px solid var(--line)}
+#clipWindow {border-radius:8px}
+#clipDialog .clip-times {font-variant-numeric:tabular-nums}
+
+/* Discovery, navigation and playback */
+.headline h1 {font-weight:540;line-height:.98;letter-spacing:-.055em}
+.headline .lead {color:#c6c6c6}
+form.search,.headline form.search {
+  background:#141414e6;border:1px solid var(--edge-lit);box-shadow:var(--lip);
+  border-radius:var(--r-box);padding:6px 6px 6px 18px;gap:12px;
+}
+form.search input {min-width:0}
+form.search>.icon,.headline form.search>.icon {color:#bcbcbc;flex:none}
+.headline input::placeholder,input::placeholder,textarea::placeholder {color:#999}
+.headline form.search input {min-height:44px;font-size:1.035rem}
+.headline form.search .btn {padding:0;width:44px;min-height:44px;background:var(--silver);color:#111;font-size:1.5rem}
+.headline .quick a {font-weight:480;color:#c5c5c5;font-size:clamp(.85rem,1.08vw,1.02rem)}
+.headline .quick a:hover {color:white}
+.index .shelf-head {margin-bottom:20px}
+.index .shelf-head a {font-size:1rem;font-weight:500;letter-spacing:-.015em;color:var(--muted)}
+.index .shelf-head a:hover {color:white}
+.tile,.creator,.plans .plan,.order,.demo-form,.author-head,.account-card,#single,.work-row {
+  border:1px solid var(--line);border-radius:var(--r-panel);background:var(--panel);box-shadow:var(--lip);
+}
+.tile {border-radius:var(--r-box);background:#101010}
+.creator {overflow:hidden}
+.plans .plan-1 {background:#1c1c1c;border-color:#ffffff42}
+.plans .plan-2 {background:#171717}
+.plan .cost {letter-spacing:-.05em}
+.terms,.switch,.account-tabs {padding:4px;border:1px solid var(--line);border-radius:14px;background:#111;box-shadow:var(--lip)}
+.terms a,.switch button,.account-tabs a {border-radius:9px;letter-spacing:-.01em;font-weight:520}
+.tabs {border-color:var(--line)}
+.tabs a {font-weight:500;letter-spacing:-.01em}
+#sources button {border-radius:var(--r-control);font-size:.91rem;font-weight:500;letter-spacing:-.012em}
+#sources button:not([aria-pressed=true]),.genres button:not([aria-pressed=true]) {background:var(--wash);border-color:var(--line);color:#ccc}
+.genres button {font-weight:490}
+.track .name a {text-decoration:none}
+.track .name a:hover,.track .name a:focus-visible {text-decoration:underline;text-underline-offset:3px}
+.track .name h3,.index .track .name h3 {font-weight:580;letter-spacing:-.024em;line-height:1.24}
+.track .name span,.track .metadata,.track .genre,.track .tempo {letter-spacing:-.005em;color:var(--muted)}
+.track .cover,.track .cover img {border-radius:var(--r-control)}
+.track .cover a:focus-visible {outline-offset:-3px;border-radius:inherit}
+.track .cover a:focus-visible img {opacity:.8}
+.track .cover img {display:block}
+.track .like {align-self:center}
+.track .like[aria-pressed=true],.full-like[aria-pressed=true] {border-color:#ffffff4d;background:#ffffff16;color:white}
+.track-player .play-btn {background:#ffffff0b;border-color:#ffffff29}
+.track-player .play-btn.playing {background:var(--silver);color:#111}
+.track .price,.seller-price,.work-row h2 {font-weight:580}
+body:not(.index) .track {border-color:var(--line);border-radius:0;padding-inline:clamp(6px,1vw,16px)}
+body:not(.index) .track .metadata {margin-top:-6px;line-height:1.4}
+.index .track {
+  border:1px solid var(--line);border-radius:var(--r-box);background:#101010;
+  overflow:hidden;box-shadow:var(--lip);padding:0 0 14px;row-gap:9px;
+  grid-template-rows:auto 1fr auto auto auto;
+}
+.index .track .cover,.index .track .cover img {border-radius:0}
+.index .track .cover .play-btn {background:#080808a6;backdrop-filter:blur(10px);border:1px solid #ffffff73;inset:auto 12px 12px auto}
+.index .track .cover .play-btn.playing {background:white;color:#111}
+.index .track :is(.name,.tempo) {margin-left:15px}
+.index .track .name {padding-top:5px}
+.index .track .like {margin-right:8px;justify-self:end}
+.index .track :is(.scrub,.price) {margin-inline:14px}
+.index .track .price {background:#ffffff09;min-height:42px}
+.index .track .name span {font-size:.86rem}
+.index .track .tempo {font-size:.83rem;font-weight:500}
+.scrub time {color:var(--muted)}
+.scrub:has(:focus-visible) {outline-offset:2px;border-radius:5px}
+
+/* Profiles, studio and form controls */
+.author-head {padding:clamp(20px,3vw,40px);margin-top:24px;align-items:center}
+.author-info h1,.record h1 {letter-spacing:-.046em}
+.author-image,.profile-avatar {box-shadow:0 0 0 1px #ffffff29,0 8px 26px #0005}
+.author-links a {background:var(--wash);border:1px solid var(--line)}
+.author-page h2,.work-row h2 {letter-spacing:-.032em}
+.account-card {background:rgba(21,21,22,.74);backdrop-filter:blur(24px);box-shadow:var(--lip),0 28px 72px #0006}
+.account-tabs {margin-bottom:26px}
+.visibility-note,.role-options label,.chips span,.state {border-color:var(--line)}
+.role-options label,.visibility-note,.work-row img,#artwork {border-radius:var(--r-control)}
+.role-options label:has(input:checked) {background:#ffffff12;border-color:#ffffff66}
+#single,.work-row {background:#121212e6}
+#artwork {border-radius:var(--r-box)}
+#amount {letter-spacing:-.036em;font-weight:600}
+.studio .work-row .muted {font-variant-numeric:tabular-nums}
+.work-row h2 a:hover {text-decoration:underline;text-underline-offset:4px}
+.demo-form label,.account-form>label,#publicFields label {font-weight:520;letter-spacing:-.009em}
+.account-layout .account-form input:not([type=checkbox]),.account-layout .account-form textarea,
+.demo-form input:not([type=range],[type=checkbox]),.demo-form textarea,.demo-form select {
+  border-radius:var(--r-control);border-color:#ffffff21;background-color:var(--well);
+  box-shadow:0 1px 0 #ffffff05;line-height:1.35;
+}
+.demo-form input[type=file]::file-selector-button {border-radius:8px;background:#ffffff12;font:inherit;font-size:.86rem}
+.demo-form small,.account-form small {line-height:1.45}
+.account-form :is(input,textarea):focus-visible,.demo-form :is(input,select,textarea):not([type=range]):focus-visible,
+form.search:focus-within,.headline form.search:focus-within {
+  outline:none;border-color:#ffffff9c;box-shadow:0 0 0 3px #ffffff14;
+}
+.account-form input[type=checkbox]:focus-visible,.role-options label:has(:focus-visible) {outline:2px solid white;outline-offset:2px}
+:is(.demo-form,.account-form) :is(input,textarea,select):is(:user-invalid,[aria-invalid=true]) {border-color:#ffafa9aa}
+#formError:not(:empty),.account-status.is-error:not(:empty),.role-error:not(:empty),#editor:not(:has(button[type=submit]:disabled)) #editError:not(:empty) {
+  border-inline-start:2px solid #ffafa999;background:#ffafa90b;color:#ffb8b8;border-radius:5px;padding:10px 14px;
+}
+#feedStatus,#worksStatus,#message,#accountStatus,.toast {font-size:.93rem;line-height:1.55}
+.toast:not(:empty) {border:1px solid var(--edge-lit);border-radius:var(--r-control);background:#171717f5;color:var(--ink);box-shadow:var(--floating)}
+[aria-busy=true],form:has(button[type=submit]:disabled) button[type=submit] {cursor:progress}
+
+@media(max-width:720px) {
+  :root {--r-panel:17px;--r-box:14px;--r-control:10px}
+  .bar {height:60px}
+  .headline form.search,form.search {padding:4px 4px 4px 13px;gap:8px}
+  .headline form.search .btn {background:transparent;color:var(--silver)}
+  .headline form.search input,.market form.search input,.account-form input:not([type=checkbox]) {font-size:1rem}
+  .headline .quick {gap:4px}
+  .headline .quick a {font-size:clamp(.72rem,3.37vw,.95rem);min-height:44px}
+  .index .shelf-head {margin-bottom:12px}
+  .index .shelf-head a {font-size:.92rem;padding-left:9px}
+  .index .track {row-gap:6px;padding-bottom:10px;grid-template-columns:minmax(0,1fr) 40px}
+  .index .track :is(.name,.tempo) {margin-left:10px}
+  .index .track :is(.scrub,.price) {margin-inline:9px}
+  .index .track .like {margin-right:2px}
+  .index .track .name span {font-size:.79rem}
+  .index .track .cover .play-btn {inset:auto 8px 8px auto}
+  .index .track .name h3 {font-size:.96rem}
+  .index .track .price {min-height:40px}
+  body:not(.index) .track {padding-inline:0;row-gap:9px;padding-block:16px}
+  body:not(.index) .track .name h3 {font-size:1rem}
+  .track-player .play-btn {width:44px;height:44px}
+  .market .title-line h1,.market .work-head h1 {font-size:clamp(1.75rem,7.8vw,2.4rem)}
+  .market .switch,.account-tabs {padding:3px}
+  #sources {gap:5px;margin-bottom:12px}
+  #sources button {font-size:clamp(.76rem,3.44vw,.9rem);min-height:42px;padding:8px clamp(6px,2.1vw,12px);flex:auto}
+  .genres button {min-height:40px}
+  .work-head,.studio-actions {gap:10px}
+  .author-head {gap:18px}
+  .profile-actions .btn {font-size:.9rem;line-height:1.28}
+  #editor .demo-form,.demo-form {gap:18px}
+  #editor .demo-form {padding:18px}
+  .account-card {padding:clamp(14px,4.7vw,22px)}
+  .work-row h2 {line-height:1.2}
+  .work-row .muted {font-size:.9rem}
+  .work-row .studio-actions .btn {flex:auto}
+  .foot {row-gap:18px}
+}
+@media(max-width:600px) {
+  .author-head {align-items:flex-start}
+  .author-info h1 {font-size:clamp(1.8rem,8vw,2.5rem)}
+}
+@media(max-width:370px) {
+  #clipDialog {padding:14px}
+  #clipDialog .actions {gap:4px}
+  #clipDialog .actions button {flex:1 0 auto;padding-inline:5px;font-size:.82rem}
+}
+@media(hover:hover) {
+  .btn.light:hover,.round:enabled:hover,.tools .round:hover,.index .track .price:hover,
+  #sources button:not([aria-pressed=true]):hover,.genres button:not([aria-pressed=true]):hover {
+    background:#ffffff14;border-color:#ffffff40;color:white;
+  }
+  .index .track:hover,.tile:hover,.work-row:hover {background:#171717;border-color:#ffffff33}
+  body:not(.index) .track:hover {background:#ffffff07}
+  .track-player .play-btn:hover,.index .track .cover .play-btn:hover {background:white;color:#111}
+  .headline form.search button:hover,.btn.primary:hover {background:#ddd;color:#111}
+  .author-links a:hover {background:#ffffff1a}
+}
+
+/* Browser-managed same-origin navigation only. No click interception or timers. */
+@view-transition {navigation:auto}
+@media(prefers-reduced-motion:no-preference) {
+  ::view-transition-group(root) {animation-duration:240ms;animation-timing-function:ease-in-out}
+  ::view-transition-old(root),::view-transition-new(root) {
+    animation-duration:240ms;animation-timing-function:ease-in-out;
+  }
+  @supports not selector(::view-transition-new(root)) {
+    main {animation:page-in 220ms var(--ease)}
+  }
+  @keyframes page-in {from{opacity:0}to{opacity:1}}
+  :is(.btn,.round,.track,.tile,.role-options label,.work-row,.search,.demo-form input,.account-form input,textarea,select) {
+    transition:background-color .18s var(--ease),color .18s var(--ease),border-color .18s var(--ease),box-shadow .18s var(--ease),transform .16s var(--ease);
+  }
+  :is(#checkout,#editor,#clipDialog)[open] {animation:open-panel 170ms var(--ease)}
+  form button[type=submit]:disabled:not([value=resend])::before {
+    content:"";width:.85em;height:.85em;flex:none;border-radius:50%;
+    border:2px solid currentColor;border-right-color:transparent;animation:wait-ring .85s linear infinite;
+  }
+  @keyframes wait-ring {to{transform:rotate(1turn)}}
+  @keyframes open-panel {from{opacity:0;transform:translateY(5px)}}
+}
+@media(prefers-reduced-motion:reduce) {
+  @view-transition {navigation:none}
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*) {animation:none!important}
+  *,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
