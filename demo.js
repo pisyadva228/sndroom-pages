@@ -297,27 +297,12 @@ function mime(file){
   const ext=file.name.toLowerCase().match(/\.(mp3|wav|m4a|ogg|flac|zip)$/)?.[1];
   return formats[ext];
 }
-async function playable(file) {
-  const audio=new Audio();
-  const src=URL.createObjectURL(file);
-  try {
-    return await new Promise(resolve=>{
-      const timer=setTimeout(()=>resolve(false),12000);
-      audio.onloadedmetadata=audio.onerror=event=>{
-        clearTimeout(timer);
-        resolve(event.type==='loadedmetadata' && audio.duration>0);
-      };
-      audio.preload='metadata';
-      audio.src=src;
-    });
-  } finally { URL.revokeObjectURL(src); }
-}
 async function publishBeat(fields,details,preview,delivery){
   const {data,error}=await market.auth.getUser();
   if(error||!data.user)throw Error('Для публикации войди в аккаунт SNDRoom.');
   const card=await market.from('author_cards').select('id').eq('id',data.user.id).maybeSingle();
   if(card.error)throw Error('Не удалось проверить профиль.');
-  if(!card.data)throw Error('Включи публичный профиль и сохрани username перед публикацией.');
+  if(!card.data)throw Error('Не удалось найти карточку автора. Открой профиль и сохрани изменения.');
   const id=fields.id, path=data.user.id+'/'+id;
   const draft=await market.from('listings').insert(fields);
   if(draft.error)throw Error('Не удалось создать черновик. Проверь подключение.');
@@ -358,7 +343,7 @@ form.onsubmit=async event=>{
   const data=new FormData(form);
   const title=data.get('title').trim();
   const price=Number(data.get('price'));
-  const preview=data.get('preview'),delivery=data.get('delivery');
+  const preview=clipEditor.file(),delivery=data.get('delivery');
   const error=$('#formError');
   function invalid(name,msg){
     error.textContent=msg;
@@ -367,20 +352,15 @@ form.onsubmit=async event=>{
   }
   if(!title)return invalid('title','Введи название бита.');
   if(!Number.isInteger(price)||price<1||price>1000000)return invalid('price','Укажи целую цену от 1 до 1 000 000 ₽.');
-  if(!preview.size||!mime(preview)?.startsWith('audio/')||preview.size>20*1024*1024)return invalid('preview','Выбери аудиофайл до 20 МБ.');
+  if(!preview)return invalid('delivery','Выбери и подтверди фрагмент для превью.');
   if(!delivery.size||delivery.size>80*1024*1024||!mime(delivery))return invalid('delivery','Выбери аудио или ZIP до 80 МБ.');
   const shared=data.has('publish');
   if(shared&&delivery.size>50*1024*1024)return invalid('delivery','Для публикации выбери файл до 50 МБ.');
   const id=crypto.randomUUID();
-  const btn=form.querySelector('button');
+  const btn=form.querySelector('button[type=submit]');
   btn.disabled=true;btn.textContent='Сохранение…';
   try{
     if(data.get('kind')!=='beat')return invalid('kind','Пока можно добавить только бит.');
-    if(!await playable(preview))return invalid('preview','Браузер не смог открыть превью. Попробуй MP3 или WAV.');
-    if(shared && preview.size===delivery.size){
-      const a=new Uint8Array(await preview.arrayBuffer()),b=new Uint8Array(await delivery.arrayBuffer());
-      if(a.every((v,i)=>v===b[i]))return invalid('preview','Оригинал и превью совпадают. Загрузи отдельный фрагмент.');
-    }
     const fields={id,title,price,genre:data.get('genre'),description:data.get('description').trim()};
     const details={kind:'beat',bpm:Number(data.get('bpm')),musical_key:data.get('musical_key'),
       tags:data.get('tags').trim(),credits:data.get('credits').trim(),subgenre:data.get('subgenre').trim()};

@@ -168,20 +168,28 @@
   let card;
   const fields=forms.profile.elements;
   const publicLink=document.getElementById('publicLink');
+  const networks=Object.entries(community.networks);
+  for(const [key,[title,domain]] of networks){
+    const label=document.createElement('label');
+    const input=document.createElement('input');
+    input.type='url';input.name=key;input.maxLength=500;
+    input.placeholder='https://'+domain+'/'+(key==='youtube'?'@':'')+'artist';
+    input.setAttribute('aria-label',title);
+    label.append(community.icon(key),title,input);
+    document.getElementById('networks').append(label);
+  }
   function showCard(value) {
     card=value;
-    fields.share.checked=!!card;
     fields.handle.value=card?.username||'';
-    fields.socials.value=card?.links.join('\n')||'';
-    fields.share.onchange();
+    for(const [key] of networks)fields[key].value='';
+    for(const value of card?.links||[]){
+      const site=community.social(value);
+      if(site)fields[site.key].value=site.href;
+    }
     publicLink.hidden=!card;
     if(card) publicLink.href='profile.html?u='+encodeURIComponent(card.username);
     else publicLink.removeAttribute('href');
   }
-  fields.share.onchange=()=>{
-    document.getElementById('publicFields').hidden=!fields.share.checked;
-    fields.handle.required=fields.share.checked;
-  };
   let ready = false;
 
   function clearPreview() {
@@ -477,15 +485,30 @@
       return;
     }
     const updates = { display_name: displayName, roles: data.getAll('roles'), bio: data.get('bio').trim() };
-    const share=data.has('share');
-    const username=share?data.get('handle').trim().replace(/^@/,'').toLowerCase():null;
-    const links=share?data.get('socials').split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(community.social):[];
-    if(share && !/^[a-z0-9_]{3,24}$/.test(username))return showMessage('Username: 3–24 латинские буквы, цифры или _.',true);
-    if(share && displayName.includes('@'))return showMessage('Укажи публичный никнейм без @ и почты.',true);
-    if(links.length>10 || links.some(x=>!x))return showMessage('Проверь площадки и HTTPS-ссылки. Максимум 10.',true);
+    const username=data.get('handle').trim().replace(/^@/,'').toLowerCase();
+    if(!/^[a-z0-9_]{3,24}$/.test(username))return showMessage('Username: 3–24 латинские буквы, цифры или _.',true);
+    if(displayName.includes('@'))return showMessage('Укажи публичный никнейм без @ и почты.',true);
+    const links=[];
+    for(const [key,[title]] of networks){
+      const value=data.get(key).trim();
+      if(!value)continue;
+      const link=community.social(value);
+      if(link?.key!==key){
+        fields[key].focus();
+        return showMessage('Проверь ссылку на профиль '+title+'.',true);
+      }
+      if(key==='bandlink'){
+        const result=await client.functions.invoke('verify-bandlink',{body:{url:link.href}});
+        if(result.error||!result.data?.valid){
+          fields[key].focus();
+          return showMessage(result.data?.reason==='release'?'Нужна страница артиста BandLink, а не релиз.':'Не удалось подтвердить страницу артиста BandLink. Проверь ссылку или повтори позже.',true);
+        }
+      }
+      links.push(link);
+    }
     const file = data.get('avatar');
     let thumb=card?.avatar||null;
-    if(share && (file?.size || (!thumb && currentProfile.avatar_path))){
+    if(file?.size || (!thumb && currentProfile.avatar_path)){
       try {
         const image=file?.size?file:(await client.storage.from('profile-avatars').download(currentProfile.avatar_path)).data;
         thumb=await community.thumbnail(image,160);
@@ -508,11 +531,11 @@
     const urls=links.map(x=>x.href);
     const {error}=await client.rpc('save_author',{
       p_name:displayName,p_roles:updates.roles,p_bio:updates.bio,p_path:updates.avatar_path||currentProfile.avatar_path||null,
-      p_username:username,p_links:urls,p_avatar:share?thumb:null
+      p_username:username,p_links:urls,p_avatar:thumb
     });
     if (error) throw error;
     if (activeUser?.id !== user.id) return;
-    showCard(share?{username,links:urls,avatar:thumb}:null);
+    showCard({username,links:urls,avatar:thumb});
     currentProfile = { ...currentProfile, ...updates };
     remember(user, currentProfile);
     if (updates.avatar_path) {

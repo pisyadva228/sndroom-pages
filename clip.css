@@ -1,0 +1,15 @@
+#clipDialog{background:linear-gradient(145deg,#222226,#101012);color:var(--ink);border:1px solid #ffffff25;border-radius:18px;padding:clamp(18px,4vw,36px);width:min(680px,94vw);max-height:92dvh;margin:auto;box-shadow:0 26px 90px #0009}
+#clipDialog::backdrop{background:#000b;backdrop-filter:blur(8px)}
+#clipDialog h2{margin:12px 0;font-size:clamp(1.5rem,5vw,2.4rem)}
+#clipHint,.clip-times span{color:var(--dim)}
+#clipDialog .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+#clipWave{position:relative;overflow:hidden;height:clamp(96px,18vw,148px);margin-top:24px;background:#09090b;border-radius:9px;touch-action:none;cursor:grab}
+#clipWave:active{cursor:grabbing}
+#clipPeaks{width:100%;height:100%}
+#clipWindow{position:absolute;inset-block:0;box-shadow:0 0 0 1200px #050508b8;background:#c4c6ff29;border:2px solid #eeeefa;border-radius:5px}
+#clipCursor{position:absolute;inset-block:0;width:2px;background:#fff}
+#clipStart,#listingForm #priceRange{width:100%;height:46px;accent-color:var(--silver);cursor:pointer;padding:0;border:0}
+.clip-times{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.clip-summary{grid-column:1/-1;display:grid;gap:10px}
+#zipSource[hidden],#editClip[hidden],#clipBody[hidden]{display:none}
+@media(max-width:520px){#clipDialog .actions button{flex:1;padding-inline:12px}}

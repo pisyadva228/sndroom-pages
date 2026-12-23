@@ -12,8 +12,9 @@
   <link rel="preload" href="assets/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css?v=14">
   <script defer src="menu.js?v=14"></script>
-  <script defer src="vendor/supabase-2.120.1.js"></script><script defer src="auth-config.js?v=2"></script><script defer src="community.js?v=1"></script><script defer src="music.js?v=14"></script><script defer src="demo.js?v=12"></script>
+  <script defer src="vendor/supabase-2.120.1.js"></script><script defer src="auth-config.js?v=2"></script><script defer src="community.js?v=1"></script><script defer src="music.js?v=14"></script><script defer src="clip.js?v=1"></script><script defer src="demo.js?v=13"></script>
   <link rel="stylesheet" href="community.css?v=1">
+  <link rel="stylesheet" href="clip.css?v=1">
 </head>
 <body class="demo">
   <a class="skip-link" href="#main">К содержанию</a>
@@ -73,7 +74,8 @@
   <section id="new" hidden aria-label="Данные объявления"><form id="listingForm" autocomplete="off" class="demo-form">
         <label>Тип публикации<select name="kind"><option value="beat">Бит</option><option value="kit" disabled>Саунд-кит · пока недоступно</option></select></label>
         <label>Название бита<input name="title" required maxlength="70" placeholder="Например, Ночной город…" /></label>
-        <label>Цена, ₽<input name="price" type="number" inputmode="numeric" required min="1" max="1000000" step="1" placeholder="1500…" /></label>
+        <label>Цена, ₽<input name="price" type="number" inputmode="numeric" required min="1" max="1000000" step="1" value="1500" /></label>
+        <label>Цена ползунком<input id="priceRange" type="range" min="1" max="1000000" step="1" value="1500"><small>1 – 1 000 000 ₽</small></label>
         <label>Жанр<select name="genre" required><option value="">Выбери жанр</option><option>Хип-хоп</option><option>Трэп</option><option>R&amp;B</option><option>Поп</option><option>Электроника</option><option>Другое</option></select></label>
         <label>Поджанр<input name="subgenre" maxlength="50" placeholder="Например, дрилл"></label>
         <label>Темп, BPM<input type="number" name="bpm" min="20" max="400" step="1" required placeholder="140"></label>
@@ -82,14 +84,31 @@
         <label>Соавторы<input name="credits" maxlength="160" placeholder="@ник, @ник"><small>Со слов автора. Не даёт прав на работу или аккаунт.</small></label>
         <label>Обложка<input name="cover" type="file" accept="image/png,image/jpeg,image/webp"><small>JPG, PNG или WebP до 2 МБ. Квадратная миниатюра.</small></label>
         <label>Описание<textarea name="description" rows="4" maxlength="500" placeholder="Расскажи о настроении и звучании…"></textarea></label>
-        <label>Аудиопревью<input name="preview" type="file" accept=".mp3,.wav,.m4a,.ogg,.flac" required><small>MP3, WAV, M4A, OGG или FLAC до 20 МБ. Для публикации подготовь отдельный фрагмент, доступный всем.</small></label>
         <label>Оригинал<input name="delivery" type="file" accept=".mp3,.wav,.m4a,.ogg,.flac,.zip" required><small>MP3, WAV, M4A, OGG, FLAC или ZIP. До 50 МБ в облаке, до 80 МБ локально.</small></label>
+        <label id="zipSource" hidden>Микс для ZIP<input id="zipAudio" type="file" accept=".mp3,.wav,.m4a,.ogg,.flac"><small>Из архива звук не извлекается. Добавь микс до 80 МБ для нарезки в браузере.</small></label>
+        <div class="clip-summary"><small>В открытый доступ попадут только выбранные 30 секунд. Для короткого трека будет слышна вся запись.</small>
+          <output id="clipMessage"></output><button type="button" class="btn light" id="editClip" hidden>Выбрать фрагмент</button>
+        </div>
         <label class="publish-check"><input type="checkbox" name="publish"> Опубликовать в общем каталоге</label>
-        <p class="community-note">Для публикации нужен <a href="account.html" target="_blank" rel="noopener">публичный профиль</a>. Оригинал в облаке доступен только владельцу. Без галочки оба файла останутся в этом браузере и будут доступны всем его пользователям.</p>
+        <p class="community-note">Для публикации <a href="account.html" target="_blank" rel="noopener">войди в аккаунт</a>. Оригинал в облаке доступен только владельцу. Без галочки оба файла останутся в этом браузере и будут доступны всем его пользователям.</p>
         <button class="btn primary" type="submit">Сохранить бит</button>
       <p id="formError" role="alert"></p></form>
 </section>
   <section id="orders" hidden aria-label="Заказы"></section>
+  <dialog id="clipDialog" aria-labelledby="clipHeading">
+    <p class="kicker">Превью бита</p><h2 id="clipHeading">Выбери фрагмент</h2>
+    <p id="clipHint" role="status"></p>
+    <div id="clipBody" hidden>
+      <div id="clipWave" aria-hidden="true"><canvas id="clipPeaks" width="1600" height="240"></canvas><div id="clipWindow"></div><i id="clipCursor" hidden></i></div>
+      <input id="clipStart" aria-label="Начало превью" type="range" min="0">
+      <div class="clip-times"><output id="clipTime"></output><span id="clipTotal"></span></div>
+    </div>
+    <div class="actions">
+      <button class="btn light" id="clipPlay" type="button">Прослушать</button>
+      <button class="btn primary" id="clipConfirm" type="button">Подтвердить</button>
+      <button class="btn" id="clipCancel" type="button">Отмена</button>
+    </div>
+  </dialog>
   <dialog id="checkout" aria-labelledby="buyTitle">
     <button class="round" type="button" aria-label="Закрыть"><svg class="icon close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
     <p class="kicker">Тестовая покупка</p><h2 id="buyTitle"></h2>

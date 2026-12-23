@@ -3,18 +3,35 @@ const community = (() => {
   const roleNames = {artist:'Артист',beatmaker:'Битмейкер',vocalist:'Вокалист',engineer:'Звукорежиссёр',
     sound_designer:'Саунд-дизайнер',cover_designer:'Дизайнер обложек',motion_designer:'Моушн-дизайнер',
     video_editor:'Видеомонтажёр',samplemaker:'Сэмплмейкер',developer:'Разработчик'};
-  const platforms = {'t.me':'Telegram','instagram.com':'Instagram','youtube.com':'YouTube','youtu.be':'YouTube',
-    'genius.com':'Genius','soundcloud.com':'SoundCloud','open.spotify.com':'Spotify','music.apple.com':'Apple Music',
-    'music.yandex.ru':'Яндекс Музыка','vk.com':'VK','bandcamp.com':'Bandcamp','beatstars.com':'BeatStars'};
-  function social(value) {
-    try {
-      const url = new URL(value);
-      const host = url.hostname.replace(/^www\./,'');
-      const platform = Object.keys(platforms).find(h=>host===h || host.endsWith('.'+h));
-      if (!platform || url.protocol!=='https:' || url.username || url.password || url.port ||
-          url.pathname==='/' || url.href.length>500) return null;
-      return {text:platforms[platform],href:url.href};
-    } catch { return null; }
+  const networks = {
+    telegram:['Telegram','t.me',/^[a-zA-Z0-9_]{3,32}$/, 'M22 3 2 11l7 2 2 7 3-4 5 4 3-17ZM9 13l9-6-7 8v5'],
+    instagram:['Instagram','instagram.com',/^[\w.]{1,30}$/, 'M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5ZM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM17.5 6.5h.1'],
+    soundcloud:['SoundCloud','soundcloud.com',/^[\w-]{1,100}$/, 'M2 13v3m3-6v8m3-10v10m3-12v12h8a3.5 3.5 0 1 0-1.6-6.6A6 6 0 0 0 11 6'],
+    youtube:['YouTube','youtube.com',/^(?:@[\p{L}\p{N}_.-]+|(?:channel|c|user)\/[\w.-]+)$/u,'M2 8q0-3 4-3h12q4 0 4 3v8q0 3-4 3H6q-4 0-4-3ZM10 9l5 3-5 3Z'],
+    bandlink:['BandLink','band.link',/^[a-zA-Z0-9_-]{1,100}$/, 'M5 3v18h9a4.5 4.5 0 0 0 0-9H5h8a4.5 4.5 0 0 0 0-9H5Zm5 12 4-6']
+  };
+  function social(value){
+    try{
+      const url=new URL(value);
+      const host=url.hostname.replace(/^www\./,'');
+      const path=decodeURIComponent(url.pathname.slice(1).replace(/\/$/,''));
+      if(url.protocol!=='https:'||url.port||url.username||url.password||url.href.length>500)return null;
+      for(const [key,[text,domain,pattern]] of Object.entries(networks)){
+        if(host!==domain && !(key==='bandlink' && host==='bnd.lc'))continue;
+        if(!pattern.test(path))return null;
+        return {key,text,href:new URL('https://'+host+'/'+path).href};
+      }
+    }catch{}
+    return null;
+  }
+  function icon(key){
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 24 24');
+    svg.setAttribute('aria-hidden','true');
+    const path=document.createElementNS(svg.namespaceURI,'path');
+    path.setAttribute('d',networks[key][3]);
+    svg.append(path);
+    return svg;
   }
   async function thumbnail(file, size) {
     if (!file || !file.size || file.size>2097152 || !['image/png','image/jpeg','image/webp'].includes(file.type))
@@ -72,5 +89,5 @@ const community = (() => {
       }
     }
   }
-  return {roleNames,social,thumbnail,authorLink,authors,beats,covers,cardFields};
+  return {roleNames,networks,icon,social,thumbnail,authorLink,authors,beats,covers,cardFields};
 })();

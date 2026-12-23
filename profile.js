@@ -32,7 +32,9 @@
       const site=community.social(value);
       if(!site)continue;
       const link=document.createElement('a');
-      link.textContent=site.text;
+      link.append(community.icon(site.key));
+      link.title=site.text;
+      link.setAttribute('aria-label',site.text);
       link.href=site.href;
       link.target='_blank';
       link.rel='noopener noreferrer nofollow ugc';
