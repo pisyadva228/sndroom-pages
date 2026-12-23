@@ -7,7 +7,7 @@ const base='https://sn.test/';
 const problems=[];
 const people=['11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222'];
 const profile={display_name:'Alias',roles:['beatmaker'],bio:'',avatar_path:null};
-let card,listing,details,original,preview,failUpload=false;
+let related=false,card,listing,details,original,preview,failUpload=false;
 function wav(seconds){
   const n=16000*seconds,b=Buffer.alloc(n+44);
   b.write('RIFF');b.writeUInt32LE(n+36,4);b.write('WAVEfmt ',8);
@@ -43,11 +43,23 @@ async function session(index,width){
     return send(null);
   }
   if(p==='/rest/v1/author_cards')return send(card&&(!q.has('id')||q.get('id')==='eq.'+card.id)?[card]:[]);
+  if(p==='/rest/v1/rpc/edit_beat'){
+    const d=req.postDataJSON();
+    if(index!==0||d.p_id!==listing.id)return send({},403);
+    for(const k of ['title','description','genre','price'])listing[k]=d['p_'+k];
+    details.tags=d.p_tags;details.cover=d.p_cover;
+    return send(null);
+  }
   if(p==='/rest/v1/listings'){
     if(m==='POST'){listing={...req.postDataJSON(),seller_id:user.id,published:false};return send({})}
     if(m==='DELETE'){listing=details=null;return send({})}
-    if(m==='PATCH'){assert(original&&preview&&details);listing.published=true;return send({id:listing.id})}
-    return send(listing?.published?[{...listing,beat_details:details}]:[]);
+    if(m==='PATCH'){assert(original&&preview&&details);listing.published=req.postDataJSON().published;return send({id:listing.id})}
+    if(related&&q.has('seller_id')&&q.has('published')){
+      assert.equal(q.get('seller_id'),'eq.'+people[0]);assert.equal(q.get('published'),'eq.true');
+      return send([{...listing,beat_details:details},{...listing,id:people[1],title:'More',beat_details:details}]);
+    }
+    const own=q.get('seller_id')==='eq.'+user.id&&listing?.seller_id===user.id&&!q.has('published');
+    return send(listing&&(listing.published||own)?[{...listing,beat_details:details}]:[]);
   }
   if(p==='/rest/v1/beat_details'){
     if(m==='POST'){details=req.postDataJSON();return send({})}
@@ -139,7 +151,7 @@ try{
  await a.fill('[name=tags]','fog, night');
  await a.fill('[name=credits]','@guest');
  await a.setInputFiles('[name=cover]',picture);
- await a.check('[name=publish]');
+ await a.selectOption('[name=destination]','public');
  const submit=()=>a.click('#listingForm button[type=submit]');
  await a.setInputFiles('[name=delivery]',sample(45));
  await a.waitForSelector('#clipConfirm:enabled');
@@ -175,6 +187,8 @@ try{
  assert.equal(clip,44+2*44100*2);
  await a.reload();await a.getByText('Device only',{exact:true}).waitFor();
  assert.equal(await a.locator('#tracks h3').count(),1);
+ await a.click('.track h3 a');await a.waitForSelector('#single');assert(await a.isHidden('#share'));
+ await a.goto(base+'demo.html?source=local#catalog');await a.waitForSelector('.track');
  await a.click('[data-role=buyer]');await a.click('.track .price');
  await a.click('#checkout .primary');await a.waitForSelector('.order');
  const download=a.waitForEvent('download');
@@ -195,9 +209,53 @@ try{
    await b.fill('[name=q]',q);await b.click('#lookup button');
    assert.equal(await b.locator('#tracks h3').count(),1,q);
  }
- await b.click('.track .name a');await b.waitForSelector('#tracks h3');
+ await b.click('.track .name span a');await b.waitForSelector('#tracks h3');
  assert.equal(await b.locator('h1').innerText(),'Alias');
  await responsive(b);
+ related=true;await b.click('.track .cover a');await b.waitForSelector('#single');await responsive(b);
+ await b.waitForSelector('#more .track');
+ assert.equal(await b.locator('#more h3').count(),1);
+ assert.equal(await b.innerText('#more h3'),'More');
+ related=false;
+ const link=b.url();assert(link.endsWith('beat.html?id='+listing.id));
+ assert.equal(await b.locator('h1').innerText(),'Skyline');
+ await b.click('#transport button');await b.waitForFunction(()=>document.querySelector('#transport input').valueAsNumber>0);
+ await b.click('.full-like');assert.equal(await b.locator('.full-like').innerText(),'В избранном');
+ await b.reload();await b.waitForSelector('#single');assert.equal(await b.locator('.full-like').innerText(),'В избранном');
+ await b.click('.full-like');
+ await b.evaluate(()=>Object.defineProperty(navigator,'share',{value:async d=>window.shared=d.url}));
+ await b.click('#share');assert.equal(await b.evaluate(()=>window.shared),link);
+ await b.goto(base+'works.html');await b.waitForSelector('#signin');
+ current=a;
+ await a.goto(base+'account.html');await a.click('.profile-actions [href="works.html"]');
+ await a.waitForSelector('.work-row');await responsive(a);
+ const stored=original;
+ await a.click('.work-row button:first-child');await a.fill('#editor [name=title]','Edited');
+ await a.fill('#editor [name=description]','New description');await a.fill('#editor [name=genre]','House');
+ await a.fill('#editor [name=tags]','tag1,tag2');await a.fill('#beatPrice','99900');
+ await a.click('[data-adjust="100"]');await a.setInputFiles('#editor [name=cover]',picture);
+ await a.click('#editor [type=submit]');await a.waitForSelector('#editor',{state:'hidden'});
+ await a.reload();await a.waitForSelector('.work-row');assert.equal(await a.innerText('.work-row h2'),'Edited');
+ assert.equal(listing.price,100000);assert.equal(details.tags,'tag1,tag2');
+ await a.setViewportSize({width:375,height:820});await responsive(a);
+ await a.click('.work-row button:first-child');await a.waitForSelector('#editor');
+ assert(await a.locator('#editor').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+ await a.click('#cancel');await a.click('.work-row button:last-child');await a.getByText('Черновик',{exact:true}).waitFor();
+ await b.goto(link);await b.getByText(/снят с публикации/).waitFor();assert(!await b.isVisible('#single'));
+ await a.click('.work-row button:last-child');await a.waitForSelector('.state.live');
+ assert.equal(original,stored);
+ await a.setViewportSize({width:1366,height:900});await a.click('.work-row h2 a');await a.waitForSelector('#single');await responsive(a);
+ await b.reload();await b.waitForSelector('#single');assert.equal(await b.innerText('#description'),'New description');
+ assert.equal(await b.innerText('h1'),'Edited');
+ await a.goto(base+'works.html');await a.click('.work-head a');
+ await a.waitForSelector('[name=destination]');assert.equal(await a.inputValue('[name=destination]'),'draft');
+ await a.fill('[name=title]','Draft');
+ await a.selectOption('[name=genre]','Поп');await a.fill('[name=bpm]','100');await a.selectOption('[name=musical_key]','A min');
+ await a.setInputFiles('[name=delivery]',sample(3));
+ await a.waitForSelector('#clipConfirm:enabled');await a.click('#clipConfirm');await submit();
+ await a.waitForSelector('.work-row');assert(!listing.published);assert.equal(await a.innerText('.work-row h2'),'Draft');
+ await a.click('.work-row button:last-child');await a.waitForSelector('.state.live');
+ current=b;
  await b.goto(base+'demo.html#create');await b.waitForSelector('[name=bpm]');await responsive(b);
  const track=await b.locator('#priceRange').boundingBox();
  await b.mouse.move(track.x+12,track.y+track.height/2);await b.mouse.down();
@@ -214,6 +272,9 @@ try{
  await b.click('#clipCancel');
  await b.goto(base+'demo.html?source=local#catalog');await b.getByText(/пока нет записей/).waitFor();
  await b.click('[data-source=demo]');assert.equal(await b.locator('#tracks h3').count(),4);
+ await b.locator('.track h3 a').first().click();await b.waitForSelector('#single');
+ assert.equal(await b.locator('#more .track').count(),3);
+ await b.goto(base+'demo.html?source=demo#catalog');await b.waitForSelector('.track');
  await b.click('[data-role=buyer]');
  await b.click('.track .like');
  await b.click('[data-tab=favorites]');assert.equal(await b.locator('#tracks h3').count(),1);
@@ -226,7 +287,7 @@ try{
  await b.click('#profileForm button[type=submit]');await b.getByText(/уже занят/).waitFor();
  await b.click('#signOut');await b.waitForSelector('#loginForm');
  assert.deepEqual(problems,[]);
- console.log('PASS: login/logout, profiles, forms, cleanup, two sessions, preview playback, search, 375/1366');
+ console.log('PASS: draft, edit, unpublish/republish, guest beat, favorites, share, login, profiles, cleanup, two sessions, preview playback, search, 375/1366');
 }catch(e){
  console.error(e.message,await current?.url(),(await current?.locator('body').innerText()).slice(0,440));process.exitCode=1;
 }finally{await browser.close()}

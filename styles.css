@@ -605,3 +605,9 @@ h1,h2{font-weight:550;letter-spacing:-.05em}
  .mini .scrub{grid-area:3/1/4/-1}
  .mini .scrub input{touch-action:none}
 }
+
+.track-player{display:flex;align-items:center;gap:10px;min-width:0}
+.track-player .play-btn{width:40px;height:40px;flex:none}
+.track .cover a{display:block}
+.track .name h3 a:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:720px){.track-player{grid-column:1/-1;grid-row:2}}

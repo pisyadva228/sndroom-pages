@@ -10,9 +10,9 @@
   <link rel="manifest" href="site.webmanifest">
   <link rel="preload" href="assets/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=14">
+  <link rel="stylesheet" href="styles.css?v=15">
   <script defer src="menu.js?v=14"></script>
-  <script defer src="vendor/supabase-2.120.1.js"></script><script defer src="auth-config.js?v=2"></script><script defer src="community.js?v=1"></script><script defer src="music.js?v=14"></script><script defer src="clip.js?v=2"></script><script defer src="demo.js?v=14"></script>
+  <script defer src="vendor/supabase-2.120.1.js"></script><script defer src="auth-config.js?v=2"></script><script defer src="community.js?v=1"></script><script defer src="music.js?v=16"></script><script defer src="price.js?v=1"></script><script defer src="clip.js?v=3"></script><script defer src="demo.js?v=15"></script>
   <link rel="stylesheet" href="community.css?v=1">
   <link rel="stylesheet" href="clip.css?v=2">
 </head>
@@ -96,8 +96,14 @@
         <div class="clip-summary"><small>В открытый доступ попадут только выбранные 30 секунд. Для короткого трека будет слышна вся запись.</small>
           <output id="clipMessage"></output><button type="button" class="btn light" id="editClip" hidden>Выбрать фрагмент</button>
         </div>
-        <label class="publish-check"><input type="checkbox" name="publish"> Опубликовать в общем каталоге</label>
-        <p class="community-note">Для публикации <a href="account.html" target="_blank" rel="noopener">войди в аккаунт</a>. Оригинал в облаке доступен только владельцу. Без галочки оба файла останутся в этом браузере и будут доступны всем его пользователям.</p>
+        <label>Где сохранить
+          <select name="destination">
+            <option value="local">Только в этом браузере</option>
+            <option value="draft">Черновик в «Моих работах»</option>
+            <option value="public">Опубликовать в каталоге</option>
+          </select>
+        </label>
+        <p class="community-note">Для облачного сохранения <a href="account.html" target="_blank" rel="noopener">войди в аккаунт</a>. Оригинал в облаке доступен только тебе. Превью доступно по прямой ссылке даже вне каталога. Локальные файлы доступны всем пользователям этого браузера. <a href="works.html">Мои работы</a></p>
         <button class="btn primary" type="submit">Сохранить бит</button>
       <p id="formError" role="alert"></p></form>
 </section>

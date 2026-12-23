@@ -47,6 +47,7 @@ async function one(storeName, id) {
 
 const $ = selector => document.querySelector(selector);
 const form=$('#listingForm');
+if(new URLSearchParams(location.search).get('save')==='draft')form.elements.destination.value='draft';
 const lookup=$('#lookup');
 const modal=$('#checkout');
 const params=()=>new URLSearchParams(location.search);
@@ -297,7 +298,7 @@ function mime(file){
   const ext=file.name.toLowerCase().match(/\.(mp3|wav|m4a|ogg|flac|zip)$/)?.[1];
   return formats[ext];
 }
-async function publishBeat(fields,details,preview,delivery){
+async function publishBeat(fields,details,preview,delivery,publish){
   const {data,error}=await market.auth.getUser();
   if(error||!data.user)throw Error('Для публикации войди в аккаунт SNDRoom.');
   const card=await market.from('author_cards').select('id').eq('id',data.user.id).maybeSingle();
@@ -322,6 +323,7 @@ async function publishBeat(fields,details,preview,delivery){
       await market.from('listings').delete().eq('id',id).eq('published',false);
     throw err;
   }
+  if(!publish)return;
   // An ambiguous network failure may have committed; never remove a published item.
   const done=await market.from('listings').update({published:true}).eq('id',id).select('id').single();
   if(done.error)throw Error('Публикация не подтверждена. Обнови каталог перед повторной попыткой.');
@@ -354,7 +356,7 @@ form.onsubmit=async event=>{
   if(!Number.isInteger(price)||price<1||price>100000)return invalid('price','Укажи целую цену от 1 до 100 000 ₽.');
   if(!preview)return invalid('delivery','Выбери и подтверди фрагмент для превью.');
   if(!delivery.size||delivery.size>80*1024*1024||!mime(delivery))return invalid('delivery','Выбери аудио или ZIP до 80 МБ.');
-  const shared=data.has('publish');
+  const publish=data.get('destination')==='public', shared=publish||data.get('destination')==='draft';
   if(shared&&delivery.size>50*1024*1024)return invalid('delivery','Для публикации выбери файл до 50 МБ.');
   const id=crypto.randomUUID();
   const btn=form.querySelector('button[type=submit]');
@@ -370,9 +372,10 @@ form.onsubmit=async event=>{
       catch{return invalid('cover','Проверь изображение. JPG, PNG или WebP до 2 МБ.')}
     }
     if(shared){
-      try{await publishBeat(fields,details,preview,delivery)}
+      try{await publishBeat(fields,details,preview,delivery,publish)}
       catch(err){error.textContent=err.message;return}
       dirty=false;form.reset();
+      if(!publish){location.assign('works.html');return}
       noticeText='Бит опубликован. Покупки пока отключены.';
       await loadListings();go('catalog');return;
     }

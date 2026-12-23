@@ -121,10 +121,28 @@ const music = (() => {
     };
   }
 
+  function beatUrl(item){
+    return 'beat.html?id='+encodeURIComponent(item.id)+(item.key?'&source=demo':item.remote?'':'&source=local');
+  }
+  function favorite(like,item,options={}){
+    function mark(){
+      if(like.classList.contains('full-like'))like.textContent=saved.has(item.id)?'В избранном':'В избранное';
+      like.setAttribute('aria-pressed',String(saved.has(item.id)));
+      like.setAttribute('aria-label',(saved.has(item.id)?'Убрать из избранного — ':'В избранное — ')+item.title);
+    }
+    mark();
+    like.onclick=()=>{
+      if(saved.has(item.id))saved.delete(item.id);else saved.add(item.id);
+      try{localStorage.setItem('sndroom-likes',JSON.stringify([...saved]))}
+      catch{notify('Избранное доступно только до обновления страницы.')}
+      mark();
+      if(options.onLike)options.onLike();
+    };
+  }
   function list(items,options={}){
     const target=options.target || document.getElementById('tracks');
     for(const node of target.children)controls.delete(node);
-    if(active && !items.includes(active) && !document.getElementById('demoShelf'))stop();
+    if(!options.keepPlaying && active && !items.includes(active) && !document.getElementById('demoShelf'))stop();
     target.replaceChildren();
     for(const item of items){
       const el=document.querySelector('#row').content.firstElementChild.cloneNode(true);
@@ -132,7 +150,22 @@ const music = (() => {
       const art=el.querySelector('img');
       art.id='art-'+item.id;
       art.src=item.cover?.startsWith('data:image/jpeg;base64,')?item.cover:'assets/'+(item.key||'beats')+'.webp';
-      el.querySelector('h3').textContent=item.title;
+      const title=document.createElement('a');
+      title.href=beatUrl(item);
+      title.textContent=item.title;
+      el.querySelector('h3').append(title);
+      const artwork=document.createElement('a');
+      artwork.href=title.href;
+      artwork.setAttribute('aria-label','Открыть бит '+item.title);
+      art.replaceWith(artwork);
+      artwork.append(art);
+      if(!document.body.classList.contains('index')){
+        const player=document.createElement('div');
+        player.className='track-player';
+        const wave=el.querySelector('.scrub');
+        wave.replaceWith(player);
+        player.append(el.querySelector('.play-btn'),wave);
+      }
       const byline=el.querySelector('.name span');
       if(item.author)byline.append(community.authorLink(item.author));
       else byline.textContent=builtIn?'SNDRoom · демо':item.remote?'Профиль скрыт':'Локальная запись';
@@ -149,19 +182,7 @@ const music = (() => {
       byline.append(style);
       el.querySelector('.genre').textContent=item.genre;
       el.querySelector('.tempo').textContent=item.bpm?item.bpm+' BPM':'';
-      const like=el.querySelector('.like');
-      function mark(){
-        like.setAttribute('aria-pressed',String(saved.has(item.id)));
-        like.setAttribute('aria-label',(saved.has(item.id)?'Убрать из избранного — ':'В избранное — ')+item.title);
-      }
-      mark();
-      like.onclick=()=>{
-        if(saved.has(item.id))saved.delete(item.id);else saved.add(item.id);
-        try{localStorage.setItem('sndroom-likes',JSON.stringify([...saved]))}
-        catch{notify('Избранное доступно только до обновления страницы.')}
-        mark();
-        if(options.onLike)options.onLike();
-      };
+      favorite(el.querySelector('.like'),item,options);
       const price=el.querySelector('.price');
       price.textContent=money(item.price);
       if(!options.buy){
@@ -211,5 +232,5 @@ const music = (() => {
     }
     refreshFeed();
   }
-  return {songs, list, saved, stop, money};
+  return {songs, list, saved, stop, money, bind, favorite, beatUrl};
 })();
