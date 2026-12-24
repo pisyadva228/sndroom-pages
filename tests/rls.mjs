@@ -30,7 +30,13 @@ await sql(`alter table profiles drop constraint profiles_roles_check, add constr
 alter table profiles add check(id='${omni}' or not roles && array['developer']);
 insert into auth.users values ('${omni}','{}');
 update profiles set roles=array['developer'] where id='${omni}';`);
-for(const f of migrations)await run('migrations',f);
+for(const f of migrations){
+  if(f.endsWith('_preview_edits.sql')){
+    // Simulate the private-bucket switch performed via the Storage API.
+    await sql("update storage.buckets set public=false where id='beat-previews'");
+  }
+  await run('migrations',f);
+}
 await as(omni);
 await pg.query("select save_author('Omni','',array['developer'],null,'OnlyDev',array[]::text[],null)");
 await count("author_cards where 'developer'=any(roles)",1);
@@ -84,6 +90,17 @@ await as(b);await assert.rejects(edit('foreign draft'),/unavailable/);
 assert.equal((await pg.query('update listings set published=true')).affectedRows,0);
 await as(a);await sql('update listings set published=true');
 await as();await count("listings where title='Revised'",1);
+const version='77777777-7777-4777-8777-777777777777';
+const replace=ver=>pg.query("select public.save_beat_edit($1,'Next','body',800,'House','test',null,142::smallint,'C maj','UK','@user',$2)",[id,ver]);
+const upload=()=>pg.query("insert into storage.objects values('beat-previews',$1)",[a+'/'+id+'-'+version+'.wav']);
+await assert.rejects(replace(null),/permission denied/);
+await as(b);await assert.rejects(upload(),/row-level/);await assert.rejects(replace(null),/unavailable/);
+await as(a);await assert.rejects(replace(version),/Missing clip/);
+await count("listings where title='Revised'",1);
+await upload();await replace(version);await replace(null);
+await count("beat_details where bpm=142 and musical_key='C maj' and subgenre='UK' and credits='@user' and preview_version='"+version+"'",1);
+await as(b);await count('storage.objects',0);await assert.rejects(replace(version),/unavailable/);
+await as();await count('storage.objects',0);
 await sql('reset role');
 for(const f of [...migrations].reverse())await run('rollback',f);
 await count('profiles',4);await count('listings',1);await count('sndroom_archive.author_cards',2);

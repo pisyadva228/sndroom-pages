@@ -1,4 +1,4 @@
-// Only a freshly encoded PCM excerpt is eligible for the public bucket.
+// Only a freshly encoded PCM excerpt is eligible for preview storage.
 const clipEditor = (() => {
   const form=document.querySelector('#listingForm');
   const syncPrice=bindPrice(form);
@@ -78,9 +78,9 @@ const clipEditor = (() => {
   };
   play.onclick=async()=>{
     if(source)return stop();
+    const ticket=revision;
     try{
       context??=new AudioContext();
-      const ticket=revision;
       await context.resume();
       if(ticket!==revision||!dialog.open||!audio||source)return;
       source=context.createBufferSource();
@@ -97,7 +97,7 @@ const clipEditor = (() => {
         animation=requestAnimationFrame(tick);
       }
       tick();
-    }catch{stop();el('clipHint').textContent='Не удалось включить звук. Повтори попытку.'}
+    }catch{if(ticket!==revision)return;stop();el('clipHint').textContent='Не удалось включить звук. Повтори попытку.'}
   };
   function encode(){
     const n=length(), channels=Math.min(2,audio.numberOfChannels);
@@ -127,23 +127,26 @@ const clipEditor = (() => {
     dialog.close();
   };
   el('clipCancel').onclick=()=>dialog.close();
-  dialog.onclose=()=>{
+  function release(){
+    drag=null;
     stop();revision++;audio=null;
     if(!confirmed)message.textContent='Для сохранения выбери фрагмент.';
     if(context){context.close().catch(()=>{});context=null}
-  };
-  async function open(){
-    const input=alternate.required?alternate:original;
-    const file=input.files[0];
+  }
+  // The queued close event may belong to a previous dialog session.
+  dialog.onclose=()=>{if(!dialog.open)release()};
+  async function open(file){
+    if(!file)file=(alternate?.required?alternate:original)?.files[0];
     if(!file)return;
+    if(audio||context)release();
     const ticket=++revision;
     music.stop();
-    dialog.showModal();
+    if(!dialog.open)dialog.showModal();
     el('clipBody').hidden=true;
     el('clipHint').textContent='Строим звуковую дорожку…';
     play.disabled=confirm.disabled=true;
     try{
-      if(file.size>80*1024*1024||!/\.(mp3|wav|m4a|ogg|flac)$/i.test(file.name))throw Error();
+      if(file.size>80*1024*1024||(file.name&&!/\.(mp3|wav|m4a|ogg|flac)$/i.test(file.name)))throw Error();
       const decoder=new OfflineAudioContext(2,1,rate);
       const decoded=await decoder.decodeAudioData(await file.arrayBuffer());
       if(ticket!==revision||!dialog.open)return;
@@ -157,19 +160,22 @@ const clipEditor = (() => {
   }
   function clear(){
     revision++;confirmed=null;savedStart=0;audio=null;stop();
-    message.textContent='';edit.hidden=true;
+    message.textContent='';
+    if(edit)edit.hidden=true;
   }
-  original.onchange=()=>{
+  if(original)original.onchange=()=>{
     clear();
     alternate.value='';
     alternate.required=/\.zip$/i.test(original.files[0]?.name||'');
     el('zipSource').hidden=!alternate.required;
     if(!alternate.required&&original.files.length){edit.hidden=false;open()}
   };
-  alternate.onchange=()=>{clear();edit.hidden=!alternate.files.length;if(!edit.hidden)open()};
-  edit.onclick=open;
+  if(alternate)alternate.onchange=()=>{clear();edit.hidden=!alternate.files.length;if(!edit.hidden)open()};
+  if(edit)edit.onclick=()=>open();
   form.addEventListener('reset',()=>{
-    clear();alternate.required=false;el('zipSource').hidden=true;queueMicrotask(syncPrice);
+    clear();
+    if(alternate){alternate.required=false;el('zipSource').hidden=true}
+    queueMicrotask(syncPrice);
   });
-  return {file:()=>confirmed};
+  return {file:()=>confirmed,open,clear,syncPrice};
 })();

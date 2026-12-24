@@ -26,7 +26,7 @@
     const {beat_details,...row}=result.data;
     const {data:author}=await client.from('author_cards').select(community.cardFields).eq('id',row.seller_id).maybeSingle();
     return {...row,...(Array.isArray(beat_details)?beat_details[0]:beat_details),remote:true,author,
-      src:client.storage.from('beat-previews').getPublicUrl(row.seller_id+'/'+id).data.publicUrl};
+      src:community.previewUrl(id)};
   }
   function chips(selector,values){
     for(const value of values.filter(Boolean)){

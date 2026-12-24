@@ -1,4 +1,5 @@
 // Local only. playwright-core 1.49.1, Chromium 131. Set CHROME to executable.
+import {servePreview} from '../supabase/functions/beat-preview/serve.mjs';
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -7,7 +8,7 @@ const base='https://sn.test/';
 const problems=[];
 const people=['11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222'];
 const profile={display_name:'Alias',roles:['beatmaker'],bio:'',avatar_path:null};
-let related=false,card,listing,details,original,preview,failUpload=false;
+let staged,failEdit=false,related=false,card,listing,details,original,preview,failUpload=false;
 function wav(seconds){
   const n=16000*seconds,b=Buffer.alloc(n+44);
   b.write('RIFF');b.writeUInt32LE(n+36,4);b.write('WAVEfmt ',8);
@@ -43,11 +44,31 @@ async function session(index,width){
     return send(null);
   }
   if(p==='/rest/v1/author_cards')return send(card&&(!q.has('id')||q.get('id')==='eq.'+card.id)?[card]:[]);
-  if(p==='/rest/v1/rpc/edit_beat'){
+  if(p==='/functions/v1/beat-preview'){
+    const response=await servePreview(new Request(req.url(),{method:m,headers:req.headers()}),
+      {base:'https://test.invalid',anon:'reader',key:'server'},async(url,opts)=>{
+        if(url.includes('/rest/v1/listings?')){
+          assert(url.includes('published=eq.true'));
+          return Response.json(listing?.published&&q.get('id')===listing.id?[{...listing,beat_details:details}]:[]);
+        }
+        const suffix=details.preview_version?'-'+details.preview_version+'.wav':'';
+        assert(url.endsWith('/beat-previews/'+listing.seller_id+'/'+listing.id+suffix));
+        const headers={'content-type':'audio/wav'};
+        if(opts.headers.Range==='bytes=0-'){
+          headers['content-range']='bytes 0-'+(preview.length-1)+'/'+preview.length;
+          return new Response(preview,{status:206,headers});
+        }
+        return new Response(preview,{headers});
+      });
+    return route.fulfill({status:response.status,body:Buffer.from(await response.arrayBuffer()),headers:Object.fromEntries(response.headers)});
+  }
+  if(p==='/rest/v1/rpc/save_beat_edit'){
+    if(failEdit)return send({},409);
     const d=req.postDataJSON();
     if(index!==0||d.p_id!==listing.id)return send({},403);
     for(const k of ['title','description','genre','price'])listing[k]=d['p_'+k];
-    details.tags=d.p_tags;details.cover=d.p_cover;
+    Object.assign(details,{tags:d.p_tags,cover:d.p_cover,subgenre:d.p_subgenre,credits:d.p_credits,bpm:d.p_bpm,musical_key:d.p_key});
+    if(d.p_version){details.preview_version=d.p_version;assert(staged.path.endsWith(listing.id+'-'+d.p_version+'.wav'));preview=staged.bytes}
     return send(null);
   }
   if(p==='/rest/v1/listings'){
@@ -72,13 +93,16 @@ async function session(index,width){
         if(failUpload)return send({message:'upload failed'},400);
         const body=req.postDataBuffer(),start=body.indexOf('RIFF');
         assert(start>=0);
-        preview=body.subarray(start,start+body.readUInt32LE(start+4)+8);
+        const bytes=body.subarray(start,start+body.readUInt32LE(start+4)+8);
+        if(p.endsWith('.wav'))staged={path:p,bytes};else preview=bytes;
       }
       return send({Key:p});
     }
     if(m==='DELETE'){original=null;return send([])}
-    if(p.includes('/public/beat-previews/') && p.endsWith('/'+listing.seller_id+'/'+listing.id))
-      return route.fulfill({body:preview,contentType:'audio/wav'});
+    if(index===0&&p.endsWith('/beat-originals/'+user.id+'/'+listing.id)){
+      const start=original.indexOf('RIFF');
+      return route.fulfill({body:original.subarray(start,start+original.readUInt32LE(start+4)+8),contentType:'audio/wav'});
+    }
     return send({message:'private'},403);
   }
   if(p.startsWith('/assets/')||p.endsWith('.svg'))return route.fulfill({status:404});
@@ -154,6 +178,15 @@ try{
  await a.selectOption('[name=destination]','public');
  const submit=()=>a.click('#listingForm button[type=submit]');
  await a.setInputFiles('[name=delivery]',sample(45));
+ await a.waitForSelector('#clipConfirm:enabled');
+ // Simulate cancel and a fresh selection before the asynchronous close event.
+ await a.evaluate(()=>{
+   const input=document.querySelector('[name=delivery]');
+   document.querySelector('#clipCancel').click();
+   const files=new DataTransfer();
+   files.items.add(new File([input.files[0]],'new.wav',{type:'audio/wav'}));
+   input.files=files.files;input.dispatchEvent(new Event('change'));
+ });
  await a.waitForSelector('#clipConfirm:enabled');
  await a.click('#clipCancel');await submit();await a.getByText(/Выбери и подтверди/).waitFor();
  await a.click('#editClip');await a.waitForSelector('#clipConfirm:enabled');
@@ -234,26 +267,47 @@ try{
  await a.fill('#editor [name=description]','New description');await a.fill('#editor [name=genre]','House');
  await a.fill('#editor [name=tags]','tag1,tag2');await a.fill('#beatPrice','99900');
  await a.click('[data-adjust="100"]');await a.setInputFiles('#editor [name=cover]',picture);
- await a.click('#editor [type=submit]');await a.waitForSelector('#editor',{state:'hidden'});
+ await a.fill('#editor [name=bpm]','142');await a.selectOption('#editor [name=musical_key]','C maj');
+ await a.fill('#editor [name=subgenre]','UK House');await a.fill('#editor [name=credits]','@nova');
+ const previous=preview;
+ await a.click('#replaceClip');await a.waitForSelector('#clipConfirm:enabled');await a.press('#clipStart','Home');
+ await a.click('#clipPlay');await a.waitForFunction(()=>parseFloat(document.querySelector('#clipCursor').style.left)>0);
+ await a.click('#clipConfirm');
+ failEdit=true;await a.click('#editor [type=submit]');await a.getByText(/Не удалось сохранить изменения/).waitFor();
+ assert.equal(preview,previous);assert.equal(original,stored);const firstUpload=staged;
+ failEdit=false;await a.click('#editor [type=submit]');await a.waitForSelector('#editor',{state:'hidden'});
  await a.reload();await a.waitForSelector('.work-row');assert.equal(await a.innerText('.work-row h2'),'Edited');
+ assert.equal(firstUpload,staged);assert(!preview.equals(previous));assert(!preview.subarray(88244,89268).some(Boolean));
  assert.equal(listing.price,100000);assert.equal(details.tags,'tag1,tag2');
  await a.setViewportSize({width:375,height:820});await responsive(a);
  await a.click('.work-row button:first-child');await a.waitForSelector('#editor');
  assert(await a.locator('#editor').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+ assert.equal(await a.inputValue('#editor [name=bpm]'),'142');
+ assert.equal(await a.inputValue('#editor [name=musical_key]'),'C maj');
+ assert.equal(await a.inputValue('#editor [name=subgenre]'),'UK House');
+ assert.equal(await a.inputValue('#editor [name=credits]'),'@nova');
+ await a.click('#replaceClip');await a.waitForSelector('#clipConfirm:enabled');
+ await a.click('#clipCancel');
  await a.click('#cancel');await a.click('.work-row button:last-child');await a.getByText('Черновик',{exact:true}).waitFor();
  await b.goto(link);await b.getByText(/снят с публикации/).waitFor();assert(!await b.isVisible('#single'));
+ const checkClip=()=>b.evaluate(async id=>(await fetch('/functions/v1/beat-preview?id='+id)).status,listing.id);
+ assert.equal(await checkClip(),404);
+ assert.equal(await b.evaluate(async url=>(await fetch(url)).status,'/storage/v1/object/public/beat-previews/'+people[0]+'/'+listing.id),403);
  await a.click('.work-row button:last-child');await a.waitForSelector('.state.live');
  assert.equal(original,stored);
  await a.setViewportSize({width:1366,height:900});await a.click('.work-row h2 a');await a.waitForSelector('#single');await responsive(a);
  await b.reload();await b.waitForSelector('#single');assert.equal(await b.innerText('#description'),'New description');
- assert.equal(await b.innerText('h1'),'Edited');
+ assert.equal(await b.innerText('h1'),'Edited');assert.equal(await checkClip(),200);
+ for(const t of ['UK House','142 BPM','C maj'])assert((await b.innerText('#facts')).includes(t));
+ assert((await b.innerText('#credits')).includes('@nova'));
+ await b.click('#transport button');await b.waitForFunction(()=>document.querySelector('#transport input').valueAsNumber>0);
  await a.goto(base+'works.html');await a.click('.work-head a');
  await a.waitForSelector('[name=destination]');assert.equal(await a.inputValue('[name=destination]'),'draft');
  await a.fill('[name=title]','Draft');
  await a.selectOption('[name=genre]','Поп');await a.fill('[name=bpm]','100');await a.selectOption('[name=musical_key]','A min');
  await a.setInputFiles('[name=delivery]',sample(3));
  await a.waitForSelector('#clipConfirm:enabled');await a.click('#clipConfirm');await submit();
- await a.waitForSelector('.work-row');assert(!listing.published);assert.equal(await a.innerText('.work-row h2'),'Draft');
+ await a.waitForSelector('.work-row');assert(!listing.published);assert.equal(await checkClip(),404);assert.equal(await a.innerText('.work-row h2'),'Draft');
  await a.click('.work-row button:last-child');await a.waitForSelector('.state.live');
  current=b;
  await b.goto(base+'demo.html#create');await b.waitForSelector('[name=bpm]');await responsive(b);
@@ -289,5 +343,5 @@ try{
  assert.deepEqual(problems,[]);
  console.log('PASS: draft, edit, unpublish/republish, guest beat, favorites, share, login, profiles, cleanup, two sessions, preview playback, search, 375/1366');
 }catch(e){
- console.error(e.message,await current?.url(),(await current?.locator('body').innerText()).slice(0,440));process.exitCode=1;
+ console.error(e.stack,await current?.url(),(await current?.locator('body').innerText()).slice(0,440));process.exitCode=1;
 }finally{await browser.close()}

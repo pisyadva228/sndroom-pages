@@ -313,7 +313,7 @@ async function publishBeat(fields,details,preview,delivery,publish){
     if(meta.error)throw Error('Не удалось сохранить параметры бита.');
     for(const [bucket,file] of [['beat-originals',delivery],['beat-previews',preview]]){
       const storage=market.storage.from(bucket);
-      const result=await storage.upload(path,file,{contentType:mime(file)});
+      const result=await storage.upload(path,file,{contentType:mime(file),cacheControl:'0'});
       if(result.error)throw Error('Ошибка загрузки. Проверь формат, размер файла и подключение.');
       uploaded.push(storage);
     }

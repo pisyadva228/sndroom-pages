@@ -62,6 +62,7 @@ const community = (() => {
     }
   }
   const authors=client=>pages(()=>client.from('author_cards').select(cardFields).order('id'));
+  const previewUrl=id=>SNDROOM_AUTH.url+'/functions/v1/beat-preview?id='+encodeURIComponent(id);
   async function beats(client,people,owner) {
     const byId=new Map(people.map(person=>[person.id,person]));
     const rows=await pages(()=>{
@@ -72,7 +73,7 @@ const community = (() => {
     return rows.map(({beat_details,...row})=>({
       ...row,...(Array.isArray(beat_details)?beat_details[0]:beat_details),remote:true,source:'cloud',
       sellerId:row.seller_id,author:byId.get(row.seller_id),
-      src:client.storage.from('beat-previews').getPublicUrl(row.seller_id+'/'+row.id).data.publicUrl
+      src:previewUrl(row.id)
     }));
   }
   // Request small derivatives only for the visible result set, in bounded batches.
@@ -89,5 +90,5 @@ const community = (() => {
       }
     }
   }
-  return {roleNames,networks,icon,social,thumbnail,authorLink,authors,beats,covers,cardFields};
+  return {previewUrl,roleNames,networks,icon,social,thumbnail,authorLink,authors,beats,covers,cardFields};
 })();

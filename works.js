@@ -1,8 +1,41 @@
 (()=>{
   const client=window.supabase.createClient(SNDROOM_AUTH.url,SNDROOM_AUTH.key);
   const find=s=>document.querySelector(s), form=find('#listingForm'), editor=find('#editor');
-  const message=find('#message'), mine=find('#mine'), sync=bindPrice(form);
+  const message=find('#message'), mine=find('#mine'), sync=clipEditor.syncPrice;
   let owner,editing,busy=false;
+  const replace=find('#replaceClip'), mix=find('#mixFile'), hint=find('#clipMessage');
+  let original,staged;
+  function resetClip(){
+    original=staged=null;
+    clipEditor.clear();
+    mix.value='';
+    find('#mixField').hidden=true;
+  }
+  editor.onclose=()=>{if(!editor.open)resetClip()};
+  replace.onclick=async()=>{
+    if(busy)return;
+    const item=editing;
+    lock(true);
+    try{
+      if(!original){
+        hint.textContent='Загружаем оригинал…';
+        const response=await client.storage.from('beat-originals').download(owner+'/'+item.id);
+        if(response.error||!response.data)throw Error();
+        original=response.data;
+      }
+      if(!editor.open||editing!==item)return;
+      const signature=new Uint8Array(await original.slice(0,4).arrayBuffer());
+      if(original.type.includes('zip')||(signature[0]===80&&signature[1]===75)){
+        find('#mixField').hidden=false;
+        if(!mix.files[0]){hint.textContent='Выбери аудиомикс для архива.';return}
+      }
+      hint.textContent='';
+      await clipEditor.open(mix.files[0]||original);
+    }catch{hint.textContent='Оригинал недоступен. Повтори попытку.'}
+    finally{lock(false)}
+  };
+  mix.onchange=()=>{if(mix.files[0]){clipEditor.clear();replace.click()}};
+
   function node(tag,text,cls){
     const el=document.createElement(tag);
     if(text)el.textContent=text;
@@ -10,19 +43,14 @@
     return el;
   }
   function lock(value){
-    busy=value;
+    busy=value;replace.disabled=value;mix.disabled=value;
     for(const b of document.querySelectorAll('#mine button,#editor .studio-actions button'))b.disabled=value;
   }
   function edit(item){
-    editing=item;
+    resetClip();editing=item;
     form.reset();
-    for(const key of ['title','description','price','genre','tags','bpm','musical_key']){
+    for(const key of ['title','description','price','genre','tags','bpm','musical_key','subgenre','credits']){
       form.elements[key].value=item[key]??'';
-    }
-    for(const key of ['bpm','musical_key']){
-      const field=form.elements[key];
-      field.disabled=!!item[key];
-      field.parentElement.hidden=field.disabled;
     }
     sync();
     find('#editError').textContent='';
@@ -39,8 +67,8 @@
     error.textContent='Сохранение…';
     try{
       const data={p_id:item.id,p_bpm:Number(form.elements.bpm.value),p_key:form.elements.musical_key.value};
-      const patch={};
-      for(const field of ['title','description','price','genre','tags']){
+      const patch={bpm:data.p_bpm,musical_key:data.p_key};
+      for(const field of ['title','description','price','genre','tags','credits','subgenre']){
         patch[field]=data['p_'+field]=field==='price'?form.elements.price.valueAsNumber:form.elements[field].value.trim();
       }
       const file=form.elements.cover.files[0];
@@ -50,9 +78,21 @@
         catch{error.textContent='Нужна обложка JPG, PNG или WebP до 2 МБ.';return}
       }
       data.p_cover=cover??null;
-      const result=await client.rpc('edit_beat',data);
+      data.p_version=null;
+      const preview=clipEditor.file();
+      if(preview&&staged?.file!==preview){
+        // A failed save must not overwrite the currently published clip.
+        data.p_version=crypto.randomUUID();
+        const key=owner+'/'+item.id+'-'+data.p_version+'.wav';
+        const upload=await client.storage.from('beat-previews').upload(key,preview,
+          {contentType:'audio/wav',cacheControl:'0',upsert:false});
+        if(upload.error){error.textContent='Не удалось загрузить превью. Повтори попытку.';return}
+        staged={file:preview,version:data.p_version};
+      }
+      if(preview)data.p_version=staged.version;
+      const result=await client.rpc('save_beat_edit',data);
       if(result.error)throw result.error;
-      Object.assign(item,patch,{cover,bpm:data.p_bpm,musical_key:data.p_key});
+      Object.assign(item,patch,{cover});
       editor.close();
       draw(item);
       message.textContent='Изменения сохранены.';
@@ -110,7 +150,7 @@
     owner=data.user.id;
     for(let i=0;;i+=10){
       const result=await client.from('listings')
-        .select('id,seller_id,published,title,price,genre,description,beat_details(bpm,musical_key,tags,cover)')
+        .select('id,seller_id,published,title,price,genre,description,beat_details(bpm,musical_key,tags,cover,subgenre,credits)')
         .eq('seller_id',owner).order('created_at',{ascending:false}).order('id').range(i,i+9);
       if(result.error)throw result.error;
       for(const {beat_details,...row} of result.data){
