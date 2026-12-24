@@ -250,6 +250,7 @@ try{
  await responsive(b);
  assert.equal(await b.locator('#tracks h3').count(),1);
  assert(!await b.locator('body').innerText().then(s=>s.includes('private0@')));
+ await b.click('.track .level-button');await b.fill('.level-dialog input','37');await b.click('.level-dialog button');
  await b.click('.track .play-btn');
  await b.waitForFunction(()=>document.querySelector('.scrub input').valueAsNumber>0);
  assert.equal(await b.evaluate(async path=>(await fetch(path)).status,'/storage/v1/object/beat-originals/'+people[0]+'/'+listing.id),403);
@@ -274,6 +275,7 @@ try{
  assert.equal(await b.innerText('#more h3'),'More');
  related=false;
  assert((await b.getAttribute('.studio-actions .dm-write','href')).endsWith('&beat='+listing.id));
+ assert.equal(await b.inputValue('.level-dialog input'),'37');
  const link=b.url();assert(link.endsWith('beat.html?id='+listing.id));
  assert.equal(await b.locator('h1').innerText(),'Skyline');
  await b.click('#transport button');await b.waitForFunction(()=>document.querySelector('#transport input').valueAsNumber>0);
@@ -372,6 +374,44 @@ try{
  await login(b);await b.fill('[name=handle]','AL_ias');
  await b.click('#profileForm button[type=submit]');await b.getByText(/уже занят/).waitFor();
  await b.click('#signOut');await b.waitForSelector('#loginForm');
+ const offerRows=[];
+ await a.route('**/rest/v1/offers*',async r=>{
+   const req=r.request(),q=new URL(req.url()).searchParams;
+   assert(!q.get('select').includes('archive'));
+   const record=offerRows.find(x=>'eq.'+x.id===q.get('id'));
+   const send=json=>r.fulfill({json});
+   if(req.method()==='POST'){
+     const row={...req.postDataJSON(),seller_id:people[0],id:crypto.randomUUID()};
+     assert(row.cover.startsWith('data:image/jpeg'));
+     if(row.kind==='kit')assert(row.archive);
+     delete row.archive;offerRows.push(row);return send({id:row.id});
+   }
+   if(req.method()==='PATCH'){assert.equal(q.get('seller_id'),'eq.'+people[0]);Object.assign(record,req.postDataJSON());return send({id:record.id})}
+   if(record)return send(record);
+   if(q.has('kind')){assert.equal(q.get('published'),'eq.true');return send(offerRows.filter(x=>x.published&&'eq.'+x.kind===q.get('kind')))}
+   return send(offerRows);
+ });
+ await a.route('**/storage/v1/object/beat-originals/*/kits/*',r=>r.fulfill({json:{Key:'private'}}));
+ for(const k of ['kit','mix','custom','cover','feat','collab']){
+   await a.goto(base+'demo.html?kind='+k+'#create');
+   await a.waitForSelector('.offer-editor');await responsive(a);
+   const f=a.locator('.offer-editor');
+   for(const [field,value] of Object.entries({title:k+' work',description:'Original text',details:'3 days',example:'https://example.org/demo'}))await f.locator('[name='+field+']').fill(value);
+   await f.locator('[name=picture]').setInputFiles(picture);
+   if(k==='kit')await f.locator('[name=archive]').setInputFiles({name:'kit.zip',mimeType:'application/zip',buffer:Buffer.from([80,75,3,4,0])});
+   await f.locator('button').click();
+   await a.waitForSelector('.offer-card');
+   assert.equal(await a.innerText('.offer-card h3'),k+' work');
+   await responsive(a);
+ }
+ await a.goto(base+'works.html');await a.waitForSelector('#manageOffers .offer-card');
+ assert.equal(await a.locator('.offer-card').count(),6);
+ await a.locator('.offer-actions button').first().click();await a.getByText('Драмкит · Черновик').waitFor();
+ await a.locator('.offer-actions a[href*="offer="]').first().click();
+ await a.fill('.offer-editor [name=title]','Edited kit');
+ await a.selectOption('.offer-editor select','live');
+ await a.click('.offer-editor button');await a.getByText('Edited kit').waitFor();
+ assert(offerRows[0].published);
  assert.deepEqual(problems,[]);
  console.log('PASS: draft, edit, unpublish/republish, guest beat, favorites, share, login, profiles, cleanup, two sessions, preview playback, search, 375/1366');
 }catch(e){

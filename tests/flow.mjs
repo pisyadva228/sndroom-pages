@@ -70,6 +70,8 @@ try{
   assert.equal(await page.evaluate(()=>window.shared),base+'beat.html?id=beat-1');
   await page.click('.current .save');
   assert(await page.evaluate(()=>JSON.parse(localStorage['sndroom-likes']).includes('beat-1')));
+  await page.click('.current .level-button');
+  await page.fill('.level-dialog input','31');await page.click('.level-dialog button');
   await page.click('.current .flow-art');
   await page.waitForFunction(()=>document.querySelector('audio').currentTime>0);
   await page.click('.current .toggle');
@@ -87,6 +89,7 @@ try{
   }
   await page.waitForFunction(()=>document.querySelector('audio').src.endsWith('beat-0')&&!document.querySelector('audio').paused);
   await page.waitForTimeout(500);
+  assert.equal(await page.evaluate(()=>document.querySelector('audio').volume),.31);
   assert.equal(await page.locator('.current h2').innerText(),'Night Shift');
   if(width>600){
     await page.mouse.move(600,420);await page.mouse.wheel(0,250);

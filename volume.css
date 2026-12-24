@@ -1,0 +1,11 @@
+.level-dialog{width:min(330px,90vw);border:1px solid #ffffff30;color:white;background:#18181a;padding:24px;border-radius:20px}
+.level-dialog output{float:right;font-variant-numeric:tabular-nums}
+.level-dialog input{width:100%;margin:16px 0;height:36px;accent-color:white}
+.level-dialog button{width:100%}
+button.level-button{flex:none;display:grid;place-items:center;width:34px;height:38px;border-radius:50%;color:#ddd;padding:0}
+button.level-button:hover{background:#ffffff15}
+button.level-button svg.icon{width:20px;height:20px;flex:none}
+.level-button:not(.muted-level) path:last-child,.level-button.muted-level path:nth-child(2){display:none}
+.scrub:has(.level-button) input{width:calc(100% - 96px)}
+.flow-player:has(.level-button){gap:9px}
+@media(max-width:410px){.flow-player:has(.level-button){gap:4px}.flow-player .timeline div{gap:2px;font-size:10px}.flow-player .more.btn{padding:9px;font-size:13px}}

@@ -12,11 +12,12 @@
   <link rel="preload" href="assets/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css?v=15">
   <script defer src="menu.js?v=15"></script>
-  <script defer src="vendor/supabase-2.120.1.js"></script><script defer src="auth-config.js?v=2"></script><script defer src="inbox.js?v=1"></script><script defer src="community.js?v=4"></script><script defer src="music.js?v=18"></script><link rel="stylesheet" href="clip.css?v=2"><script defer src="price.js?v=1"></script><script defer src="clip.js?v=4"></script><script defer src="genres.js?v=3"></script><script defer src="works.js?v=4"></script>
+  <script defer src="vendor/supabase-2.120.1.js"></script><script defer src="auth-config.js?v=2"></script><script defer src="inbox.js?v=1"></script><script defer src="community.js?v=4"></script><link rel="stylesheet" href="volume.css?v=1"><script defer src="volume.js?v=1"></script><script defer src="music.js?v=19"></script><link rel="stylesheet" href="clip.css?v=2"><script defer src="price.js?v=1"></script><script defer src="clip.js?v=5"></script><script defer src="genres.js?v=3"></script><script defer src="works.js?v=5"></script>
   <link rel="stylesheet" href="community.css?v=3">
 <link rel="stylesheet" href="studio.css?v=1">
   <link rel="stylesheet" href="ui.css?v=3">
   <link rel="stylesheet" href="genres.css?v=1">
+<link rel="stylesheet" href="offers.css?v=1"><script defer src="offers.js?v=1"></script>
 </head>
 <body class="demo">
   <a class="skip-link" href="#main">К содержанию</a>
@@ -26,6 +27,7 @@
   <nav aria-label="Главное меню"><details id="categories"><summary>Категории <svg class="icon down" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="dropdown"><a href="beats.html">Биты</a>
 <a href="sound-kits.html">Саунд-киты</a>
 <a href="vocals-features.html">Вокал и фиты</a>
+<a href="collabs.html">Коллаборации</a>
 <a href="mix-master.html">Сведение и мастеринг</a>
 <a href="covers.html">Обложки</a>
 <a href="visualizers.html">Визуалайзеры и сниппеты</a>
@@ -43,6 +45,7 @@
   <div><h2>Категории</h2><a href="beats.html">Биты</a>
 <a href="sound-kits.html">Саунд-киты</a>
 <a href="vocals-features.html">Вокал и фиты</a>
+<a href="collabs.html">Коллаборации</a>
 <a href="mix-master.html">Сведение и мастеринг</a>
 <a href="covers.html">Обложки</a>
 <a href="visualizers.html">Визуалайзеры и сниппеты</a>
@@ -53,11 +56,11 @@
 </dialog>
   <main id="main" class="wrap market studio">
     <a class="crumb" href="account.html">← Мой профиль</a>
-    <div class="work-head"><h1>Мои работы</h1><a class="btn primary" href="demo.html?save=draft#create">Добавить бит</a></div>
-    <p class="muted">Облачные биты и черновики. <a href="demo.html?source=local#catalog">Записи на этом устройстве</a></p>
+    <div class="work-head"><h1>Мои работы</h1><a class="btn primary" href="demo.html?save=draft#create">Добавить работу</a></div>
+    <p class="muted">Публикации и черновики. <a href="demo.html?source=local#catalog">Записи на этом устройстве</a></p>
     <p id="message" role="status">Загружаем работы…</p>
     <a id="signin" hidden class="btn primary" href="account.html">Войти в аккаунт</a>
-    <div id="mine"></div>
+    <div id="mine"></div><section class="offers" id="manageOffers"></section>
     <dialog id="editor" aria-labelledby="editTitle">
       <form class="demo-form" id="listingForm">
         <h2 id="editTitle">Изменить бит</h2>

@@ -147,7 +147,7 @@
   async function load(){
     const {data,error}=await client.auth.getUser();
     if(error||!data.user){
-      message.textContent='Войди, чтобы управлять своими битами.';
+      message.textContent='Войди, чтобы управлять своими работами.';
       find('#signin').hidden=false;return;
     }
     owner=data.user.id;
@@ -161,7 +161,7 @@
       }
       if(result.data.length<10)break;
     }
-    message.textContent=mine.children.length?'':'Пока нет работ. Добавь бит и выбери черновик или публикацию.';
+    message.textContent=mine.children.length?'':'Пока нет битов.';
   }
   client.auth.onAuthStateChange((event,session)=>{
     if(owner&&session?.user?.id!==owner){mine.replaceChildren();editor.close();location.reload()}

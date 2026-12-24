@@ -56,11 +56,12 @@
     card.querySelector('.timeline span:last-child').textContent=duration?time(duration):'Превью';
   }
   let fade;
+  const output=soundLevel.media(player);
   function fadeIn(){
     if(!attached||player.paused)return;
     const start=performance.now();
     function step(now){
-      player.volume=Math.min(1,Math.max(0,(now-start)/160));
+      output.fade(Math.min(1,Math.max(0,(now-start)/160)));
       if(now-start<160)fade=requestAnimationFrame(step);
     }
     cancelAnimationFrame(fade);
@@ -87,7 +88,7 @@
       player.src=community.previewUrl(item.id);
     }
     if(player.ended)player.currentTime=0;
-    try{await player.play()}
+    try{output.start();await player.play()}
     catch(e){
       if(request!==token||e.name==='AbortError')return;
       enabled=false;
@@ -132,6 +133,7 @@
       const chip=document.createElement('span');chip.textContent=label;get('.traits').append(chip);
     }
     music.favorite(get('.save'),item);
+    get('.more').before(soundLevel.button());
     get('.share').onclick=()=>share(item);
     get('.flow-art').onclick=get('.toggle').onclick=toggle;
     get('input').oninput=e=>{if(attached===item){player.currentTime=e.target.valueAsNumber;sync()}};

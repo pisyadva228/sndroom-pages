@@ -6,6 +6,8 @@ const clipEditor = (() => {
   const dialog=el('clipDialog'), wave=el('clipWave'), bar=el('clipStart');
   const original=form.elements.delivery, alternate=el('zipAudio'), edit=el('editClip');
   const play=el('clipPlay'), confirm=el('clipConfirm'), message=el('clipMessage');
+  play.after(soundLevel.button());
+  let releaseGain;
   const rate=44100;
   let revision=0, audio, confirmed, context, source, drag, animation, savedStart=0;
   const length=()=>Math.min(audio.length,30*rate);
@@ -16,7 +18,7 @@ const clipEditor = (() => {
   };
   function stop(){
     cancelAnimationFrame(animation);
-    if(source){source.onended=null;source.stop();source.disconnect();source=null}
+    if(source){releaseGain?.();source.onended=null;source.stop();source.disconnect();source=null}
     play.textContent='Прослушать';
     el('clipCursor').hidden=true;
   }
@@ -85,7 +87,9 @@ const clipEditor = (() => {
       if(ticket!==revision||!dialog.open||!audio||source)return;
       source=context.createBufferSource();
       source.buffer=audio;
-      source.connect(context.destination);
+      const gain=context.createGain();
+      source.connect(gain).connect(context.destination);
+      releaseGain=soundLevel.listen(n=>gain.gain.value=n);
       source.onended=stop;
       const time=context.currentTime;
       source.start(time,start()/rate,length()/rate);

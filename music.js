@@ -10,6 +10,7 @@ const music = (() => {
   }));
   const money = n=>n.toLocaleString('ru-RU')+' ₽';
   const audio=new Audio();
+  const output=soundLevel.media(audio);
   audio.preload='none';
   const mini=document.querySelector('.mini');
   const dailyIndex=Math.floor(Date.now()/86400000)%songs.length;
@@ -75,7 +76,7 @@ const music = (() => {
         if(seq===loading && seek!==undefined)audio.currentTime=audio.duration*seek;
       };
     }
-    try{await audio.play()}catch(err){if(err.name!=='AbortError')notify('Не удалось запустить аудио. Проверь формат файла.')}
+    try{output.start();await audio.play()}catch(err){if(err.name!=='AbortError')notify('Не удалось запустить аудио. Проверь формат файла.')}
   }
   const peaks={"pulse":[27,13,8,23,13,27,13,4,24,22,16,11,5,23,23,14,28,13,8,25,13,27,13,4,25,24,17,10,5,24,24,14,26,13,8,24,13,27,13,4,24,22,16,10,5,22,23,14,28,13,8,25,13,27,13,4,25,24,16,10,5,24,24,13],"ruby":[26,11,9,24,8,23,27,16,27,12,10,25,8,23,27,16,28,12,4,26,8,23,26,16,25,12,9,22,8,21,23,16,26,11,8,24,8,23,26,15,27,11,8,24,8,23,26,16,28,11,9,26,8,23,26,16,25,12,8,22,8,21,23,14],"orbit":[28,13,8,25,14,28,13,4,25,23,17,11,5,24,25,14,27,13,8,23,14,26,13,4,28,27,16,11,5,27,26,14,28,13,9,25,14,28,13,4,25,24,16,11,5,24,25,14,26,13,9,23,15,26,13,4,28,27,17,11,5,27,26,14],"drive":[27,10,25,5,24,6,24,6,27,7,26,5,26,5,27,6,23,8,22,7,21,5,21,5,28,8,27,5,27,6,27,6,25,6,24,6,24,5,24,5,26,7,26,6,25,4,25,5,23,7,21,5,20,5,21,5,28,7,27,5,26,5,26,4]};
   let serial=0;
@@ -95,6 +96,7 @@ const music = (() => {
       <g stroke-width="1.85" stroke-linecap="round"><path stroke="#777" d="${bars}"/><path stroke="#fff" clip-path="url(#${id})" d="${bars}"/></g>
       </svg><input type="range" min="0" max="1000" value="0" step="1"><time></time>`;
     const seek=wave.querySelector('input');
+    wave.append(soundLevel.button());
     seek.setAttribute('aria-label','Перемотка — '+item.title);
     seek.oninput=()=>start(item,Number(seek.value)/1000);
   }

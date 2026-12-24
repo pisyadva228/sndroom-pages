@@ -1,0 +1,12 @@
+begin;
+drop trigger check_offer on public.offers;
+drop function sndroom_internal.check_offer();
+drop policy kit_upload on storage.objects;
+drop policy offers_live on public.offers;
+drop policy offers_own on public.offers;
+drop policy offers_edit on public.offers;
+drop policy offers_create on public.offers;
+create schema if not exists sndroom_archive;
+revoke all on schema sndroom_archive from public,anon,authenticated;
+alter table public.offers set schema sndroom_archive;
+commit;
