@@ -51,10 +51,23 @@
     }
     return face;
   }
+  const moths=['На вайбе','Огонь','Любовь','До слёз','Золотой хит','Спокойной ночи'];
+  const codes=moths.map((_,i)=>':sndroom-moth-'+(i+1)+':');
+  function preview(body){
+    const i=codes.indexOf(body);
+    return i<0?body:'Стикер · '+moths[i];
+  }
+  function sticker(i){
+    const art=el('span','moth-art');
+    art.setAttribute('role','img');
+    art.setAttribute('aria-label',moths[i]);
+    art.style.backgroundPosition=(i%3)*50+'% '+Math.floor(i/3)*100+'%';
+    return art;
+  }
   function person(p,r){
     const b=button('',()=>select(p),'person');
     const copy=el('div'),right=el('div');
-    copy.append(el('b','',p.nickname),el('small','',r?r.last_text:'@'+p.username));
+    copy.append(el('b','',p.nickname),el('small','',r?preview(r.last_text):'@'+p.username));
     if(r){
       const count=r['unread_'+inbox.side(r)];
       right.append(el('time','',date(r.updated_at)===date(Date.now())?clock(r.updated_at):date(r.updated_at)));
@@ -143,7 +156,11 @@
       if(day!==date(m.created_at)){day=date(m.created_at);fragment.append(el('div','date-label',day))}
       const own=me===m.sender,bubble=el('div',own?'bubble mine':'bubble');
       if(m.beat_id)bubble.append(tile(beats.get(m.beat_id)));
-      if(m.body)bubble.append(el('div','body-text',m.body));
+      const sprite=codes.indexOf(m.body);
+      if(sprite>=0&&!m.beat_id){
+        bubble.classList.add('sticker-message');
+        bubble.append(sticker(sprite));
+      }else if(m.body)bubble.append(el('div','body-text',m.body));
       const meta=el('div','meta',clock(m.created_at));
       if(own)meta.append(receipt(m,seen));
       bubble.append(meta);fragment.append(bubble);
@@ -182,23 +199,34 @@
   $('#send').onsubmit=async e=>{
     e.preventDefault();
     if(!active||busy||$('#submit').disabled)return;
-    const id=active.id,content=text.value.trim(),beat=pending?.id||null;
+    await send();
+  };
+  async function send(code){
+    if(!active||busy||blocked.has(active.id))return;
+    const id=active.id,content=code||text.value.trim(),beat=code?null:pending?.id||null;
     const signature=JSON.stringify([me,id,content,beat]);
     if(retry?.signature!==signature)retry={signature,token:crypto.randomUUID()};
     busy=true;composer();
     try{
       await action('send',{content,beat,token:retry.token},id);
       retry=null;
-      if(active?.id===id){
+      if(!code&&active?.id===id){
         if(text.value.trim()===content)text.value='';
         if(pending?.id===beat)pending=null;
-      }else drafts.delete(id);
+      }else if(!code)drafts.delete(id);
       await inbox.refresh();
     }catch(error){fail(error)}
     finally{busy=false;composer()}
   };
   $('#emoji').onclick=()=>{
-    popup('Эмодзи');
+    popup('Стикеры SNDRoom');
+    const pack=el('div','moth-pack');
+    moths.forEach((name,i)=>{
+      const pick=button('',()=>{dialog.close();send(codes[i])},'pick-moth');
+      pick.title=name;pick.setAttribute('aria-label','Отправить стикер «'+name+'»');
+      pick.append(sticker(i));pack.append(pick);
+    });
+    choices.append(pack,el('h3','emoji-label','Эмодзи'));
     for(const emoji of '🔥 ❤️ 🖤 🤝 🙌 🎧 🎹 🎤 🎶 🦋 💿 🚀 💯 👋 👍 👀 😎 😭 😂 🤍'.split(' ')){
       choices.append(button(emoji,()=>{
         if(text.value.length+emoji.length<=2000)text.setRangeText(emoji,text.selectionStart,text.selectionEnd,'end');
@@ -251,7 +279,7 @@
       popup('Жалоба на сообщение');
       const target=el('select');target.setAttribute('aria-label','Выбери сообщение');
       for(const m of messages.filter(m=>m.sender===id).reverse()){
-        target.add(new Option(clock(m.created_at)+' · '+(m.body||'Карточка бита').slice(0,65),m.id));
+        target.add(new Option(clock(m.created_at)+' · '+(preview(m.body)||'Карточка бита').slice(0,65),m.id));
       }
       const reason=el('textarea');reason.placeholder='Что произошло?';reason.maxLength=500;
       const send=button('Отправить жалобу',async()=>{

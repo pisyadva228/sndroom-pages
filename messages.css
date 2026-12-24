@@ -84,3 +84,10 @@
 }
 
 #picker option{background:#171719}
+#emoji img{filter:brightness(0) invert(1)}
+.moth-pack{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pick-moth{padding:3px;border-radius:14px}
+.moth-art{display:block;width:100%;aspect-ratio:1;background:url(assets/moths.webp) no-repeat;background-size:300% 200%}
+.bubble.sticker-message{background:none;color:#eee;width:min(154px,45vw);padding:0}
+.sticker-message .meta{justify-content:center}
+.emoji-label{font-size:14px;color:#bbb;padding:15px 8px 8px;margin-top:12px;border-top:1px solid var(--line)}
