@@ -2,6 +2,7 @@
   const client=window.supabase.createClient(SNDROOM_AUTH.url,SNDROOM_AUTH.key);
   const find=s=>document.querySelector(s), form=find('#listingForm'), editor=find('#editor');
   const message=find('#message'), mine=find('#mine'), sync=clipEditor.syncPrice;
+  const styles=genresUI.bind(form);
   let owner,editing,busy=false;
   const replace=find('#replaceClip'), mix=find('#mixFile'), hint=find('#clipMessage');
   let original,staged;
@@ -49,7 +50,8 @@
   function edit(item){
     resetClip();editing=item;
     form.reset();
-    for(const key of ['title','description','price','genre','tags','bpm','musical_key','subgenre','credits']){
+    styles.restore(item);
+    for(const key of ['title','description','price','genre','tags','bpm','musical_key','credits']){
       form.elements[key].value=item[key]??'';
     }
     sync();
@@ -67,8 +69,9 @@
     error.textContent='Сохранение…';
     try{
       const data={p_id:item.id,p_bpm:Number(form.elements.bpm.value),p_key:form.elements.musical_key.value};
-      const patch={bpm:data.p_bpm,musical_key:data.p_key};
-      for(const field of ['title','description','price','genre','tags','credits','subgenre']){
+      data.p_subgenres=styles.values();
+      const patch={bpm:data.p_bpm,musical_key:data.p_key,subgenres:data.p_subgenres,subgenre:data.p_subgenres[0]||''};
+      for(const field of ['title','description','price','genre','tags','credits']){
         patch[field]=data['p_'+field]=field==='price'?form.elements.price.valueAsNumber:form.elements[field].value.trim();
       }
       const file=form.elements.cover.files[0];
@@ -90,7 +93,7 @@
         staged={file:preview,version:data.p_version};
       }
       if(preview)data.p_version=staged.version;
-      const result=await client.rpc('save_beat_edit',data);
+      const result=await client.rpc('save_beat_styles',data);
       if(result.error)throw result.error;
       Object.assign(item,patch,{cover});
       editor.close();
@@ -150,7 +153,7 @@
     owner=data.user.id;
     for(let i=0;;i+=10){
       const result=await client.from('listings')
-        .select('id,seller_id,published,title,price,genre,description,beat_details(bpm,musical_key,tags,cover,subgenre,credits)')
+        .select('id,seller_id,published,title,price,genre,description,beat_details(bpm,musical_key,tags,cover,subgenre,subgenres,credits)')
         .eq('seller_id',owner).order('created_at',{ascending:false}).order('id').range(i,i+9);
       if(result.error)throw result.error;
       for(const {beat_details,...row} of result.data){

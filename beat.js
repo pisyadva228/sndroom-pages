@@ -19,7 +19,7 @@
   }
   async function published(){
     const result=await client.from('listings')
-      .select('id,seller_id,title,price,genre,description,beat_details(bpm,musical_key,tags,subgenre,credits,cover)')
+      .select('id,seller_id,title,price,genre,description,beat_details(bpm,musical_key,tags,subgenre,subgenres,credits,cover)')
       .eq('published',true).eq('id',id).maybeSingle();
     if(result.error)throw result.error;
     if(!result.data)return;
@@ -59,7 +59,7 @@
       roles.textContent=item.author.roles.map(r=>community.roleNames[r]).filter(Boolean).join(' · ');
       find('#by').append(community.authorLink(item.author),roles);
     }else find('#by').textContent=demo?'SNDRoom':local?'Доступно только в этом браузере':'Профиль автора недоступен';
-    chips('#facts',[item.genre,item.subgenre,item.bpm&&item.bpm+' BPM',item.musical_key]);
+    chips('#facts',[item.genre,...(item.subgenres||[item.subgenre]),item.bpm&&item.bpm+' BPM',item.musical_key]);
     chips('#tags',(item.tags||'').split(',').map(t=>t.trim()).filter(Boolean).map(t=>t.startsWith('#')?t:'#'+t));
     find('#amount').textContent=music.money(item.price);
     find('#description').textContent=item.description||'';

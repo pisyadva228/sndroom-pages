@@ -48,13 +48,14 @@ async function one(storeName, id) {
 const $ = selector => document.querySelector(selector);
 const form=$('#listingForm');
 if(new URLSearchParams(location.search).get('save')==='draft')form.elements.destination.value='draft';
+const styles=genresUI.bind(form);
 const lookup=$('#lookup');
 const modal=$('#checkout');
 const params=()=>new URLSearchParams(location.search);
 const current=()=>location.hash.slice(1)||'catalog';
 const getTab=()=>[...tabs,'favorites'].includes(current())?current():'catalog';
 const aliases={'Хип-хоп':'hiphop hip hop rap рэп','Трэп':'trap треп','R&B':'rnb рнб','Электроника':'electronic электро','Поп':'pop'};
-const clean=s=>s.toLowerCase().replace(/ё/g,'е').replace(/♯/g,'#').replace(/♭/g,'b').replace(/[^\p{L}\d#]/gu,'');
+const clean=s=>s.toLowerCase().replace(/ё/g,'е').replace(/й/g,'и').normalize('NFD').replace(/\p{M}/gu,'').replace(/♯/g,'#').replace(/♭/g,'b').replace(/[^\p{L}\d#]/gu,'');
 const describe=p=>p?[p.nickname,p.username,...p.roles.flatMap(r=>[r,community.roleNames[r]])].join(' '):'';
 const identity=p=>p?p.nickname+' @'+p.username:'';
 function source(){
@@ -92,6 +93,7 @@ function displayCatalog(){
   const fav=getTab()==='favorites';
   const query=params().get('q')||'';
   const filter=params().get('genre');
+  const selected=genresUI.unique(params().getAll('subgenre')).slice(0,5);
   const id=params().get('beat');
   const src=source();
   const terms=query.trim().split(/\s+/).map(x=>clean(x.replace(/^#/,''))).filter(Boolean);
@@ -120,6 +122,13 @@ function displayCatalog(){
     btn.onclick=()=>go(getTab(),{source:src,...(query?{q:query}:{}),...(index?{genre:name}:{})});
     genres.append(btn);
   }
+  genresUI.filter(genres,pool,filter,selected,items=>{
+    const next=new URLSearchParams({source:src});
+    if(query)next.set('q',query);
+    if(filter)next.set('genre',filter);
+    for(const style of items)next.append('subgenre',style);
+    go(getTab(),next);
+  });
   genres.hidden=!pool.length;
   const directory=params().has('artists') && !fav && src==='cloud';
   if(directory){
@@ -140,12 +149,13 @@ function displayCatalog(){
     music.list([]);
     return;
   }
-  if(id||query||filter){
+  if(id||query||filter||selected.length){
     const reset=create('a','Сбросить фильтры');reset.href='demo.html?source='+src+'#'+getTab();
     related.append(reset);
   }
   const tracks=pool.filter(item=>(!id||id===item.id)&&(!filter||filter===item.genre)&&
-    matches([item.title,item.genre,aliases[item.genre],item.subgenre,item.tags,item.credits,item.description,
+    (!selected.length||genresUI.styles(item).some(value=>selected.some(s=>genresUI.key(s)===genresUI.key(value))))&&
+    matches([item.title,...genresUI.tokens(item),aliases[item.genre],item.tags,item.credits,item.description,
       item.bpm?item.bpm+' BPM':'',item.musical_key,describe(item.author),item.key?'sndroom':'','бит биты инструментал beats'].join(' ')));
   community.covers(market,tracks);
   music.list(tracks,{
@@ -278,7 +288,10 @@ for(const btn of document.querySelectorAll('[data-role]')){
 lookup.onsubmit=e=>{
   e.preventDefault();
   const q=lookup.elements.q.value.trim();
-  go(getTab(),{source:source(),...(params().has('artists')?{artists:1}:{}),...(q?{q}:{})});
+  const next=params();
+  next.delete('beat');next.set('source',source());
+  if(q)next.set('q',q);else next.delete('q');
+  go(getTab(),next);
 };
 for(const a of document.querySelectorAll('[data-tab]')){
   a.onclick=e=>{
@@ -365,7 +378,7 @@ form.onsubmit=async event=>{
     if(data.get('kind')!=='beat')return invalid('kind','Пока можно добавить только бит.');
     const fields={id,title,price,genre:data.get('genre'),description:data.get('description').trim()};
     const details={kind:'beat',bpm:Number(data.get('bpm')),musical_key:data.get('musical_key'),
-      tags:data.get('tags').trim(),credits:data.get('credits').trim(),subgenre:data.get('subgenre').trim()};
+      tags:data.get('tags').trim(),credits:data.get('credits').trim(),subgenres:styles.values()};
     const cover=data.get('cover');
     if(cover.size){
       try{details.cover=await community.thumbnail(cover,320)}

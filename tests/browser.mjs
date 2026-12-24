@@ -62,12 +62,12 @@ async function session(index,width){
       });
     return route.fulfill({status:response.status,body:Buffer.from(await response.arrayBuffer()),headers:Object.fromEntries(response.headers)});
   }
-  if(p==='/rest/v1/rpc/save_beat_edit'){
+  if(p==='/rest/v1/rpc/save_beat_styles'){
     if(failEdit)return send({},409);
     const d=req.postDataJSON();
     if(index!==0||d.p_id!==listing.id)return send({},403);
     for(const k of ['title','description','genre','price'])listing[k]=d['p_'+k];
-    Object.assign(details,{tags:d.p_tags,cover:d.p_cover,subgenre:d.p_subgenre,credits:d.p_credits,bpm:d.p_bpm,musical_key:d.p_key});
+    Object.assign(details,{tags:d.p_tags,cover:d.p_cover,subgenres:d.p_subgenres,subgenre:d.p_subgenres[0]||'',credits:d.p_credits,bpm:d.p_bpm,musical_key:d.p_key});
     if(d.p_version){details.preview_version=d.p_version;assert(staged.path.endsWith(listing.id+'-'+d.p_version+'.wav'));preview=staged.bytes}
     return send(null);
   }
@@ -169,7 +169,22 @@ try{
  await a.press('#priceRange','Home');assert.equal(await a.inputValue('[name=price]'),'1');
  await a.fill('[name=price]','1400');
  await a.selectOption('[name=genre]','Трэп');
- await a.fill('[name=subgenre]','Дрилл');
+ assert.equal(await a.innerText('#styleCount'),'Выбрано 0/5');
+ const choose=async(page,name)=>page.check('#styleList [value="'+name+'"]');
+ await a.fill('#styleSearch','дрилл');await choose(a,'Drill');
+ await a.fill('#styleSearch','super trap');await choose(a,'Supertrap');
+ await a.fill('#styleSearch',"plugg'n'b");await choose(a,'Pluggnb');
+ await a.fill('#styleSearch','');await choose(a,'Hoodtrap');await choose(a,'New Jazz');
+ assert.equal(await a.innerText('#styleCount'),'Выбрано 5/5');
+ assert(await a.isDisabled('#styleList [value="Rage"]'));
+ await a.click('#stylesDialog [aria-label="Удалить New Jazz"]');
+ await choose(a,'Rage');await a.click('#stylesDone');
+ assert.equal(await a.locator('.style-field .style-chip').count(),5);
+ await a.click('.style-field .btn');await a.click('#stylesDialog [aria-label="Удалить Rage"]');await a.click('#stylesCancel');
+ assert.equal(await a.locator('.style-field .style-chip').count(),5);
+ await a.selectOption('[name=genre]','Поп');await a.keyboard.press('Escape');
+ assert.equal(await a.inputValue('[name=genre]'),'Трэп');
+ assert.equal(await a.inputValue('[name=title]'),'Skyline');
  await a.fill('[name=bpm]','138');
  await a.selectOption('[name=musical_key]','F# min');
  await a.fill('[name=tags]','fog, night');
@@ -200,7 +215,7 @@ try{
  failUpload=true;await submit();await a.getByText(/Ошибка загрузки/).waitFor();assert(!listing&&!original);
  failUpload=false;await submit();
  await a.waitForSelector('#tracks h3');
- assert(listing.published);
+ assert(listing.published);assert.deepEqual(details.subgenres,['Drill','Supertrap','Pluggnb','Hoodtrap','Rage']);
  assert.equal(preview.readUInt32LE(40),30*44100*2);
  assert(original.includes(wav(45)));
  assert(preview.subarray(44+88200,44+88200+1024).some(v=>v!==0));
@@ -210,7 +225,7 @@ try{
  await a.click('[data-tab=create]');
  await a.fill('[name=title]','Device only');
  await a.fill('[name=price]','1');
- await a.selectOption('[name=genre]','Поп');
+ await a.selectOption('[name=genre]','Поп');await a.click('#stylesDone');
  await a.fill('[name=bpm]','100');await a.selectOption('[name=musical_key]','A min');
  await a.setInputFiles('[name=delivery]',sample(2));
  await a.waitForSelector('#clipConfirm:enabled');assert(await a.isDisabled('#clipStart'));
@@ -238,7 +253,13 @@ try{
  await b.click('.track .play-btn');
  await b.waitForFunction(()=>document.querySelector('.scrub input').valueAsNumber>0);
  assert.equal(await b.evaluate(async path=>(await fetch(path)).status,'/storage/v1/object/beat-originals/'+people[0]+'/'+listing.id),403);
- for(const q of ['skyline','fog','трэп','дрилл','138','F# min','@AL_ias','битмейкер','Alias','@guest']){
+ await b.click('.genres [aria-haspopup=dialog]');
+ await choose(b,'Supertrap');await b.click('#stylesDone');assert(b.url().includes('subgenre=Supertrap'));
+ await b.reload();await b.waitForSelector('#tracks h3');assert.equal(await b.locator('.genres .style-chip').count(),1);
+ await b.click('.genres .style-chip');assert(!b.url().includes('subgenre='));
+ await b.goto(base+'demo.html?subgenre=Soul#catalog');await b.waitForSelector('.genres .style-chip');assert.equal(await b.locator('#tracks h3').count(),0);
+ await b.goto(base+'demo.html?subgenre=Super%20Trap#catalog');await b.waitForSelector('#tracks h3');await b.click('.genres .style-chip');
+ for(const q of ['super trap','худтрэп','plugg n b','skyline','fog','трэп','дрилл','138','F# min','@AL_ias','битмейкер','Alias','@guest']){
    await b.fill('[name=q]',q);await b.click('#lookup button');
    assert.equal(await b.locator('#tracks h3').count(),1,q);
  }
@@ -264,11 +285,12 @@ try{
  await a.waitForSelector('.work-row');await responsive(a);
  const stored=original;
  await a.click('.work-row button:first-child');await a.fill('#editor [name=title]','Edited');
- await a.fill('#editor [name=description]','New description');await a.fill('#editor [name=genre]','House');
+ await a.fill('#editor [name=description]','New description');await a.selectOption('#editor [name=genre]','House');
+ assert.equal(await a.innerText('#styleCount'),'Выбрано 0/5');
+ await choose(a,'UK House');await choose(a,'Deep House');await a.click('#stylesDone');await a.fill('#editor [name=credits]','@nova');
  await a.fill('#editor [name=tags]','tag1,tag2');await a.fill('#beatPrice','99900');
  await a.click('[data-adjust="100"]');await a.setInputFiles('#editor [name=cover]',picture);
  await a.fill('#editor [name=bpm]','142');await a.selectOption('#editor [name=musical_key]','C maj');
- await a.fill('#editor [name=subgenre]','UK House');await a.fill('#editor [name=credits]','@nova');
  const previous=preview;
  await a.click('#replaceClip');await a.waitForSelector('#clipConfirm:enabled');await a.press('#clipStart','Home');
  await a.click('#clipPlay');await a.waitForFunction(()=>parseFloat(document.querySelector('#clipCursor').style.left)>0);
@@ -284,7 +306,10 @@ try{
  assert(await a.locator('#editor').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
  assert.equal(await a.inputValue('#editor [name=bpm]'),'142');
  assert.equal(await a.inputValue('#editor [name=musical_key]'),'C maj');
- assert.equal(await a.inputValue('#editor [name=subgenre]'),'UK House');
+ assert.equal(await a.locator('#editor .style-chip').count(),2);
+ await a.click('#editor .style-field .btn');assert(await a.isChecked('#styleList [value="UK House"]'));
+ assert(await a.locator('#stylesDialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+ await a.click('#stylesCancel');
  assert.equal(await a.inputValue('#editor [name=credits]'),'@nova');
  await a.click('#replaceClip');await a.waitForSelector('#clipConfirm:enabled');
  await a.click('#clipCancel');
@@ -298,19 +323,23 @@ try{
  await a.setViewportSize({width:1366,height:900});await a.click('.work-row h2 a');await a.waitForSelector('#single');await responsive(a);
  await b.reload();await b.waitForSelector('#single');assert.equal(await b.innerText('#description'),'New description');
  assert.equal(await b.innerText('h1'),'Edited');assert.equal(await checkClip(),200);
- for(const t of ['UK House','142 BPM','C maj'])assert((await b.innerText('#facts')).includes(t));
+ for(const t of ['UK House','Deep House','142 BPM','C maj'])assert((await b.innerText('#facts')).includes(t));
  assert((await b.innerText('#credits')).includes('@nova'));
  await b.click('#transport button');await b.waitForFunction(()=>document.querySelector('#transport input').valueAsNumber>0);
  await a.goto(base+'works.html');await a.click('.work-head a');
  await a.waitForSelector('[name=destination]');assert.equal(await a.inputValue('[name=destination]'),'draft');
  await a.fill('[name=title]','Draft');
- await a.selectOption('[name=genre]','Поп');await a.fill('[name=bpm]','100');await a.selectOption('[name=musical_key]','A min');
+ await a.selectOption('[name=genre]','Поп');await a.click('#stylesDone');await a.fill('[name=bpm]','100');await a.selectOption('[name=musical_key]','A min');
  await a.setInputFiles('[name=delivery]',sample(3));
  await a.waitForSelector('#clipConfirm:enabled');await a.click('#clipConfirm');await submit();
  await a.waitForSelector('.work-row');assert(!listing.published);assert.equal(await checkClip(),404);assert.equal(await a.innerText('.work-row h2'),'Draft');
  await a.click('.work-row button:last-child');await a.waitForSelector('.state.live');
  current=b;
  await b.goto(base+'demo.html#create');await b.waitForSelector('[name=bpm]');await responsive(b);
+ await b.selectOption('[name=genre]','Электроника');
+ await b.fill('#styleSearch','D&B');await choose(b,'Drum & Bass');
+ await b.fill('#styleSearch','днб');assert(await b.isChecked('#styleList [value="Drum & Bass"]'));
+ await b.click('#stylesDone');await b.click('.style-field .style-chip');assert.equal(await b.locator('.style-field .style-chip').count(),0);
  const track=await b.locator('#priceRange').boundingBox();
  await b.mouse.move(track.x+12,track.y+track.height/2);await b.mouse.down();
  await b.mouse.move(track.x+track.width/4,track.y+track.height/2,{steps:10});await b.mouse.up();

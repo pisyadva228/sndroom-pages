@@ -169,7 +169,7 @@ const music = (() => {
       const byline=el.querySelector('.name span');
       if(item.author)byline.append(community.authorLink(item.author));
       else byline.textContent=builtIn?'SNDRoom · демо':item.remote?'Профиль скрыт':'Локальная запись';
-      const details=[item.subgenre,item.musical_key,item.tags].filter(Boolean).join(' · ');
+      const details=[...(item.subgenres||[item.subgenre]),item.musical_key,item.tags].filter(Boolean).join(' · ');
       const extra=[details,item.credits?'Соавторы (по словам автора): '+item.credits:'',item.remote?item.description:''].filter(Boolean);
       if(extra.length){
         const note=document.createElement('p');

@@ -35,7 +35,15 @@ for(const f of migrations){
     // Simulate the private-bucket switch performed via the Storage API.
     await sql("update storage.buckets set public=false where id='beat-previews'");
   }
+  if(f.endsWith('_beat_subgenres.sql')){
+    await sql(`insert into public.listings(id,seller_id,title,price,genre) values('${id}','${a}','Legacy',100,'Old');
+     insert into public.beat_details(listing_id,bpm,musical_key,subgenre,tags,credits) values('${id}',105,'A min','Old, custom','','');`);
+  }
   await run('migrations',f);
+  if(f.endsWith('_beat_subgenres.sql')){
+    await count("beat_details where subgenres=array['Old, custom']",1);
+    await sql("delete from listings where title='Legacy'");
+  }
 }
 await as(omni);
 await pg.query("select save_author('Omni','',array['developer'],null,'OnlyDev',array[]::text[],null)");
@@ -100,12 +108,26 @@ await count("listings where title='Revised'",1);
 await upload();await replace(version);await replace(null);
 await count("beat_details where bpm=142 and musical_key='C maj' and subgenre='UK' and credits='@user' and preview_version='"+version+"'",1);
 await as(b);await count('storage.objects',0);await assert.rejects(replace(version),/unavailable/);
+const saveStyles=arr=>pg.query("select public.save_beat_styles($1,'Styles','body',800,'House','test',null,142::smallint,'C maj',$2::text[],'@user',null)",[id,arr]);
+const five=['Deep House','Tech House','Bass House','Afro House','Acid House'];
+await assert.rejects(saveStyles(five),/unavailable/);
 await as();await count('storage.objects',0);
+await assert.rejects(saveStyles(five),/permission denied/);
+await as(a);
+await count("beat_details where subgenres=array['UK']",1);
+await assert.rejects(saveStyles([...five,'Six']),/Invalid subgenre/);
+await count("listings where title='Next'",1);
+await assert.rejects(sql("update beat_details set subgenres=array['a','b','c','d','e','f']"),/Invalid subgenre/);
+await assert.rejects(saveStyles(['House','house']),/Invalid subgenre/);
+await saveStyles(five);await saveStyles([]);await count("beat_details where subgenre='' and cardinality(subgenres)=0",1);
+await saveStyles(five);await saveStyles(five.toReversed());
+await count("beat_details where subgenre='Acid House' and preview_version='"+version+"'",1);
+await as();await count("beat_details where cardinality(subgenres)=5",1);
 await sql('reset role');
 for(const f of [...migrations].reverse())await run('rollback',f);
 await count('profiles',4);await count('listings',1);await count('sndroom_archive.author_cards',2);
 for(const f of migrations)await run('migrations',f);
-await as();await count('author_cards',4);await count('beat_details',1);
+await as();await count('author_cards',4);await count('beat_details',1);await count('beat_details where cardinality(subgenres)=5',1);
 await as(a);await assert.rejects(save(null),/permission denied/);await as();await count('author_cards',4);
 console.log('PASS: signup, privacy, handle, ownership, permissions, storage, rollback, restore');
 } catch(e){ console.error(e.message,e.detail,e.where);process.exitCode=1; }

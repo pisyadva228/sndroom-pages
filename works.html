@@ -12,10 +12,11 @@
   <link rel="preload" href="assets/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css?v=15">
   <script defer src="menu.js?v=14"></script>
-  <script defer src="vendor/supabase-2.120.1.js"></script><script defer src="auth-config.js?v=2"></script><script defer src="community.js?v=3"></script><script defer src="music.js?v=16"></script><link rel="stylesheet" href="clip.css?v=2"><script defer src="price.js?v=1"></script><script defer src="clip.js?v=4"></script><script defer src="works.js?v=2"></script>
+  <script defer src="vendor/supabase-2.120.1.js"></script><script defer src="auth-config.js?v=2"></script><script defer src="community.js?v=4"></script><script defer src="music.js?v=17"></script><link rel="stylesheet" href="clip.css?v=2"><script defer src="price.js?v=1"></script><script defer src="clip.js?v=4"></script><script defer src="genres.js?v=1"></script><script defer src="works.js?v=3"></script>
   <link rel="stylesheet" href="community.css?v=3">
 <link rel="stylesheet" href="studio.css?v=1">
   <link rel="stylesheet" href="ui.css?v=1">
+  <link rel="stylesheet" href="genres.css?v=1">
 </head>
 <body class="demo">
   <a class="skip-link" href="#main">К содержанию</a>
@@ -60,7 +61,7 @@
       <form class="demo-form" id="listingForm">
         <h2 id="editTitle">Изменить бит</h2>
         <label>Название<input name="title" maxlength="70" required pattern=".*\S.*"></label>
-        <label>Жанр<input name="genre" required maxlength="50" pattern=".*\S.*"></label>
+        <label>Жанр<select name="genre" required><option value="" disabled selected>Выбери жанр</option></select></label>
         <div class="price-entry">
           <label for="beatPrice">Цена, ₽</label>
           <div>
@@ -71,7 +72,8 @@
         </div>
         <label>Выбрать цену<input id="priceRange" type="range" min="0" max="210" step="1" value="15"><small class="price-scale"><span>1 ₽</span><span>10 000</span><span>100 000 ₽</span></small></label>
 
-        <label>Поджанр<input name="subgenre" maxlength="50" placeholder="Например, дрилл"></label>
+        <div class="style-field"><span>Поджанры</span><div class="style-pills"></div>
+          <button type="button" class="btn light" aria-haspopup="dialog" aria-controls="stylesDialog">Выбрать поджанры</button></div>
         <label>Соавторы<input name="credits" maxlength="160" placeholder="@ник, @ник"><small>Со слов автора. Не даёт прав на работу или аккаунт.</small></label>
         <label>Теги<input name="tags" maxlength="160" placeholder="Через запятую"></label>
         <label>Новая обложка<input name="cover" type="file" accept="image/png,image/webp,image/jpeg"><small>JPG, PNG или WebP до 2 МБ</small></label>

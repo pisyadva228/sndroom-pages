@@ -66,7 +66,7 @@ const community = (() => {
   async function beats(client,people,owner) {
     const byId=new Map(people.map(person=>[person.id,person]));
     const rows=await pages(()=>{
-      let q=client.from('listings').select('id,seller_id,title,price,genre,description,beat_details(kind,bpm,musical_key,subgenre,tags,credits)')
+      let q=client.from('listings').select('id,seller_id,title,price,genre,description,beat_details(kind,bpm,musical_key,subgenre,subgenres,tags,credits)')
         .eq('published',true).order('created_at',{ascending:false}).order('id');
       return owner?q.eq('seller_id',owner):q;
     });
