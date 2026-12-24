@@ -247,3 +247,26 @@ form.search:focus-within,.headline form.search:focus-within {
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*) {animation:none!important}
   *,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* Flow uses the compact SNDRoom mark. */
+.flow-entry{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:600;letter-spacing:-.03em}
+.flow-entry img{filter:brightness(0) invert(1);transition:transform .22s}
+.flow-entry:hover img{transform:scale(1.12)}
+@media(min-width:931px){
+  .bar{gap:clamp(16px,2.4vw,40px)}
+}
+@media(min-width:931px) and (max-width:1220px){
+  .bar nav>a[href="./#process"]{display:none}
+  .bar .tools{gap:7px}
+}
+@media(min-width:931px) and (max-width:1030px){
+  .bar .tools .create span{display:none}
+  .bar .tools .create{width:44px;padding:0}
+}
+@media(max-width:930px){
+  .flow-entry{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));width:54px;height:54px;justify-content:center;border:1px solid #ffffff72;border-radius:50%;background:#101010ba;backdrop-filter:blur(16px);box-shadow:0 6px 24px #0006;z-index:5}
+  .flow-entry img{width:32px;height:32px}
+  .flow-entry span,.flow-entry[aria-current],body:has(input:focus,textarea:focus) .flow-entry{display:none}
+  body:not(.flow-page){padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){.flow-entry:hover img{transform:none}}

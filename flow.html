@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>Flow — Лента SNDRoom</title>
+  <meta name="description" content="Flow · Музыкальная лента SNDRoom">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preload" href="assets/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=15">
+  <script defer src="menu.js?v=14"></script>
+  <script defer src="vendor/supabase-2.120.1.js"></script><script defer src="auth-config.js?v=2"></script><script defer src="community.js?v=4"></script><script defer src="music.js?v=17"></script><script defer src="flow.js?v=1"></script>
+  <link rel="stylesheet" href="community.css?v=3">
+<link rel="stylesheet" href="studio.css?v=1">
+  <link rel="stylesheet" href="ui.css?v=2">
+  <link rel="stylesheet" href="flow.css?v=1">
+</head>
+<body class="flow-page">
+  <a class="skip-link" href="#main">К содержанию</a>
+  <header id="top"><div class="wrap bar">
+  <a class="brand" href="./" aria-label="SNDRoom — главная"><span class="mark" aria-hidden="true"><svg viewBox="16 30 224 196" fill="currentColor"><g><path d="M120 112C93 65 58 42 21 41C27 91 51 123 108 143L122 126Z"/><path d="M111 148C79 157 57 178 53 214C87 210 115 189 124 157Z"/></g><g><path d="M136 112C163 65 198 42 235 41C229 91 205 123 148 143L134 126Z"/><path d="M145 148C177 157 199 178 203 214C169 210 141 189 132 157Z"/></g><path d="M128 93C136 110 139 133 137 154C135 174 132 193 128 205C124 193 121 174 119 154C117 133 120 110 128 93Z"/><path d="M124 101C120 79 110 65 96 58M132 101C136 79 146 65 160 58" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></svg></span><img width="142" height="30" src="assets/sndroom-wordmark-dark.svg" alt="SNDRoom" translate="no"></a>
+  <a class="flow-entry" aria-current="page" href="flow.html" aria-label="Лента Flow"><img src="assets/sndroom-symbol-small.svg" width="27" height="27" alt=""><span>Flow</span></a>
+  <nav aria-label="Главное меню"><details id="categories"><summary>Категории <svg class="icon down" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="dropdown"><a href="beats.html">Биты</a>
+<a href="sound-kits.html">Саунд-киты</a>
+<a href="vocals-features.html">Вокал и фиты</a>
+<a href="mix-master.html">Сведение и мастеринг</a>
+<a href="covers.html">Обложки</a>
+<a href="visualizers.html">Визуалайзеры и сниппеты</a>
+<a href="custom-beats.html">Биты на заказ</a></div></details><a href="demo.html#catalog">Каталог</a><a href="./#process">Как это работает</a><a href="subscription.html">Подписка</a></nav>
+  <div class="tools"><a class="round fave" href="demo.html#favorites" aria-label="Избранное"><svg class="icon heart" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 5.9a5.3 5.3 0 0 0-7.5 0L12 7l-1-1.1A5.31 5.31 0 0 0 3.5 13.4L12 21l8.5-7.6a5.3 5.3 0 0 0 0-7.5Z"/></svg></a>
+  <a class="btn light create" href="demo.html#create" aria-label="Создать объявление"><svg class="icon plus" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg><span>Создать объявление</span></a>
+  <a class="round account-link-nav" href="account.html" aria-label="Аккаунт SNDRoom"><svg class="icon account" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></svg></a>
+  <button class="round" id="menuTrigger" aria-label="Открыть меню" aria-haspopup="dialog" aria-controls="siteDrawer" aria-expanded="false"><svg class="icon menu" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div>
+</div></header>
+<dialog id="siteDrawer" aria-label="Меню SNDRoom">
+  <div class="drawer-head"><a class="brand" href="./" aria-label="SNDRoom — главная"><span class="mark" aria-hidden="true"><svg viewBox="16 30 224 196" fill="currentColor"><g><path d="M120 112C93 65 58 42 21 41C27 91 51 123 108 143L122 126Z"/><path d="M111 148C79 157 57 178 53 214C87 210 115 189 124 157Z"/></g><g><path d="M136 112C163 65 198 42 235 41C229 91 205 123 148 143L134 126Z"/><path d="M145 148C177 157 199 178 203 214C169 210 141 189 132 157Z"/></g><path d="M128 93C136 110 139 133 137 154C135 174 132 193 128 205C124 193 121 174 119 154C117 133 120 110 128 93Z"/><path d="M124 101C120 79 110 65 96 58M132 101C136 79 146 65 160 58" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></svg></span><img width="142" height="30" src="assets/sndroom-wordmark-dark.svg" alt="SNDRoom" translate="no"></a><button class="round" id="drawerClose" aria-label="Закрыть меню"><svg class="icon close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+  <nav aria-label="Все разделы">
+  <a class="btn primary" href="demo.html#create"><svg class="icon plus" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg> Создать объявление</a>
+  <div><a href="./">Главная</a><a href="demo.html#catalog">Каталог</a><a href="flow.html">Лента</a><a href="./#process">Как это работает</a><a href="subscription.html">Подписка</a><a href="coming-soon.html#jobs">Биржа заказов</a><a href="demo.html?artists=1#catalog">Исполнители</a></div>
+  <div><h2>Категории</h2><a href="beats.html">Биты</a>
+<a href="sound-kits.html">Саунд-киты</a>
+<a href="vocals-features.html">Вокал и фиты</a>
+<a href="mix-master.html">Сведение и мастеринг</a>
+<a href="covers.html">Обложки</a>
+<a href="visualizers.html">Визуалайзеры и сниппеты</a>
+<a href="custom-beats.html">Биты на заказ</a></div>
+  <div><h2>Личное</h2><a href="account.html">Мой профиль / Вход</a><a href="demo.html#favorites">Избранное</a><a href="coming-soon.html#messages">Сообщения</a><a href="demo.html#purchases">Мои покупки</a><a href="demo.html#sales">Мои продажи</a></div>
+  <div><a href="account.html">Настройки профиля</a><a href="coming-soon.html#support">Поддержка</a></div>
+  </nav>
+</dialog>
+  <main id="main">
+    <div class="flow-top">
+      <div class="flow-modes" role="group" aria-label="Порядок ленты">
+        <button data-order="mix" aria-pressed="true">Для тебя</button>
+        <button data-order="latest" aria-pressed="false">Новинки</button>
+      </div>
+      <select id="flowType" aria-label="Категория"></select>
+    </div>
+    <div id="feed" tabindex="0" role="region" aria-label="Лента битов"></div>
+    <div id="flowState" role="status">Загружаем биты…</div>
+    <div id="paging" hidden>
+      <button aria-label="Предыдущий бит"><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
+      <span aria-live="polite"></span>
+      <button aria-label="Следующий бит"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+    </div>
+    <p class="toast" id="feedback" role="status"></p>
+    <audio preload="none"></audio>
+  </main>
+  <template id="flowCard">
+    <article class="flow-card">
+      <div class="aura"></div>
+      <div class="deck">
+        <div class="art-zone">
+          <button class="flow-art" aria-label="Включить звук">
+            <img alt="" src="assets/beats.webp">
+            <span class="listen"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></svg>Включить звук</span>
+          </button>
+          <div class="rail">
+            <button class="save"><svg viewBox="0 0 24 24"><path d="M12 21 3.8 13C-2 6 6 0 12 6.7 18 0 26 6 20.2 13Z"/></svg></button>
+            <button class="share" aria-label="Поделиться"><svg viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M5 10H3v11h18V10h-2"/></svg></button>
+            <a class="artist" aria-label="Перейти к автору"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg></a>
+          </div>
+        </div>
+        <div class="track-meta">
+          <div class="byline"></div>
+          <div class="track-title"><h2><a></a></h2><strong></strong></div>
+          <div class="traits"></div>
+        </div>
+        <div class="flow-player">
+          <button class="toggle" aria-label="Воспроизвести"><svg viewBox="0 0 24 24"><path class="play" d="M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z"/><path class="pause" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
+          <div class="timeline">
+            <input type="range" min="0" max="30" step="0.1" value="0" aria-label="Перемотка превью">
+            <div><span>0:00</span><span>Превью</span></div>
+          </div>
+          <a class="more btn primary">Подробнее</a>
+        </div>
+      </div>
+    </article>
+  </template>
+</body>
+</html>

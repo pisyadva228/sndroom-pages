@@ -1,0 +1,98 @@
+.flow-page{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+.flow-page header{flex:none}
+.flow-page main{isolation:isolate;position:relative;min-height:0;container:flow / size;--bottom:max(15px,env(safe-area-inset-bottom));--top:80px}
+.flow-page main svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.flow-top,#paging,.flow-modes,.flow-player,.rail,.listen,.track-title,.timeline div{display:flex;align-items:center}
+.flow-top,#paging,#flowState{position:absolute;z-index:2}
+.flow-top{top:16px;left:50%;transform:translateX(-50%);gap:10px;white-space:nowrap}
+.flow-modes,#flowType,#paging button,.rail>*,.listen,.flow-player{border:1px solid #ffffff24;background:#1212149c;backdrop-filter:blur(20px);border-radius:99px}
+.flow-modes,#flowType{padding:4px;font-size:14px;font-weight:550}
+.flow-modes button{min-height:36px;border-radius:99px;padding:0 16px;color:#ccc}
+.flow-modes button[aria-pressed=true]{background:#fafafa;color:#121212}
+#flowType{height:46px;padding:0 12px;cursor:pointer}
+#flowType option{background:#161616}
+#feed,#flowState,.aura{position:absolute;inset:0}
+#flowState{display:grid;place-content:center;justify-items:center;gap:14px;top:var(--top);padding:24px;text-align:center}
+#feed{overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;outline-offset:-3px}
+#feed::-webkit-scrollbar{display:none}
+.flow-card{position:relative;isolation:isolate;height:100%;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always;display:grid;place-items:center;padding:var(--top) 16px var(--bottom);background:#070708}
+.aura{pointer-events:none;z-index:-1;background:url(assets/beats.webp) center/cover;filter:blur(72px) saturate(1.3);opacity:.43;transform:scale(1.25)}
+.flow-card:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0005,transparent 36%,#050506ef)}
+.deck{width:min(490px,100%);height:100%;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:clamp(12px,2.4cqh,24px)}
+.art-zone{height:100%;min-height:0;position:relative;display:grid;place-items:center;container-type:size}
+.flow-art{position:relative;width:min(100cqw,100cqh);aspect-ratio:1;border-radius:clamp(16px,3cqw,24px);overflow:hidden;box-shadow:0 24px 64px #0006;background:#131313}
+.flow-art img{width:100%;height:100%;object-fit:cover}
+.flow-art:after{content:'';position:absolute;inset:0;border-radius:inherit;border:1px solid #ffffff1f}
+.listen{position:absolute;bottom:6%;left:50%;transform:translateX(-50%);font-size:14px;padding:10px 16px;white-space:nowrap;gap:9px}
+.flow-page .listen svg{width:18px;height:18px}
+.rail,#paging{flex-direction:column;gap:12px}
+.rail{position:absolute;left:calc(100% + 20px);bottom:0}
+.rail>*,#paging button,.toggle{display:grid;place-items:center;width:48px;height:48px}
+.save[aria-pressed=true] svg{fill:currentColor}
+#paging{right:4%;top:50%;transform:translateY(-50%);font-variant-numeric:tabular-nums;font-size:13px;color:#ddd}
+#paging[hidden]{display:none}
+#paging button:disabled{opacity:.3}
+.track-meta{min-width:0}
+.track-title,.timeline div{justify-content:space-between;gap:10px}
+.track-title{margin:4px 0 9px}
+.track-title strong{white-space:nowrap;font-size:clamp(17px,2.5cqh,22px);font-weight:550;letter-spacing:-.03em}
+.track-title h2{font-size:clamp(24px,4cqh,38px);letter-spacing:-.04em}
+.track-title h2,.byline,.traits{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.byline{color:#ccc;font-size:15px}
+.byline a:hover,.track-title a:hover{text-decoration:underline}
+.traits{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;mask-image:linear-gradient(90deg,black 96%,transparent);padding-right:14px}
+.traits span{font-size:13px;background:#ffffff0c;padding:4px 10px;border:1px solid #ffffff19;border-radius:8px;color:#ddd}
+.flow-player{gap:16px;border-radius:22px;padding:10px;background:#ffffff0b}
+.toggle{border-radius:50%;background:white;color:#111;flex:none}
+.flow-player .pause,.is-playing .flow-player .play{display:none}
+.is-playing .flow-player .pause{display:block}
+.timeline{flex:1;min-width:0;font-size:12px;font-variant-numeric:tabular-nums;color:#c5c5c5}
+.timeline input{display:block;margin:0;width:100%;height:28px;cursor:pointer;accent-color:white;touch-action:pan-x}
+.flow-player .more{min-height:46px;border-radius:14px;font-size:14px;padding:10px 16px}
+#feedback{z-index:4;bottom:calc(96px + var(--bottom));max-width:90%;overflow-wrap:anywhere;user-select:text}
+@media(hover:hover){.rail>*:hover,#paging button:enabled:hover,.flow-modes button[aria-pressed=false]:hover{background:#444b;color:#fff}}
+@media(prefers-reduced-motion:no-preference){
+ .flow-card.current .aura{animation:breathe 12s ease-in-out infinite alternate}
+ @keyframes breathe{to{transform:translate(6%,-5%) scale(1.4) rotate(6deg);opacity:.56}}
+}
+@media(max-width:840px){
+ #paging{display:none}
+ .rail{left:auto;right:10px;bottom:10px}
+ .rail>*{width:44px;height:44px}
+ .listen{left:12px;transform:none;bottom:12px}
+ .flow-page main{--top:72px}
+ .flow-top{top:12px}
+}
+@media(max-width:540px){
+ .flow-player{gap:10px;padding:8px}
+ .flow-player .more{padding:10px 12px;min-height:44px}
+ .toggle{width:44px;height:44px}
+ .flow-modes button{padding:0 12px}
+ .flow-card{padding-inline:14px}
+ .deck{gap:15px}
+ .flow-art{align-self:center}
+ .art-zone{align-self:center;max-height:calc(100vw - 28px)}
+}
+@container flow (max-height:530px) and (min-width:570px){
+ .deck{width:min(88%,850px);grid-template-columns: minmax(0,1fr) minmax(300px,1.3fr);grid-template-rows:1fr auto;column-gap:22px}
+ .art-zone{grid-row:1/3}
+ .track-meta{align-self:end}
+ .rail{position:static;flex-direction:row;grid-column:2}
+ .art-zone{display:flex;flex-direction:column;justify-content:center;gap:8px}
+ .flow-art{width:min(100cqw,100cqh - 55px)}
+ .listen,#paging{display:none}
+ .flow-card{padding-top:62px}
+ .flow-top{top:6px}
+}
+@container flow (max-height:540px) and (max-width:569px){
+ .rail{flex-direction:row;bottom:4px;right:4px;gap:4px}
+ .listen{display:none}
+ .deck{gap:8px}
+ .flow-card{padding-top:60px}
+ .flow-top{top:6px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .deck{transition:opacity .22s ease}
+ .flow-card:not(.current) .deck{opacity:.55}
+}
+.flow-card:not(.current){content-visibility:auto}
