@@ -11,7 +11,7 @@ const count=async(table,expected)=>assert.equal((await pg.query('select count(*)
 const run=async (dir,file)=>sql(readFileSync('supabase/'+dir+'/'+file,'utf8'));
 const migrations=readdirSync('supabase/migrations').filter(x=>x>'20261222000100_sndroom.sql').sort();
 try{
-await sql(`create role service_role bypassrls;create role anon;create role authenticated;
+await sql(`create publication supabase_realtime;create role service_role bypassrls;create role anon;create role authenticated;
 create schema auth;create schema storage;
 create table auth.users(id uuid primary key, raw_user_meta_data jsonb);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.uid',true),'')::uuid $$;
@@ -124,11 +124,45 @@ await saveStyles(five);await saveStyles(five.toReversed());
 await count("beat_details where subgenre='Acid House' and preview_version='"+version+"'",1);
 await as();await count("beat_details where cardinality(subgenres)=5",1);
 await sql('reset role');
+// Direct messages: two participants, one unrelated authenticated account and a guest.
+const dm=(op,peer,body='',beat=null,upto=null,token=crypto.randomUUID())=>
+  pg.query("select public.dm_command($1,$2,$3,$4,$5,$6)",[op,peer,body,beat,token,upto]);
+await as();await assert.rejects(dm('send',a,'guest'),/permission denied/);
+await as(a);
+await assert.rejects(dm('send',a,'self'),/dm_invalid/);
+await assert.rejects(dm('send',b,'','00000000-0000-0000-0000-000000000000'),/dm_beat/);
+await assert.rejects(dm('send',b,'x'.repeat(2001)),/dm_invalid/);
+await dm('send',b,'Привет 🔥',id,null,id);
+await dm('send',b,'Привет 🔥',id,null,id);
+await count('dm_messages',1);
+await count('dm_rooms where unread_b=1',1);
+const msg=(await pg.query('select * from dm_messages')).rows[0];
+assert.equal(msg.sender,a);
+await as(omni);await count('dm_rooms',0);await count('dm_messages',0);
+await assert.rejects(dm('read',a,'',null,msg.id),/dm_invalid/);
+await assert.rejects(dm('report',a,'spam',null,msg.id),/dm_invalid/);
+await assert.rejects(sql("insert into dm_messages(room_id,sender,body,nonce) values('"+msg.room_id+"','"+a+"','spoof',gen_random_uuid())"),/permission denied/);
+await assert.rejects(sql("update dm_rooms set unread_b=0"),/permission denied/);
+await as(b);await count('dm_messages',1);
+await dm('read',a,'',null,msg.id);
+await count('dm_rooms where unread_b=0 and seen_b='+msg.id,1);
+await dm('send',a,'Ответ');await count('dm_rooms',1);
+await dm('report',a,'Спам',null,msg.id);
+await assert.rejects(pg.query('select * from dm_reports'),/permission denied/);
+await dm('block',a);await assert.rejects(dm('send',a,'blocked'),/dm_blocked/);
+await as(a);await count('dm_blocks',0);await assert.rejects(dm('send',b,'blocked'),/dm_blocked/);
+await as(b);await dm('unblock',a);
+await sql("reset role;update dm_messages set created_at=now()-interval '1 hour';update listings set published=false");
+await as(a);await assert.rejects(dm('send',b,'secret',id),/dm_beat/);
+for(let i=0;i<5;i++)await dm('send',b,'message '+i);
+await assert.rejects(dm('send',b,'too fast'),/dm_limit/);
+await sql("reset role;update listings set published=true");await count('dm_reports',1);
+console.log('PASS: messages RLS, third account, sender, reads, limits, reports, blocks and withdrawn beat');
 for(const f of [...migrations].reverse())await run('rollback',f);
 await count('profiles',4);await count('listings',1);await count('sndroom_archive.author_cards',2);
 for(const f of migrations)await run('migrations',f);
 await as();await count('author_cards',4);await count('beat_details',1);await count('beat_details where cardinality(subgenres)=5',1);
-await as(a);await assert.rejects(save(null),/permission denied/);await as();await count('author_cards',4);
+await as(a);await count('dm_messages',7);await count('dm_rooms',1);await assert.rejects(save(null),/permission denied/);await as();await count('author_cards',4);
 console.log('PASS: signup, privacy, handle, ownership, permissions, storage, rollback, restore');
 } catch(e){ console.error(e.message,e.detail,e.where);process.exitCode=1; }
 finally{await pg.close()}

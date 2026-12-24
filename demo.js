@@ -306,7 +306,7 @@ window.addEventListener('beforeunload',event=>{
   if(dirty){event.preventDefault();event.returnValue=true}
 });
 form.oninput=()=>{dirty=true;$('#formError').textContent=''};
-const market=window.supabase.createClient(window.SNDROOM_AUTH.url,window.SNDROOM_AUTH.key);
+const market=window.sndClient;
 const formats={mp3:'audio/mpeg',wav:'audio/wav',m4a:'audio/mp4',ogg:'audio/ogg',flac:'audio/flac',zip:'application/zip'};
 function mime(file){
   const ext=file.name.toLowerCase().match(/\.(mp3|wav|m4a|ogg|flac|zip)$/)?.[1];

@@ -180,6 +180,7 @@ const music = (() => {
       const style=document.createElement('i');
       style.textContent=' · '+item.genre;
       byline.append(style);
+      if(item.remote&&item.author)el.querySelector('.name').append(inbox.write(item.author,item,'compact'));
       el.querySelector('.genre').textContent=item.genre;
       el.querySelector('.tempo').textContent=item.bpm?item.bpm+' BPM':'';
       favorite(el.querySelector('.like'),item,options);
@@ -216,7 +217,7 @@ const music = (() => {
     async function refreshFeed(){
       status.textContent='Загрузка битов…';
       try {
-        const client=window.supabase.createClient(window.SNDROOM_AUTH.url,window.SNDROOM_AUTH.key);
+        const client=window.sndClient;
         const people=await community.authors(client).catch(()=>[]);
         const items=(await community.beats(client,people)).slice(0,mini?4:12);
         list(items);

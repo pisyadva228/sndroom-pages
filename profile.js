@@ -7,7 +7,7 @@
     return;
   }
   try {
-    const client=window.supabase.createClient(SNDROOM_AUTH.url,SNDROOM_AUTH.key);
+    const client=window.sndClient;
     const {data:card,error}=await client.from('author_cards')
       .select(community.cardFields+',bio,links,avatar').ilike('username',handle.replaceAll('_','\\_')).maybeSingle();
     if(error)throw error;
@@ -41,6 +41,7 @@
       find('.author-links').append(link);
     }
     status.textContent='';
+    find('.author-info').append(inbox.write(card));
     find('#author').hidden=false;
     const works=find('#worksStatus');
     works.textContent='Загружаем работы…';

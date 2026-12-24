@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>Сообщения — SNDRoom</title>
+  <meta name="description" content="Личные сообщения SNDRoom">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preload" href="assets/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=15">
+  <script defer src="menu.js?v=15"></script>
+  <script defer src="vendor/supabase-2.120.1.js"></script><script defer src="auth-config.js?v=2"></script><script defer src="inbox.js?v=1"></script><script defer src="community.js?v=4"></script><script defer src="messages.js?v=1"></script>
+  <link rel="stylesheet" href="community.css?v=3">
+<link rel="stylesheet" href="studio.css?v=1">
+  <link rel="stylesheet" href="ui.css?v=3">
+<link rel="stylesheet" href="messages.css?v=1">
+</head>
+<body class="messenger">
+  <a class="skip-link" href="#main">К содержанию</a>
+  <header id="top"><div class="wrap bar">
+  <a class="brand" href="./" aria-label="SNDRoom — главная"><span class="mark" aria-hidden="true"><svg viewBox="16 30 224 196" fill="currentColor"><g><path d="M120 112C93 65 58 42 21 41C27 91 51 123 108 143L122 126Z"/><path d="M111 148C79 157 57 178 53 214C87 210 115 189 124 157Z"/></g><g><path d="M136 112C163 65 198 42 235 41C229 91 205 123 148 143L134 126Z"/><path d="M145 148C177 157 199 178 203 214C169 210 141 189 132 157Z"/></g><path d="M128 93C136 110 139 133 137 154C135 174 132 193 128 205C124 193 121 174 119 154C117 133 120 110 128 93Z"/><path d="M124 101C120 79 110 65 96 58M132 101C136 79 146 65 160 58" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></svg></span><img width="142" height="30" src="assets/sndroom-wordmark-dark.svg" alt="SNDRoom" translate="no"></a>
+  <a class="flow-entry" href="flow.html" aria-label="Лента Flow"><img src="assets/sndroom-symbol-small.svg" width="27" height="27" alt=""><span>Flow</span></a>
+  <nav aria-label="Главное меню"><details id="categories"><summary>Категории <svg class="icon down" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="dropdown"><a href="beats.html">Биты</a>
+<a href="sound-kits.html">Саунд-киты</a>
+<a href="vocals-features.html">Вокал и фиты</a>
+<a href="mix-master.html">Сведение и мастеринг</a>
+<a href="covers.html">Обложки</a>
+<a href="visualizers.html">Визуалайзеры и сниппеты</a>
+<a href="custom-beats.html">Биты на заказ</a></div></details><a href="demo.html#catalog">Каталог</a><a href="./#process">Как это работает</a><a href="subscription.html">Подписка</a></nav>
+  <div class="tools"><a class="round inbox" href="messages.html" aria-label="Сообщения"><svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a9 9 0 0 1-13 8L3 21l1.5-5A9 9 0 1 1 21 11.5Z"/><path d="M8 10h8m-8 4h5"/></svg><b hidden></b></a><a class="round fave" href="demo.html#favorites" aria-label="Избранное"><svg class="icon heart" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 5.9a5.3 5.3 0 0 0-7.5 0L12 7l-1-1.1A5.31 5.31 0 0 0 3.5 13.4L12 21l8.5-7.6a5.3 5.3 0 0 0 0-7.5Z"/></svg></a>
+  <a class="btn light create" href="demo.html#create" aria-label="Создать объявление"><svg class="icon plus" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg><span>Создать объявление</span></a>
+  <a class="round account-link-nav" href="account.html" aria-label="Аккаунт SNDRoom"><svg class="icon account" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></svg></a>
+  <button class="round" id="menuTrigger" aria-label="Открыть меню" aria-haspopup="dialog" aria-controls="siteDrawer" aria-expanded="false"><svg class="icon menu" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div>
+</div></header>
+<dialog id="siteDrawer" aria-label="Меню SNDRoom">
+  <div class="drawer-head"><a class="brand" href="./" aria-label="SNDRoom — главная"><span class="mark" aria-hidden="true"><svg viewBox="16 30 224 196" fill="currentColor"><g><path d="M120 112C93 65 58 42 21 41C27 91 51 123 108 143L122 126Z"/><path d="M111 148C79 157 57 178 53 214C87 210 115 189 124 157Z"/></g><g><path d="M136 112C163 65 198 42 235 41C229 91 205 123 148 143L134 126Z"/><path d="M145 148C177 157 199 178 203 214C169 210 141 189 132 157Z"/></g><path d="M128 93C136 110 139 133 137 154C135 174 132 193 128 205C124 193 121 174 119 154C117 133 120 110 128 93Z"/><path d="M124 101C120 79 110 65 96 58M132 101C136 79 146 65 160 58" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></svg></span><img width="142" height="30" src="assets/sndroom-wordmark-dark.svg" alt="SNDRoom" translate="no"></a><button class="round" id="drawerClose" aria-label="Закрыть меню"><svg class="icon close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+  <nav aria-label="Все разделы">
+  <a class="btn primary" href="demo.html#create"><svg class="icon plus" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg> Создать объявление</a>
+  <div><a href="./">Главная</a><a href="demo.html#catalog">Каталог</a><a href="flow.html">Лента</a><a href="./#process">Как это работает</a><a href="subscription.html">Подписка</a><a href="coming-soon.html#jobs">Биржа заказов</a><a href="demo.html?artists=1#catalog">Исполнители</a></div>
+  <div><h2>Категории</h2><a href="beats.html">Биты</a>
+<a href="sound-kits.html">Саунд-киты</a>
+<a href="vocals-features.html">Вокал и фиты</a>
+<a href="mix-master.html">Сведение и мастеринг</a>
+<a href="covers.html">Обложки</a>
+<a href="visualizers.html">Визуалайзеры и сниппеты</a>
+<a href="custom-beats.html">Биты на заказ</a></div>
+  <div><h2>Личное</h2><a href="account.html">Мой профиль / Вход</a><a href="demo.html#favorites">Избранное</a><a href="messages.html">Сообщения</a><a href="demo.html#purchases">Мои покупки</a><a href="demo.html#sales">Мои продажи</a></div>
+  <div><a href="account.html">Настройки профиля</a><a href="coming-soon.html#support">Поддержка</a></div>
+  </nav>
+</dialog>
+  <main id="main" class="wrap">
+    <div id="guest" hidden><h1>Сообщения</h1><p>Войди в SNDRoom, чтобы начать диалог.</p><a class="btn primary" href="account.html">Войти</a></div>
+    <div id="mail" hidden>
+      <aside>
+        <h1>Сообщения</h1>
+        <label class="lookup"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="lookupPerson" type="search" placeholder="Найти по нику или @username" aria-label="Поиск собеседника" maxlength="40"></label>
+        <div class="section-title">Диалоги</div>
+        <div id="rooms"></div>
+        <button id="manage">Заблокированные</button>
+      </aside>
+      <section id="thread">
+        <div id="intro"><img src="assets/sndroom-symbol-small.svg" alt="" width="68"><h2>Выбери диалог</h2><p>Или найди собеседника по нику</p></div>
+        <div id="threadHead" hidden>
+          <button id="back" aria-label="К диалогам"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+          <a id="contact"></a>
+          <button id="options" aria-label="Действия с диалогом">•••</button>
+        </div>
+        <div id="history" role="log" aria-label="Переписка" hidden></div>
+        <div id="composer" hidden>
+          <div id="pending" hidden></div>
+          <form id="send">
+            <button type="button" id="attach" title="Прикрепить бит" aria-label="Прикрепить бит"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>
+            <textarea rows="1" id="message" maxlength="2000" placeholder="Сообщение…" aria-label="Сообщение"></textarea>
+            <button type="button" id="emoji" aria-label="Эмодзи"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14q4 5 8 0M9 9v1m6-1v1"/></svg></button>
+            <button id="submit" aria-label="Отправить"><svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
+          </form>
+          <button id="unblock" hidden>Разблокировать собеседника</button>
+        </div>
+      </section>
+    </div>
+    <p id="notice" class="toast" role="status"></p>
+  </main>
+  <dialog id="picker" aria-labelledby="modalName">
+    <div class="modal-head"><h2 id="modalName"></h2><button aria-label="Закрыть">×</button></div>
+    <div id="choices"></div>
+  </dialog>
+</body>
+</html>

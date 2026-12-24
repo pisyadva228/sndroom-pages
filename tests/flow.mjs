@@ -59,6 +59,7 @@ try{
   assert.equal(await page.locator('.flow-card').count(),3);
   assert.equal(await page.locator('.current h2').innerText(),'After Hours');
   assert.deepEqual(requests,[]);
+  assert.equal(await page.locator('.current .dm-write').getAttribute('href'),'messages.html?to=omni&beat=beat-1');
   assert.equal(await page.locator('.current .artist').getAttribute('href'),base+'profile.html?u=omni');
   assert.equal(await page.locator('.current .more').getAttribute('href'),'beat.html?id=beat-1');
   await page.waitForSelector('.current img[src^="data:image/jpeg"]');

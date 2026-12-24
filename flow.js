@@ -2,7 +2,7 @@
   const $=s=>document.querySelector(s);
   const feed=$('#feed'), player=$('#main audio'), state=$('#flowState'), paging=$('#paging');
   const [prev,next]=paging.querySelectorAll('button'), type=$('#flowType');
-  const client=window.supabase.createClient(SNDROOM_AUTH.url,SNDROOM_AUTH.key);
+  const client=window.sndClient;
   // A type becomes visible only once it has a public source and detail action.
   const types=[
     {label:'Всё',id:'all'},
@@ -122,6 +122,7 @@
     if(item.author?.username){
       const author=community.authorLink(item.author);
       get('.artist').href=author.href;
+      get('.rail').prepend(inbox.write(item.author,item,'icon'));
       get('.byline').append(author);
     }else{
       get('.artist').hidden=true;

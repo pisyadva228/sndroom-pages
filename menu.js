@@ -68,15 +68,14 @@
     const soon=document.querySelector('#soonTitle');
     if(!soon)return;
     const hash=location.hash.slice(1);
-    const redirects={artists:'demo.html?artists=1#catalog',beats:'beats.html','sound-kits':'sound-kits.html',services:'./#directions',purchases:'demo.html#purchases',sales:'demo.html#sales',create:'demo.html#create',favorites:'demo.html#favorites',profile:'account.html',settings:'account.html'};
+    const redirects={messages:'messages.html',artists:'demo.html?artists=1#catalog',beats:'beats.html','sound-kits':'sound-kits.html',services:'./#directions',purchases:'demo.html#purchases',sales:'demo.html#sales',create:'demo.html#create',favorites:'demo.html#favorites',profile:'account.html',settings:'account.html'};
     if(Object.hasOwn(redirects,hash)){location.replace(redirects[hash]);return}
     const section=[...drawer.querySelectorAll('a')].find(a=>a.hash===location.hash && a.pathname===location.pathname);
     soon.textContent=section?.textContent||'Новый раздел';
     document.title=soon.textContent+' — SNDRoom';
     const messages={
       jobs:'Здесь можно будет размещать заказы и находить исполнителей.',
-      support:'Служба поддержки ещё не запущена. Оплата отключена. Локальные биты хранятся в браузере, опубликованные работы доступны в общем каталоге.',
-      messages:'Личные сообщения появятся позже.'
+      support:'Служба поддержки ещё не запущена. Оплата отключена. Локальные биты хранятся в браузере, опубликованные работы доступны в общем каталоге.'
     };
     if(Object.hasOwn(messages,hash))document.querySelector('#soonCopy').textContent=messages[hash];
   }

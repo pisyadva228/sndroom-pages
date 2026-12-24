@@ -263,14 +263,17 @@ try{
    await b.fill('[name=q]',q);await b.click('#lookup button');
    assert.equal(await b.locator('#tracks h3').count(),1,q);
  }
+ assert((await b.getAttribute('.track .dm-write','href')).endsWith('&beat='+listing.id));
  await b.click('.track .name span a');await b.waitForSelector('#tracks h3');
  assert.equal(await b.locator('h1').innerText(),'Alias');
+ assert((await b.getAttribute('.author-info .dm-write','href')).startsWith('messages.html?to='));
  await responsive(b);
  related=true;await b.click('.track .cover a');await b.waitForSelector('#single');await responsive(b);
  await b.waitForSelector('#more .track');
  assert.equal(await b.locator('#more h3').count(),1);
  assert.equal(await b.innerText('#more h3'),'More');
  related=false;
+ assert((await b.getAttribute('.studio-actions .dm-write','href')).endsWith('&beat='+listing.id));
  const link=b.url();assert(link.endsWith('beat.html?id='+listing.id));
  assert.equal(await b.locator('h1').innerText(),'Skyline');
  await b.click('#transport button');await b.waitForFunction(()=>document.querySelector('#transport input').valueAsNumber>0);

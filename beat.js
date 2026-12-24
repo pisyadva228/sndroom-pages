@@ -1,7 +1,7 @@
 (async()=>{
   const find=s=>document.querySelector(s), params=new URLSearchParams(location.search);
   const id=params.get('id'), source=params.get('source'), status=find('#message');
-  const client=window.supabase.createClient(SNDROOM_AUTH.url,SNDROOM_AUTH.key);
+  const client=window.sndClient;
   const local=source==='local', demo=source==='demo';
   const unavailable=()=>status.textContent='Бит не найден или снят с публикации.';
   async function localBeat(){
@@ -58,6 +58,7 @@
       const roles=document.createElement('span');
       roles.textContent=item.author.roles.map(r=>community.roleNames[r]).filter(Boolean).join(' · ');
       find('#by').append(community.authorLink(item.author),roles);
+      find('.studio-actions').append(inbox.write(item.author,item));
     }else find('#by').textContent=demo?'SNDRoom':local?'Доступно только в этом браузере':'Профиль автора недоступен';
     chips('#facts',[item.genre,...(item.subgenres||[item.subgenre]),item.bpm&&item.bpm+' BPM',item.musical_key]);
     chips('#tags',(item.tags||'').split(',').map(t=>t.trim()).filter(Boolean).map(t=>t.startsWith('#')?t:'#'+t));

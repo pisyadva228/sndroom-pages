@@ -270,3 +270,16 @@ form.search:focus-within,.headline form.search:focus-within {
   body:not(.flow-page){padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){.flow-entry:hover img{transform:none}}
+
+.inbox{position:relative}
+.inbox b,.dm-count{background:#efeaff;color:#221c2d;font:600 11px/18px Onest,sans-serif;min-width:18px;padding:0 4px;border-radius:20px}
+.inbox b{position:absolute;top:0;right:-2px;box-shadow:0 0 0 2px #030303}
+.dm-write{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.dm-write.compact{font-size:13px;color:#d6d1de;margin-top:3px}
+.dm-write.compact svg{width:15px;height:15px}
+.dm-write.compact:hover{color:white;text-decoration:underline}
+.author-info>.dm-write{margin-top:14px}
+@media(min-width:931px) and (max-width:1290px){.bar nav>a[href="./#process"]{display:none}.bar .tools{gap:4px}}
+@media(min-width:931px) and (max-width:1100px){.bar .tools .create span{display:none}.bar .tools .create{width:42px;padding:0}}
+@media(max-width:840px){.flow-page .rail{gap:7px}}
+@media(max-width:380px){.bar .tools{gap:0}.bar .tools .inbox{width:38px}}

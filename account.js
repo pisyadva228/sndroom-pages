@@ -29,9 +29,7 @@
   const authSite = new URL('account.html', location.href);
   authSite.search = '';
   authSite.hash = '';
-  const client = window.supabase.createClient(clientConfig.url, clientConfig.key, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
-  });
+  const client = window.sndClient;
   let activeUser = null;
   let recovery = false;
   const invitation = new URLSearchParams(location.hash.slice(1)).get('invite');
@@ -398,6 +396,11 @@
     }
     if (error) throw error;
     forms.login.reset();
+    const next=new URLSearchParams(location.search);
+    if(next.get('next')==='messages'){
+      next.delete('next');
+      location.assign('messages.html?'+next);
+    }
   });
 
   bind(forms.signup, async data => {

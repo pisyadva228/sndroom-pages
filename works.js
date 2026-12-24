@@ -1,5 +1,5 @@
 (()=>{
-  const client=window.supabase.createClient(SNDROOM_AUTH.url,SNDROOM_AUTH.key);
+  const client=window.sndClient;
   const find=s=>document.querySelector(s), form=find('#listingForm'), editor=find('#editor');
   const message=find('#message'), mine=find('#mine'), sync=clipEditor.syncPrice;
   const styles=genresUI.bind(form);
