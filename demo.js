@@ -97,9 +97,10 @@ function displayCatalog(){
   const id=params().get('beat');
   const src=source();
   const terms=query.trim().split(/\s+/).map(x=>clean(x.replace(/^#/,''))).filter(Boolean);
-  function matches(value){
+  const alternate=genresUI.words(query.trim().replace(/^#/, '')).map(clean).filter(Boolean);
+  function matches(value,beat=false){
     const text=clean(value);
-    return terms.every(t=>text.includes(t));
+    return terms.every(t=>text.includes(t))||(beat&&alternate.length>1&&alternate.some(t=>text.includes(t)));
   }
   for(const button of document.querySelectorAll('[data-source]')){
     button.setAttribute('aria-pressed',String(button.dataset.source===src));
@@ -118,7 +119,7 @@ function displayCatalog(){
   genres.replaceChildren();
   for(const [index,name] of options.entries()){
     const btn=create('button',name);
-    btn.setAttribute('aria-pressed',String(index?filter===name:!filter));
+    btn.setAttribute('aria-pressed',String(index?!!filter&&genresUI.key(filter)===genresUI.key(name):!filter));
     btn.onclick=()=>go(getTab(),{source:src,...(query?{q:query}:{}),...(index?{genre:name}:{})});
     genres.append(btn);
   }
@@ -153,10 +154,10 @@ function displayCatalog(){
     const reset=create('a','Сбросить фильтры');reset.href='demo.html?source='+src+'#'+getTab();
     related.append(reset);
   }
-  const tracks=pool.filter(item=>(!id||id===item.id)&&(!filter||filter===item.genre)&&
+  const tracks=pool.filter(item=>(!id||id===item.id)&&(!filter||genresUI.key(filter)===genresUI.key(item.genre))&&
     (!selected.length||genresUI.styles(item).some(value=>selected.some(s=>genresUI.key(s)===genresUI.key(value))))&&
     matches([item.title,...genresUI.tokens(item),aliases[item.genre],item.tags,item.credits,item.description,
-      item.bpm?item.bpm+' BPM':'',item.musical_key,describe(item.author),item.key?'sndroom':'','бит биты инструментал beats'].join(' ')));
+      item.bpm?item.bpm+' BPM':'',item.musical_key,describe(item.author),item.key?'sndroom':'','бит биты инструментал beats'].join(' '),true));
   community.covers(market,tracks);
   music.list(tracks,{
     buy:openOrder, seller:role==='seller',bought:new Set(orders.map(o=>o.listingId)),
