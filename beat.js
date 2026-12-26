@@ -58,7 +58,15 @@
       const roles=document.createElement('span');
       roles.textContent=item.author.roles.map(r=>community.roleNames[r]).filter(Boolean).join(' · ');
       find('#by').append(community.authorLink(item.author),roles);
-      find('.studio-actions').append(inbox.write(item.author,item));
+      const contact=inbox.write(item.author,item);
+      if(item.remote){
+        contact.classList.remove('light');
+        contact.classList.add('primary','beat-contact');
+        contact.lastChild.textContent='Связаться с автором';
+        contact.title='Связаться с автором';
+        contact.setAttribute('aria-label','Связаться с автором '+item.author.nickname);
+        find('#amount').after(contact);
+      }else find('.studio-actions').append(contact);
     }else find('#by').textContent=demo?'SNDRoom':local?'Доступно только в этом браузере':'Профиль автора недоступен';
     chips('#facts',[item.genre,...(item.subgenres||[item.subgenre]),item.bpm&&item.bpm+' BPM',item.musical_key]);
     chips('#tags',(item.tags||'').split(',').map(t=>t.trim()).filter(Boolean).map(t=>t.startsWith('#')?t:'#'+t));
