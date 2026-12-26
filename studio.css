@@ -20,6 +20,7 @@
 #transport .round{flex:none;width:54px;height:54px;background:white;color:#111}
 #transport .scrub,#transport svg:not(.icon){height:52px}
 #amount{font-size:1.6rem;margin-right:auto}
+#single .studio-actions .beat-contact{min-height:48px;flex-shrink:0}
 #description{white-space:pre-wrap;line-height:1.65}
 #more h2,#editor h2{font-size:clamp(1.45rem,3vw,2rem);margin-bottom:18px}
 #mine{margin-top:32px;display:grid;gap:16px}
@@ -45,6 +46,7 @@
  .studio-actions{gap:8px}
  .studio-actions .btn{font-size:.88rem;padding-inline:12px;min-height:44px}
  #amount{width:100%}
+ #single .studio-actions .beat-contact{width:100%;flex:1 0 100%;min-height:48px}
  #transport .round{width:46px;height:46px}
  #editor .demo-form{grid-template-columns:100%}
 }
