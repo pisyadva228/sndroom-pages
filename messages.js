@@ -184,6 +184,7 @@
     if(p.username)contact.href='profile.html?u='+encodeURIComponent(p.username);
     else contact.removeAttribute('href');
     copy.append(el('b','',p.nickname),el('small','',p.username?'@'+p.username:''));
+    if(p.username)copy.append(window.sndPresence.badge(p.id));
     contact.replaceChildren(avatar(p),copy);
     pending=beat||drafts.get(p.id)?.pending;text.value=drafts.get(p.id)?.value||'';
     composer();historyPage().catch(fail);

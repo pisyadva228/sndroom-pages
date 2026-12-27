@@ -12,7 +12,7 @@
   <link rel="preload" href="assets/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css?v=14">
   <script defer src="menu.js?v=15"></script>
-  <link rel="stylesheet" href="account.css?v=6"><script defer src="vendor/supabase-2.120.1.js"></script><script defer src="auth-config.js?v=2"></script><script defer src="inbox.js?v=1"></script><script defer src="community.js?v=2"></script><script defer src="account.js?v=9"></script>
+  <link rel="stylesheet" href="account.css?v=6"><script defer src="vendor/supabase-2.120.1.js"></script><script defer src="auth-config.js?v=2"></script><script defer src="inbox.js?v=1"></script><link rel="stylesheet" href="presence.css?v=1"><script defer src="presence.js?v=1"></script><script defer src="community.js?v=2"></script><script defer src="account.js?v=9"></script>
   <link rel="stylesheet" href="community.css?v=3">
   <link rel="stylesheet" href="ui.css?v=3">
   <link rel="stylesheet" href="mist.css?v=1">
@@ -171,6 +171,11 @@
         <input name="avatar" type="file" accept="image/png,image/jpeg,image/webp" hidden>
         <button class="btn primary" type="submit">Сохранить изменения</button>
       </form>
+      <fieldset class="presence-settings"><legend>Приватность</legend>
+        <label><input id="showActivity" type="checkbox" disabled> Показывать, когда я в сети</label>
+        <small>По умолчанию выключено. Если включить, всем будет видно примерное время твоей последней активности. Статус обновляется только на открытой вкладке SNDRoom. Выключение удаляет время последнего посещения.</small>
+        <p id="activityNotice" role="status" aria-live="polite"></p>
+      </fieldset>
       <div class="profile-actions"><a class="btn light" href="works.html">Мои работы</a><a class="btn primary" id="publicLink" hidden>Посмотреть мой профиль</a><a class="btn light" href="demo.html#catalog">К каталогу</a><button type="button" class="btn light" id="signOut">Выйти</button></div>
     </section>
   </div>

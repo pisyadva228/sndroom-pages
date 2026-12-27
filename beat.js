@@ -58,6 +58,7 @@
       const roles=document.createElement('span');
       roles.textContent=item.author.roles.map(r=>community.roleNames[r]).filter(Boolean).join(' · ');
       find('#by').append(community.authorLink(item.author),roles);
+      if(item.remote) find('#by').append(window.sndPresence.badge(item.author.id));
       const contact=inbox.write(item.author,item);
       if(item.remote){
         contact.classList.remove('light');

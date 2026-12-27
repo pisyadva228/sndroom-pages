@@ -1,0 +1,14 @@
+.author-presence{display:inline-flex;align-items:center;gap:6px;color:#b1b1b9;font-size:.78rem;line-height:1.35;font-weight:400;white-space:normal}
+.author-presence[hidden]{display:none!important}
+.author-presence.is-online{color:#8ed8ac}
+.author-presence.is-online::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:#75d59b}
+.author-info>.author-presence{display:flex;margin:8px 0}
+#contact .author-presence{font-size:.72rem}
+.presence-settings{padding:14px 16px;margin:20px 0 0;border:1px solid #ffffff20;background:#ffffff06;border-radius:12px}
+.presence-settings legend{padding:0 6px;font-weight:600}
+.presence-settings label{display:flex;align-items:center;gap:10px;font-size:.94rem;cursor:pointer}
+.presence-settings input{width:20px;height:20px;flex:none;accent-color:#9ccead}
+.presence-settings small,.presence-settings p{display:block;color:#b1b1b9;font-size:.8rem;line-height:1.5;margin:8px 0 0}
+#by .author-presence:not([hidden]){display:inline-flex;font-size:.8rem}
+#by .author-presence.is-online{color:#8ed8ac}
+.byline .author-presence{margin-inline-start:8px;vertical-align:middle;white-space:nowrap}

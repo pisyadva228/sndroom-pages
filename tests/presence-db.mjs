@@ -1,0 +1,48 @@
+// Isolated Postgres fixture. Install @electric-sql/pglite in a dev-only directory.
+// PGLITE_MODULE can be an absolute module path. Never points to production.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const {PGlite}=await import(process.env.PGLITE_MODULE||'@electric-sql/pglite');
+const db=new PGlite();
+const a='11111111-1111-4111-8111-111111111111', b='22222222-2222-4222-8222-222222222222';
+const rows=async(sql,params=[]) => (await db.query(sql,params)).rows;
+const user=async id=>{await db.exec('reset role');await rows("select set_config('request.jwt.claim.sub',$1,false)",[id]);await db.exec('set role authenticated')};
+const guest=async()=>{await db.exec('reset role');await rows("select set_config('request.jwt.claim.sub','',false)");await db.exec('set role anon')};
+await db.exec(`create role anon;create role authenticated;create schema auth;
+create function auth.uid() returns uuid language sql stable as $$
+ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+grant usage on schema auth to anon,authenticated;
+create table public.author_cards(id uuid primary key);
+insert into public.author_cards values ('${a}'),('${b}');`);
+await db.exec(readFileSync('supabase/pending/author_presence.sql','utf8'));
+await guest();
+assert.equal((await rows('select * from public.author_presence')).length,0);
+await assert.rejects(rows('insert into public.author_presence(user_id,share_activity) values($1,true)',[a]));
+await user(a);
+await rows('insert into public.author_presence(user_id,share_activity) values($1,true)',[a]);
+let [own]=await rows('select * from public.author_presence where user_id=$1',[a]);
+assert.equal(own.share_activity,true);
+assert(own.last_seen_at instanceof Date);
+assert.equal(own.last_seen_at.getSeconds(),0);
+await assert.rejects(rows("update public.author_presence set last_seen_at='2099-01-01' where user_id=$1",[a]));
+await assert.rejects(rows('insert into public.author_presence(user_id,share_activity) values($1,true)',[b]));
+await user(b);
+assert.equal((await rows('select * from public.author_presence')).length,1);
+assert.equal((await rows('update public.author_presence set share_activity=false where user_id=$1 returning *',[a])).length,0);
+await assert.rejects(rows('insert into public.author_presence(user_id,share_activity) values($1,false) on conflict(user_id) do update set share_activity=excluded.share_activity,user_id=excluded.user_id',[a]));
+await guest();
+assert.equal((await rows('select * from public.author_presence')).length,1);
+await user(a);
+await rows('insert into public.author_presence(user_id,share_activity) values($1,false) on conflict(user_id) do update set share_activity=excluded.share_activity,user_id=excluded.user_id',[a]);
+[own]=await rows('select * from public.author_presence where user_id=$1',[a]);
+assert.equal(own.share_activity,false);assert.equal(own.last_seen_at,null);
+assert.equal((await rows('update public.author_presence set share_activity=true where user_id=$1 and share_activity=true returning share_activity',[a])).length,0);
+await user(b);
+assert.equal((await rows('select * from public.author_presence')).length,0);
+await guest();
+assert.equal((await rows('select * from public.author_presence')).length,0);
+await db.exec('reset role');
+await db.exec(readFileSync('supabase/pending/author_presence_rollback.sql','utf8'));
+assert.equal((await rows("select to_regclass('public.author_presence') as relation"))[0].relation,null);
+await db.close();
+console.log('PASS: opt-in, server timestamp, guest/owner/third-party RLS, stale-tab protection, rollback');

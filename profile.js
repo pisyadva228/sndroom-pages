@@ -18,6 +18,7 @@
     document.title=card.nickname+' · SNDRoom';
     find('.author-info h1').textContent=card.nickname;
     find('.author-info .kicker').textContent='@'+card.username;
+    find('.author-info .kicker').after(window.sndPresence.badge(card.id));
     find('.author-meta').textContent=card.roles.map(r=>community.roleNames[r]).filter(Boolean).join(' · ');
     find('.author-bio').textContent=card.bio;
     const avatar=find('.author-image');

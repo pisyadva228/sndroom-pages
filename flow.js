@@ -125,6 +125,7 @@
       get('.artist').href=author.href;
       get('.rail').prepend(inbox.write(item.author,item,'icon'));
       get('.byline').append(author);
+      get('.byline').append(window.sndPresence.badge(item.author.id));
     }else{
       get('.artist').hidden=true;
       get('.byline').textContent='Профиль автора недоступен';
