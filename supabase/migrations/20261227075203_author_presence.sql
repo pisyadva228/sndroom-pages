@@ -1,7 +1,7 @@
 begin;
 create table public.author_presence (
-  user_id uuid primary key references public.author_cards(id) on delete cascade,
-  share_activity boolean not null default false,
+  user_id uuid primary key references public.profiles(id) on delete cascade,
+  share_activity boolean not null default true,
   last_seen_at timestamptz,
   check (share_activity or last_seen_at is null)
 );
@@ -10,7 +10,7 @@ revoke all on public.author_presence from public, anon, authenticated;
 grant select on public.author_presence to anon, authenticated;
 grant insert(user_id,share_activity), update(user_id,share_activity) on public.author_presence to authenticated;
 create policy presence_public on public.author_presence for select to anon, authenticated
-  using (share_activity or user_id = (select auth.uid()));
+  using ((share_activity and exists (select 1 from public.author_cards c where c.id = user_id)) or user_id = (select auth.uid()));
 create policy presence_insert on public.author_presence for insert to authenticated
   with check (user_id = (select auth.uid()));
 create policy presence_update on public.author_presence for update to authenticated

@@ -5,7 +5,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bi
 const base='https://sn.test/', id='11111111-1111-4111-8111-111111111111', beat='22222222-2222-4222-8222-222222222222';
 const card={id,username:'test_author',nickname:'Test author',roles:['beatmaker'],bio:'',links:[],avatar:null};
 const listing={id:beat,seller_id:id,title:'Fixture',price:1000,genre:'Trap',description:'',published:true,beat_details:{kind:'beat',bpm:140,musical_key:'A min',tags:'',subgenres:['Rage'],credits:'',cover:null}};
-let state=null, writes=0, fail=false;
+let state=null, peerState=null, writes=0, fail=false;
 const problems=[];
 async function page(actor=id){
  const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
@@ -29,16 +29,17 @@ async function page(actor=id){
   if(path==='/rest/v1/author_presence'){
     if(fail)return send({message:'fixture unavailable'},500);
     if(method==='POST'){
-      writes++;const input=req.postDataJSON();assert.equal(input.user_id,id);
-      state={user_id:id,share_activity:input.share_activity,last_seen_at:input.share_activity?new Date().toISOString():null};
-      return send(state);
+      writes++;const input=req.postDataJSON();assert.equal(input.user_id,actor);
+      const entry={user_id:actor,share_activity:input.share_activity,last_seen_at:input.share_activity?new Date().toISOString():null};
+      if(actor===id)state=entry;else peerState=entry;
+      return send(entry);
     }
     if(method==='PATCH'){
       writes++;assert.equal(q.get('share_activity'),'eq.true');
       if(!state?.share_activity)return send([]);
       state.last_seen_at=new Date().toISOString();return send([state]);
     }
-    return send(state&&(!q.has('user_id')||q.get('user_id')==='eq.'+state.user_id||q.get('user_id').startsWith('in.'))&&(!q.has('share_activity')||state.share_activity)?[state]:[]);
+    return send([state,peerState].filter(e=>e&&(!q.has('user_id')||q.get('user_id')==='eq.'+e.user_id||q.get('user_id').startsWith('in.'))&&(!q.has('share_activity')||e.share_activity)));
   }
   if(path.startsWith('/functions/')||path.startsWith('/storage/'))return r.fulfill({status:404});
   if(path==='/')return r.fulfill({path:'index.html'});
@@ -54,9 +55,9 @@ try{
  await owner.fill('#loginForm [name=password]','test-only-credential');
  await owner.click('#loginForm button');
  await owner.waitForSelector('#showActivity:enabled');
- assert.equal(await owner.isChecked('#showActivity'),false);
+ assert.equal(await owner.isChecked('#showActivity'),true);
  assert.equal(writes,0,'no write before opt-in');
- await owner.check('#showActivity');
+ await owner.locator('.presence-prompt').getByRole('button',{name:'Показывать',exact:true}).click();
  await owner.getByText('Активность видна другим.').waitFor();
  assert.equal(state.share_activity,true);
  const viewer=await page();
@@ -75,6 +76,10 @@ try{
  await peer.fill('#loginForm [name=password]','test-only-credential');
  await peer.click('#loginForm button');
  await peer.waitForSelector('#showActivity:enabled');
+ assert.equal(await peer.isChecked('#showActivity'),true);
+ await peer.locator('.presence-prompt').getByRole('button',{name:'Скрыть',exact:true}).click();
+ await peer.getByText('Активность скрыта.').waitFor();
+ assert.equal(peerState.last_seen_at,null);
  await peer.goto(base+'messages.html?to=test_author');
  await peer.locator('#contact .author-presence').getByText('В сети',{exact:true}).waitFor();
  await owner.uncheck('#showActivity');
@@ -91,5 +96,5 @@ try{
  await viewer.waitForTimeout(500);
  assert(await viewer.locator('#by .author-presence').isHidden());
  assert.equal(problems.length,0,problems.join('\n'));
- console.log('PASS: real mobile account, beat, profile, Flow, chat; hidden by default; no guest writes; disabling and API failure hide status');
+ console.log('PASS: real mobile account, beat, profile, Flow, chat; default-on suggested, no writes before choice; no guest writes; disabling and API failure hide status');
 }finally{await browser.close()}
