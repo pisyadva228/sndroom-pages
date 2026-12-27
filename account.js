@@ -34,7 +34,47 @@
   let recovery = false;
   const invitation = new URLSearchParams(location.hash.slice(1)).get('invite');
   let accepting = false;
+  const requestedReturn = new URLSearchParams(location.search);
+  const messageReturn = !invitation && requestedReturn.get('next') === 'messages'
+    ? new URL('messages.html', authSite) : null;
+  if (messageReturn) {
+    const to = requestedReturn.get('to');
+    const beat = requestedReturn.get('beat');
+    if (to && /^[a-z0-9_]{3,24}$/i.test(to)) {
+      messageReturn.searchParams.set('to', to);
+      if (beat && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(beat))
+        messageReturn.searchParams.set('beat', beat);
+    }
+  }
+  let redirectStarted = false;
+
+  function accountPage(mode) {
+    const url = new URL(authSite);
+    if (mode && mode !== 'login') url.searchParams.set('mode', mode);
+    if (messageReturn) {
+      url.searchParams.set('next', 'messages');
+      for (const [name, value] of messageReturn.searchParams) url.searchParams.set(name, value);
+    }
+    return url;
+  }
+
+  function returnToMessages(session) {
+    if (!session?.user || !messageReturn || recovery || accepting) return false;
+    if (!redirectStarted) {
+      redirectStarted = true;
+      location.replace(messageReturn.href);
+    }
+    return true;
+  }
+
   if (invitation) history.replaceState(null, '', authSite.href);
+  if (messageReturn) {
+    for (const link of guest.querySelectorAll('a[href]')) {
+      const url = new URL(link.href, authSite);
+      if (url.origin === authSite.origin && url.pathname === authSite.pathname && !url.hash)
+        link.href = accountPage(url.searchParams.get('mode')).href;
+    }
+  }
   let signedOutMessage = '';
   let initialized = false;
   let revision = 0;
@@ -130,9 +170,7 @@
   }
 
   function showCodeForm(mode, email, message) {
-    const url = new URL(authSite);
-    url.searchParams.set('mode', mode);
-    history.replaceState(null, '', url.href);
+    history.replaceState(null, '', accountPage(mode).href);
     showGuest();
     forms[mode].elements.email.value = email;
     forms[mode].elements.token.value = '';
@@ -290,6 +328,7 @@
   }
 
   async function renderSession(session) {
+    if (redirectStarted) return;
     if (session && !recovery && activeUser?.id === session.user.id && !profile.hidden) return;
     const ticket = ++revision;
     initialized = true;
@@ -339,6 +378,7 @@
       return;
     }
 
+    if (returnToMessages(session)) return;
     history.replaceState(null, '', authSite.href);
     activeUser = session.user;
     guest.hidden = true;
@@ -351,10 +391,13 @@
     await loadProfile(session.user, ticket);
   }
 
+  let authEventRevision = 0;
   client.auth.onAuthStateChange((event, session) => {
     if (event === 'PASSWORD_RECOVERY') recovery = true;
     if (event === 'TOKEN_REFRESHED' && initialized) return;
+    const eventTicket = ++authEventRevision;
     setTimeout(() => {
+      if (eventTicket !== authEventRevision) return;
       renderSession(session).catch(() => showMessage('Не удалось подключиться. Попробуй обновить страницу.', true));
     }, 0);
   });
@@ -386,7 +429,7 @@
 
   bind(forms.login, async data => {
     const email = data.get('email').trim();
-    const { error } = await client.auth.signInWithPassword({
+    const { data: result, error } = await client.auth.signInWithPassword({
       email,
       password: data.get('password')
     });
@@ -396,11 +439,7 @@
     }
     if (error) throw error;
     forms.login.reset();
-    const next=new URLSearchParams(location.search);
-    if(next.get('next')==='messages'){
-      next.delete('next');
-      location.assign('messages.html?'+next);
-    }
+    returnToMessages(result?.session);
   });
 
   bind(forms.signup, async data => {
@@ -420,6 +459,7 @@
     forms.signup.reset();
     setSignupRoles([]);
     if (!result.session) showCodeForm('confirm', email, 'Проверь почту и введи код для завершения регистрации.');
+    else returnToMessages(result.session);
   });
 
   bind(forms.forgot, async data => {
@@ -439,9 +479,10 @@
       showMessage('Проверь почту: мы отправили новый код, если аккаунт ожидает подтверждения.');
       return;
     }
-    const { error } = await client.auth.verifyOtp({ email, token: data.get('token').trim(), type: 'email' });
+    const { data: result, error } = await client.auth.verifyOtp({ email, token: data.get('token').trim(), type: 'email' });
     if (error) throw error;
     forms.confirm.reset();
+    returnToMessages(result?.session);
   });
 
   bind(forms.recoveryCode, async (data, action) => {
@@ -471,11 +512,11 @@
     const { error } = await client.auth.updateUser({ password: data.get('password') });
     if (error) throw error;
     forms.reset.reset();
-    recovery = false;
-    history.replaceState(null, '', authSite.href);
+    history.replaceState(null, '', accountPage('login').href);
     signedOutMessage = 'Пароль обновлён. Войди с новым паролем.';
     const result = await client.auth.signOut();
     if (result.error) throw result.error;
+    recovery = false;
   });
 
   bind(forms.profile, async data => {
