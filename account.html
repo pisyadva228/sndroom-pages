@@ -12,7 +12,7 @@
   <link rel="preload" href="assets/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css?v=14">
   <script defer src="menu.js?v=15"></script>
-  <link rel="stylesheet" href="account.css?v=6"><script defer src="vendor/supabase-2.120.1.js"></script><script defer src="auth-config.js?v=2"></script><script defer src="inbox.js?v=1"></script><link rel="stylesheet" href="presence.css?v=2"><script defer src="presence.js?v=2"></script><script defer src="community.js?v=2"></script><script defer src="account.js?v=10"></script>
+  <link rel="stylesheet" href="account.css?v=6"><script defer src="vendor/supabase-2.120.1.js"></script><script defer src="auth-config.js?v=2"></script><script defer src="inbox.js?v=1"></script><link rel="stylesheet" href="presence.css?v=2"><script defer src="presence.js?v=2"></script><script defer src="community.js?v=2"></script><script defer src="account.js?v=11"></script>
   <link rel="stylesheet" href="community.css?v=3">
   <link rel="stylesheet" href="ui.css?v=3">
   <link rel="stylesheet" href="mist.css?v=1">
@@ -49,7 +49,7 @@
 <a href="visualizers.html">Визуалайзеры и сниппеты</a>
 <a href="custom-beats.html">Биты на заказ</a></div>
   <div><h2>Личное</h2><a href="account.html">Мой профиль / Вход</a><a href="demo.html#favorites">Избранное</a><a href="messages.html">Сообщения</a><a href="demo.html#purchases">Мои покупки</a><a href="demo.html#sales">Мои продажи</a></div>
-  <div><a href="account.html">Настройки профиля</a><a href="coming-soon.html#support">Поддержка</a></div>
+  <div><a href="account.html">Настройки профиля</a><a href="support.html">Поддержка</a></div>
   </nav>
 </dialog>
   <main id="main"><section class="wrap account-layout">
@@ -76,7 +76,7 @@
         <a class="account-link" href="account.html?mode=forgot">Забыли пароль?</a>
       </form>
       <form class="account-form" id="signupForm" hidden>
-        <p class="note">Профиль будет публичным. Используй псевдоним.</p><p class="note account-pilot">Закрытое тестирование. Регистрация доступна на приглашённые адреса электронной почты.</p>
+        <p class="note">Профиль будет публичным. Используй псевдоним.</p><p class="note account-pilot">Бета открыта. Для регистрации подтверди почту. <a href="support.html">Нужна помощь?</a></p>
         <label>Никнейм<input name="display_name" autocomplete="nickname" minlength="2" maxlength="40" required placeholder="Твой псевдоним"></label>
         <label>Электронная почта<input name="email" type="email" autocomplete="email" required spellcheck="false" placeholder="name@example.ru"></label>
         <label>Пароль<input name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required><small>Минимум 10 символов</small></label>
@@ -103,7 +103,7 @@
       </form>
       <form class="account-form" id="confirmForm" hidden>
         <h2>Подтверждение почты</h2>
-        <p>Введи одноразовый код из письма SNDRoom.</p>
+        <p>Введи одноразовый код из письма SNDRoom. <a href="support.html">Не приходит код?</a></p>
         <label>Электронная почта<input name="email" type="email" autocomplete="email" required spellcheck="false"></label>
         <label>Код из письма<input name="token" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" maxlength="8" required></label>
         <button class="btn primary" type="submit">Подтвердить почту</button>
@@ -119,7 +119,7 @@
       </form>
       <form class="account-form" id="recoveryCodeForm" hidden>
         <h2>Код восстановления</h2>
-        <p>Введи одноразовый код из письма SNDRoom для смены пароля.</p>
+        <p>Введи одноразовый код из письма SNDRoom для смены пароля. <a href="support.html">Не приходит код?</a></p>
         <label>Электронная почта<input name="email" type="email" autocomplete="email" required spellcheck="false"></label>
         <label>Код из письма<input name="token" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" maxlength="8" required></label>
         <button class="btn primary" type="submit">Проверить код</button>
