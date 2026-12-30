@@ -68,7 +68,7 @@
     const soon=document.querySelector('#soonTitle');
     if(!soon)return;
     const hash=location.hash.slice(1);
-    const redirects={messages:'messages.html',artists:'demo.html?artists=1#catalog',beats:'beats.html','sound-kits':'sound-kits.html',services:'./#directions',purchases:'demo.html#purchases',sales:'demo.html#sales',create:'demo.html#create',favorites:'demo.html#favorites',profile:'account.html',settings:'account.html'};
+    const redirects={messages:'messages.html',artists:'demo.html?artists=1#catalog',beats:'beats.html','sound-kits':'sound-kits.html',services:'./#directions',purchases:'demo.html#purchases',sales:'demo.html#sales',create:'demo.html#create',favorites:'demo.html#favorites',profile:'account.html',settings:'account.html',support:'support.html'};
     if(Object.hasOwn(redirects,hash)){location.replace(redirects[hash]);return}
     const section=[...drawer.querySelectorAll('a')].find(a=>a.hash===location.hash && a.pathname===location.pathname);
     soon.textContent=section?.textContent||'Новый раздел';
