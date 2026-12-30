@@ -138,8 +138,10 @@
     if (code === 'invalid_credentials') return 'Проверь почту и пароль.';
     if (code === 'email_not_confirmed') return 'Подтверди почту по письму, затем войди.';
     if (code === 'weak_password') return 'Выбери более надёжный пароль.';
-    if (code === 'email_address_not_authorized' || /authorized|allowlist|verified recipient|error sending confirmation email/i.test(message))
-      return 'Этот адрес пока не приглашён в закрытое тестирование.';
+    if (code === 'email_address_not_authorized' || /not authorized|allowlist|verified recipient/i.test(message))
+      return 'Не удалось отправить письмо на этот адрес. Проверь почту и подсказки в разделе поддержки.';
+    if (/error sending confirmation email|error sending recovery email/i.test(message))
+      return 'Не удалось отправить код. Попробуй немного позже. Подсказки есть в разделе поддержки.';
     if (code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit' || error?.status === 429)
       return 'Слишком много попыток. Повтори позже.';
     if (code === 'user_already_exists' || code === 'email_exists')
