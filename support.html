@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="ui.css?v=3">
 <script defer src="vendor/supabase-2.120.1.js"></script><script defer src="auth-config.js?v=2"></script><script defer src="inbox.js?v=1"></script><link rel="stylesheet" href="presence.css?v=2"><script defer src="presence.js?v=2"></script>
 <link rel="stylesheet" href="support.css?v=2">
-<script defer src="support.js?v=2"></script>
+<script defer src="support.js?v=3"></script>
 <script defer src="support-tickets.js?v=1"></script>
 </head>
 <body class="support-page">
@@ -55,9 +55,9 @@
   </nav>
 </dialog>
   <main id="main"><section class="wrap help-layout"><div><p class="kicker">SNDRoom / Поддержка</p><h1>Чем помочь?</h1><p class="lead">Ответы на основные вопросы о площадке.</p><div class="help-panel"><label for="helpSearch">Поиск по вопросам</label><input id="helpSearch" type="search" placeholder="Например, не приходит код" autocomplete="off"><p id="helpCount" aria-live="polite" class="help-count"></p><details data-faq data-keywords="аккаунт вход регистрация" id="faq-registration"><summary>Как зарегистрироваться?</summary><p>Открой регистрацию, выбери ник и хотя бы одну роль, задай пароль минимум из 10 символов и подтверди почту. Профиль публичный: используй псевдоним. <a href="account.html?mode=signup">Регистрация</a>.</p></details>
-<details data-faq data-keywords="otp почта email спам вход код" id="faq-code"><summary>Не приходит код подтверждения</summary><p>Проверь адрес и папку «Спам». Подожди немного и запроси новый код один раз. Не пересылай код и пароль. <a href="account.html">Войти</a>.</p></details>
-<details data-faq data-keywords="пароль восстановление забыл" id="faq-forgot"><summary>Забыл пароль, что делать?</summary><p>На странице входа нажми «Забыли пароль?», введи свою почту и код восстановления. Затем задай новый пароль. <a href="account.html?mode=forgot">Восстановить пароль</a>.</p></details>
-<details data-faq data-keywords="otp код ошибка срок подтверждение" id="faq-wrongcode"><summary>Код неверный или устарел</summary><p>Убедись, что вводишь последний полученный код. Если он устарел, нажми «Отправить новый код». Не запрашивай много кодов подряд.</p></details>
+<details data-faq data-keywords="otp почта email спам вход код пришел пришёл на почту письмо не поступает подтверждения регистрации восстановления" id="faq-code"><summary>Не приходит код подтверждения</summary><p>Проверь адрес и папку «Спам». Подожди немного и запроси новый код один раз. Не пересылай код и пароль. <a href="account.html">Войти</a>.</p></details>
+<details data-faq data-keywords="пароль восстановление забыл сбросить изменить сменить не могу войти" id="faq-forgot"><summary>Забыл пароль, что делать?</summary><p>На странице входа нажми «Забыли пароль?», введи свою почту и код восстановления. Затем задай новый пароль. <a href="account.html?mode=forgot">Восстановить пароль</a>.</p></details>
+<details data-faq data-keywords="otp код ошибка срок подтверждение истек истёк просрочен недействителен неверный устарел" id="faq-wrongcode"><summary>Код неверный или устарел</summary><p>Убедись, что вводишь последний полученный код. Если он устарел, нажми «Отправить новый код». Не запрашивай много кодов подряд.</p></details>
 <details data-faq data-keywords="ник никнейм username профиль" id="faq-username"><summary>Почему не сохраняется @username?</summary><p>Username должен состоять из 3–24 латинских букв, цифр или знаков _. Если такой уже занят, выбери другой.</p></details>
 <details data-faq data-keywords="приватность публичный профиль почта аватар" id="faq-profile"><summary>Какие данные видны в профиле?</summary><p>Профиль публичный: ник, username, роли, описание, аватар и ссылки видны другим пользователям. Почта и настройки закрыты. Не публикуй личные данные.</p></details>
 <details data-faq data-keywords="фото картинка аватар профиль" id="faq-avatar"><summary>Как поменять аватар?</summary><p>В «Моём профиле» выбери новый аватар JPG, PNG или WebP до 2 МБ и сохрани изменения. <a href="account.html">Мой профиль</a>.</p></details>
