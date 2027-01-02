@@ -15,5 +15,14 @@
     empty.hidden=shown!==0;
     count.textContent='Найдено: '+shown;
   };
+  const openLinkedAnswer=()=>{
+    const entry=entries.find(item=>'#'+item.id===location.hash);
+    if(!entry)return;
+    if(entry.hidden){box.value='';update();}
+    entry.open=true;
+    requestAnimationFrame(()=>entry.scrollIntoView({block:'start'}));
+  };
   box.addEventListener('input',update);update();
+  window.addEventListener('hashchange',openLinkedAnswer);
+  openLinkedAnswer();
 })();
